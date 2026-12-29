@@ -1,0 +1,1647 @@
+diff --git a/client/components/mail-conversation-view.tsx b/client/components/mail-conversation-view.tsx
+index 3ea5144a368e3f8a2bd2d27e5d288e00731f3d9f..c429be98772031533d4afdcc28788a0190b755fd 100644
+--- a/client/components/mail-conversation-view.tsx
++++ b/client/components/mail-conversation-view.tsx
+@@ -1,3 +1,6 @@
++import { usePersonHistory, type PersonHistory } from './mail-person-history.js';
++import { correspondentAddress } from '../lib/mail-correspondent.js';
++import { previewText } from '../lib/mail-preview.js';
+ import { getAvatarInitials } from '@nocobase/app-client';
+ import { isVisibleMailAttachment } from '../../shared/inline-images.js';
+ import { MailScheduledStatus } from './mail-scheduled-status.js';
+@@ -7,6 +10,9 @@ import {
+   CheckSquare2,
+   ChevronDown,
+   ChevronRight,
++  Maximize2,
++  ArrowDownLeft,
++  ArrowUpRight,
+   Download,
+   Forward,
+   Mail,
+@@ -81,8 +87,12 @@ export interface MailConversationViewLabels {
+ }
+ 
+ export interface MailConversationViewProps {
++  readonly anchorId?: string;
++  readonly onExpand?: () => void;
++  readonly history?: PersonHistory;
+   readonly labels: MailConversationViewLabels;
+   readonly loading?: boolean;
++  readonly badge?: (message: import('../mail-client.js').MailMessageSummary) => import('react').ReactNode;
+   readonly messages: readonly MailMessage[];
+   readonly nextCursor?: string;
+   readonly onLoadMore: () => void;
+@@ -105,8 +115,8 @@ export interface MailConversationViewProps {
+     readonly forward?: (message: MailMessage) => void;
+     readonly editDraft?: (message: MailMessage) => void;
+     readonly cancelScheduled?: (message: MailMessage) => void;
+-    readonly toggleRead: (message: MailMessage) => void;
+-    readonly toggleStarred: (message: MailMessage) => void;
++    readonly toggleRead?: (message: MailMessage) => void;
++    readonly toggleStarred?: (message: MailMessage) => void;
+     readonly toggleTodo?: (message: MailMessage) => void;
+     readonly saveNote?: (message: MailMessage, note: string) => void;
+     readonly toggleLabel?: (
+@@ -132,25 +142,41 @@ export interface MailConversationViewProps {
+ }
+ 
+ export function MailConversationView({
++  anchorId,
++  onExpand,
++  history,
+   labels,
+   loading = false,
+-  messages,
++  messages: thread,
+   nextCursor,
+   onLoadMore,
++  badge,
+   subject,
+   actions,
+   actionLabels,
+   availableLabels = [],
+ }: MailConversationViewProps): ReactElement {
+   const { t, i18n } = useTranslation(MAIL_PLUGIN_NS);
++  const person = usePersonHistory(history);
++  const [topicOnly, setTopicOnly] = useState(false);
++  const byId = new Map(thread.map(row => [row.id, row]));
++  const related = person.rows.filter(row => !byId.has(row.id));
++  const hasOtherTopics = related.some(row => !history?.selected.conversationId || row.conversationId !== history.selected.conversationId);
++  const filtered = topicOnly && hasOtherTopics;
++  const summaries = filtered ? related.filter(row =>
++    history?.selected.conversationId && row.conversationId === history.selected.conversationId) : related;
++  const messages = [...thread, ...summaries].sort((a,b) =>
++    (Date.parse(a.receivedAt ?? a.sentAt ?? '') || 0) - (Date.parse(b.receivedAt ?? b.sentAt ?? '') || 0));
++  const detail = (id: string) => byId.get(id) ?? person.details.get(id);
++  const displayName = person.person && messages.flatMap(m => [m.from, ...m.to]).find(
++    candidate => candidate?.address.trim().toLowerCase() === person.person && candidate?.name?.trim(),
++  )?.name;
+   const noteTriggerRef = useRef<HTMLButtonElement>(null);
+   const [noteEditor, setNoteEditor] = useState<{
+     readonly messageId: string;
+     readonly value: string;
+   }>();
+-  const noteMessage = messages.find(
+-    (message) => message.id === noteEditor?.messageId,
+-  );
++  const noteMessage = noteEditor && detail(noteEditor.messageId);
+   const editNoteLabel =
+     labels.editNote ?? t('workspace.editNote', { defaultValue: 'Edit note' });
+   const addLabelText =
+@@ -164,15 +190,17 @@ export function MailConversationView({
+   };
+   const conversationKey = JSON.stringify([
+     subject,
+-    messages[0]?.accountId,
+-    messages[0]?.conversationId,
++    anchorId,
++    thread[0]?.accountId,
++    anchorId ?? thread[0]?.conversationId,
+   ]);
++  const initiallyClosed = (message: {read:boolean}) => Boolean(anchorId) || message.read;
+   const [collapseState, setCollapseState] = useState<{
+     readonly conversationKey: string;
+     readonly messages: ReadonlyMap<string, boolean>;
+   }>(() => ({
+     conversationKey,
+-    messages: new Map(messages.map((message) => [message.id, message.read])),
++    messages: new Map(messages.map((message) => [message.id, initiallyClosed(message)])),
+   }));
+   let messageCollapseStates = collapseState.messages;
+   if (
+@@ -184,16 +212,18 @@ export function MailConversationView({
+       messages.map((message) => [
+         message.id,
+         collapseState.conversationKey === conversationKey
+-          ? (collapseState.messages.get(message.id) ?? message.read)
+-          : message.read,
++          ? (collapseState.messages.get(message.id) ?? initiallyClosed(message))
++          : initiallyClosed(message),
+       ]),
+     );
+     setCollapseState({ conversationKey, messages: messageCollapseStates });
+   }
+   // Conversation pages are ordered oldest first; older pages are prepended.
+-  const latestMessage = [...messages]
+-    .reverse()
+-    .find((message) => !message.draft);
++  const newestFirst = [...messages].reverse();
++  const anchor = newestFirst.findIndex((message) => message.id === anchorId);
++  if (anchor > 0) newestFirst.unshift(...newestFirst.splice(anchor, 1));
++  const latestId = newestFirst.find((message) => !message.draft)?.id;
++  const latestMessage = latestId && detail(latestId);
+   const canCollapse = messages.length > 1;
+   const collapsedMessageIds = new Set(
+     canCollapse
+@@ -213,31 +243,73 @@ export function MailConversationView({
+ 
+   return (
+     <section
++      key={conversationKey}
+       aria-busy={loading}
+       className='@container/conversation h-full min-h-0 flex-1 overflow-y-auto bg-card text-card-foreground'
+     >
+       <header className='flex flex-wrap items-baseline gap-x-3 gap-y-1 px-5 pt-5 pb-4'>
+-        <h2 className='min-w-0 text-xl leading-snug font-semibold wrap-anywhere'>
++        {person.person && (hasOtherTopics || canCollapse) ? (
++          <div className='mail-person-heading'>
++            <h2>{displayName || person.person}</h2>
++            <div>{displayName && displayName !== person.person ? person.person + ' · ' : ''}
++              {t('workspace.historyCount',{count:messages.length, defaultValue:'{{count}} messages'})}
++              {(!filtered && person.next) || nextCursor ? ' +' : ''}
++            </div>
++          </div>
++        ) : <h2 className='min-w-0 flex-1 text-xl leading-snug font-semibold wrap-anywhere'>
+           {subject || labels.noSubject}
+-        </h2>
+-        {messages.length > 1 ? (
+-          <span className='shrink-0 text-xs text-muted-foreground'>
+-            {labels.conversation(messages.length)}
+-          </span>
++        </h2>}
++        {onExpand ? (
++          <Button type='button' variant='ghost' className='ms-auto shrink-0'
++            aria-label={t('workspace.expandMessage',{defaultValue:'Open message in full width'})}
++            title={t('workspace.expandMessage',{defaultValue:'Open message in full width'})}
++            onClick={onExpand}>
++            <Maximize2 aria-hidden='true' className='size-4' />
++          </Button>
+         ) : null}
+       </header>
+-      <div className='px-5 pb-5'>
+-        {nextCursor ? (
+-          <Button
+-            className='mb-4 w-full'
+-            disabled={loading}
+-            onClick={onLoadMore}
+-            variant='outline'
+-          >
+-            {labels.loadMore}
++      {hasOtherTopics ? (
++        <div className='mail-topic-switch' role='group' aria-label={t('workspace.historyScope',{defaultValue:'History'})}>
++          <Button type='button' variant='ghost' aria-pressed={!filtered} onClick={()=>setTopicOnly(false)}>
++            {t('workspace.allTopics',{defaultValue:'All topics'})}
+           </Button>
+-        ) : null}
+-        {messages.map((message) => {
++          <Button type='button' variant='ghost' aria-pressed={filtered} onClick={()=>setTopicOnly(true)}>
++            {t('workspace.thisThread',{defaultValue:'This conversation'})}
++          </Button>
++        </div>
++      ) : null}
++      <div className='px-5 pb-5' data-person-history={canCollapse ? 'true' : undefined}>
++        {newestFirst.map((row) => {
++          const message = detail(row.id);
++          const outgoing = history
++            ? history.own.includes(correspondentAddress(row.from?.address))
++            : row.folderIds.includes('SENT');
++          const chosen = row.id === anchorId;
++          if (!message || (anchorId && collapsedMessageIds.has(row.id))) {
++            const opening = person.opening === row.id;
++            const sender = outgoing ? t('workspace.fromMe',{defaultValue:'Me'}) : mailAddressName(row.from) || labels.unknownSender;
++            return <article key={row.id} data-history-row='true' data-anchor={chosen} data-outgoing={outgoing}>
++              <Button type='button' variant='ghost' className='mail-history-summary'
++                aria-expanded={false} aria-busy={opening} disabled={!message && Boolean(person.opening)}
++                onClick={async (event)=>{
++                  const article = event.currentTarget.parentElement;
++                  if (!message && !await person.open(row.id)) return;
++                  setCollapseState(current=>({conversationKey, messages:new Map(current.messages).set(row.id,false)}));
++                  requestAnimationFrame(()=>article?.querySelector<HTMLButtonElement>('button[aria-expanded=true]')?.focus({preventScroll:true}));
++                }}>
++                <span className='mail-history-direction' aria-hidden='true'>{outgoing ? <ArrowUpRight/> : <ArrowDownLeft/>}</span>
++                <span className='mail-history-lines'>
++                  <span className='mail-history-meta'><strong>{sender}</strong><time>{formatFullDate(row.receivedAt ?? row.sentAt, i18n.language)}</time></span>
++                  <span className='mail-history-subject'>{row.subject || labels.noSubject}</span>
++                  <span className='mail-history-preview'>{opening ? t('workspace.loading',{defaultValue:'Loading…'}) :
++                    row.preview ? previewText(row.preview) : message ? plainMessageBody(message).slice(0,200) : ''}</span>
++                </span>
++                {row.hasAttachments ? <Paperclip aria-label={t('workspace.attachments',{defaultValue:'Attachments'})}/> : null}
++                <ChevronRight aria-hidden='true'/>
++              </Button>
++              {person.error === row.id ? <p role='alert' className='text-sm text-destructive'>{t('workspace.historyFailed',{defaultValue:'Could not load message. Please try again.'})}</p> : null}
++            </article>;
++          }
+           const visibleAttachments = message.attachments.filter(
+             isVisibleMailAttachment,
+           );
+@@ -249,6 +321,9 @@ export function MailConversationView({
+             availableLabels.length > 0 && Boolean(actions?.toggleLabel);
+           return (
+             <article
++              data-history-row={canCollapse ? 'true' : undefined}
++              data-anchor={chosen}
++              data-outgoing={outgoing}
+               className='py-4 first:pt-0 last:pb-0 [&+article]:border-t'
+               key={message.id}
+             >
+@@ -287,13 +362,15 @@ export function MailConversationView({
+                           'Collapse message')
+                     }
+                     className='absolute -inset-2 z-0 block h-auto w-auto cursor-pointer rounded-md border-0 bg-transparent p-0 transition-colors hover:bg-muted/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
+-                    onClick={() =>
++                    onClick={(event) => {
++                      const article = event.currentTarget.closest('article');
++                      requestAnimationFrame(()=>article?.querySelector<HTMLButtonElement>('.mail-history-summary')?.focus({preventScroll:true}));
+                       setCollapseState((current) => {
+                         const next = new Map(current.messages);
+                         next.set(message.id, !next.get(message.id));
+                         return { conversationKey, messages: next };
+-                      })
+-                    }
++                      });
++                    }}
+                     type='button'
+                     variant='ghost'
+                   />
+@@ -396,6 +473,7 @@ export function MailConversationView({
+                               <Forward aria-hidden='true' />
+                             </MessageActionButton>
+                           ) : null}
++                          {actions.toggleStarred ? (
+                           <MessageActionButton
+                             aria-label={
+                               message.starred
+@@ -408,7 +486,7 @@ export function MailConversationView({
+                                 : actionLabels.star
+                             }
+                             className='size-9 p-0 [&_svg]:size-4'
+-                            onClick={() => actions.toggleStarred(message)}
++                            onClick={() => actions.toggleStarred?.(message)}
+                             variant='ghost'
+                           >
+                             <Star
+@@ -416,6 +494,7 @@ export function MailConversationView({
+                               fill={message.starred ? 'currentColor' : 'none'}
+                             />
+                           </MessageActionButton>
++                          ) : null}
+                         </>
+                       ) : null}
+                       {canEditLabels ? (
+@@ -473,6 +552,7 @@ export function MailConversationView({
+                   ) : null}
+                 </div>
+               </header>
++              {badge?.(message)}
+               {!collapsedMessageIds.has(message.id) ? (
+                 <div className='mt-2 space-y-1 text-xs text-muted-foreground'>
+                   {(
+@@ -494,9 +574,10 @@ export function MailConversationView({
+                   })}
+                 </div>
+               ) : null}
++              {canCollapse || (filtered && chosen) ? <p className='mt-2 truncate text-sm font-medium'>{message.subject || labels.noSubject}</p> : null}
+               {collapsedMessageIds.has(message.id) ? (
+                 <p className='mt-3 truncate text-sm text-muted-foreground'>
+-                  {message.preview ??
++                  {message.preview ? previewText(message.preview) :
+                     message.text ??
+                     (message.html ? plainMessageBody(message) : '')}
+                 </p>
+@@ -608,7 +689,23 @@ export function MailConversationView({
+             </article>
+           );
+         })}
++        {nextCursor ? (
++          <Button
++            className='mt-4 w-full'
++            disabled={loading}
++            onClick={onLoadMore}
++            variant='outline'
++          >
++            {labels.loadMore}
++          </Button>
++        ) : null}
+       </div>
++      {!filtered && (person.failed || person.next) ? (
++        <Button type='button' variant='outline' className='m-3' disabled={person.busy} onClick={person.more}>
++          {person.failed ? t('workspace.historyFailed', {defaultValue:'Retry loading history'}) :
++            t('workspace.moreHistory',{defaultValue:'More messages with this person'})}
++        </Button>
++      ) : null}
+       {latestMessage && actionLabels && (actions?.reply || actions?.forward) ? (
+         <footer className='flex flex-wrap items-center gap-2 px-5 py-4'>
+           {actions.reply ? (
+@@ -807,14 +904,14 @@ function MessageMoreActions({
+               (availableLabels.length > 0 && actions.toggleLabel) ? (
+                 <div role='separator' className='my-1 h-px bg-border' />
+               ) : null}
+-              <DropdownMenuItem onClick={() => actions.toggleRead(message)}>
++              {actions.toggleRead ? <DropdownMenuItem onClick={() => actions.toggleRead?.(message)}>
+                 {message.read ? (
+                   <Mail aria-hidden='true' />
+                 ) : (
+                   <MailOpen aria-hidden='true' />
+                 )}
+                 {message.read ? actionLabels.markUnread : actionLabels.markRead}
+-              </DropdownMenuItem>
++              </DropdownMenuItem> : null}
+               {actions.archive ? (
+                 <DropdownMenuItem onClick={() => actions.archive?.(message)}>
+                   <Archive aria-hidden='true' />
+@@ -893,7 +990,7 @@ function MessageBody({
+ 
+ function plainMessageBody(message: MailMessage): string {
+   if (message.text) return message.text;
+-  if (message.preview) return message.preview;
++  if (message.preview) return previewText(message.preview);
+   if (!message.html) return '';
+   if (typeof DOMParser === 'undefined') {
+     return message.html
+diff --git a/client/components/mail-message-list.tsx b/client/components/mail-message-list.tsx
+index bfd3f02bd93c9a51c5fa25756d0d0e34f357dfa7..b3a69c9088c532e684c48158fe28cc7e6f831705 100644
+--- a/client/components/mail-message-list.tsx
++++ b/client/components/mail-message-list.tsx
+@@ -1,3 +1,5 @@
++import { correspondentAddress, correspondentKey, type MailboxAddresses } from '../lib/mail-correspondent.js';
++import { previewText } from '../lib/mail-preview.js';
+ import { MailScheduledStatus } from './mail-scheduled-status.js';
+ import { CheckSquare2, Paperclip, Star, StickyNote } from 'lucide-react';
+ import type { ReactElement } from 'react';
+@@ -26,29 +28,35 @@ export interface MailMessageListLabels {
+ 
+ export interface MailMessageListProps {
+   readonly accountNames?: ReadonlyMap<string, string>;
++  readonly mailboxAddresses?: ReadonlyMap<string, MailboxAddresses>;
+   readonly availableLabels?: readonly MailLabel[];
+   readonly labels: MailMessageListLabels;
+   readonly loading?: boolean;
++  readonly badge?: (message: import('../mail-client.js').MailMessageSummary) => import('react').ReactNode;
+   readonly messages: readonly MailMessageSummary[];
+   readonly nextCursor?: string;
+   readonly onLoadMore: () => void;
++  readonly onExpand?: (message: MailMessageSummary) => void;
+   readonly onSelect: (message: MailMessageSummary) => void;
+   readonly selectedMessageId?: string;
+   readonly showAccount?: boolean;
+ }
+ 
+ export function MailMessageList({
++  mailboxAddresses,
++  badge,
+   availableLabels = [],
+   labels,
+   loading = false,
+   messages,
+   nextCursor,
+   onLoadMore,
++  onExpand,
+   onSelect,
+   selectedMessageId,
+ }: MailMessageListProps): ReactElement {
+   const { t, i18n } = useTranslation(MAIL_PLUGIN_NS);
+-  const groupedMessages = groupMessagesByConversation(messages);
++  const groupedMessages = groupMessagesByConversation(messages, mailboxAddresses);
+   const labelsById = new Map(availableLabels.map((label) => [label.id, label]));
+ 
+   return (
+@@ -82,6 +90,10 @@ export function MailMessageList({
+       ) : null}
+       <div className='divide-y'>
+         {groupedMessages.map(({ message, subjectCount }) => {
++          const own = mailboxAddresses?.get(message.accountId);
++          const sent = message.to.length > 0 && (own
++            ? own.includes(correspondentAddress(message.from?.address))
++            : message.folderIds.includes('SENT'));
+           const sender = mailAddressName(message.from);
+           const recipients = message.to
+             .map(mailAddressName)
+@@ -92,6 +104,7 @@ export function MailMessageList({
+             .filter((label): label is MailLabel => Boolean(label));
+           return (
+             <Button
++              data-read={message.read ? 'true' : 'false'}
+               aria-current={
+                 selectedMessageId === message.id ? 'true' : undefined
+               }
+@@ -101,24 +114,27 @@ export function MailMessageList({
+                 !message.read && 'bg-muted/30',
+               )}
+               key={message.id}
+-              onClick={() => onSelect(message)}
++              onClick={(event) => {
++                if (!onExpand || event.detail < 2) onSelect(message);
++              }}
++              onDoubleClick={() => onExpand?.(message)}
+               type='button'
+               variant='ghost'
+             >
+               <div className='flex items-center gap-2'>
+                 <span
+-                  aria-label={t('workspace.senderLabel', {
++                  aria-label={sent ? t('workspace.to', {defaultValue:'To'}) : t('workspace.senderLabel', {
+                     defaultValue: 'From',
+                   })}
+                   title={
+-                    message.from ? formatMailAddress(message.from) : undefined
++                    sent ? formatMailAddresses(message.to) : message.from ? formatMailAddress(message.from) : undefined
+                   }
+                   className={cn(
+                     'min-w-0 flex-1 truncate text-sm',
+                     !message.read && 'font-semibold',
+                   )}
+                 >
+-                  {sender || labels.unknownSender}
++                  {sent ? recipients : sender || labels.unknownSender}
+                 </span>
+                 {message.starred ? (
+                   <Star
+@@ -133,7 +149,8 @@ export function MailMessageList({
+                   )}
+                 </time>
+               </div>
+-              {recipients ? (
++              {badge ? badge(message) : null}
++              {!badge && recipients ? (
+                 <p
+                   aria-label={t('workspace.to', { defaultValue: 'To' })}
+                   title={formatMailAddresses(message.to)}
+@@ -191,7 +208,7 @@ export function MailMessageList({
+               <MailScheduledStatus message={message} />
+               {message.preview ? (
+                 <p className='mt-1 line-clamp-2 text-xs leading-5 text-muted-foreground'>
+-                  {message.preview}
++                  {previewText(message.preview)}
+                 </p>
+               ) : null}
+             </Button>
+@@ -222,16 +239,17 @@ interface GroupedMailMessage {
+ 
+ function groupMessagesByConversation(
+   messages: readonly MailMessageSummary[],
++  mailboxAddresses?: ReadonlyMap<string, MailboxAddresses>,
+ ): readonly GroupedMailMessage[] {
+   const groups = new Map<string, GroupedMailMessage>();
+   for (const message of messages) {
+-    const key = messageGroupKey(message);
++    const key = correspondentKey(message, mailboxAddresses?.get(message.accountId));
+     const existing = groups.get(key);
+     if (!existing) {
+       groups.set(key, {
+         message,
+         loadedCount: 1,
+-        subjectCount: Math.max(1, message.subjectCount ?? 1),
++        subjectCount: 1,
+       });
+       continue;
+     }
+@@ -241,19 +259,12 @@ function groupMessagesByConversation(
+       subjectCount: Math.max(
+         existing.subjectCount,
+         existing.loadedCount + 1,
+-        message.subjectCount ?? 1,
+       ),
+     });
+   }
+   return [...groups.values()];
+ }
+ 
+-function messageGroupKey(message: MailMessageSummary): string {
+-  if (!message.draft && message.conversationId)
+-    return `${message.accountId}:conversation:${message.conversationId}`;
+-  return `${message.accountId}:message:${message.id}`;
+-}
+-
+ function mergeGroupedMessage(
+   representative: MailMessageSummary,
+   message: MailMessageSummary,
+diff --git a/client/components/mail-person-history.tsx b/client/components/mail-person-history.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..0d15f17a656334b59be452b0821b14730a427814
+--- /dev/null
++++ b/client/components/mail-person-history.tsx
+@@ -0,0 +1,115 @@
++import { useEffect, useState } from 'react';
++import type {
++  MailClient,
++  MailMessage,
++  MailMessageSummary,
++} from '../mail-client.js';
++import { directExchange, peer, type MailboxAddresses } from '../lib/mail-correspondent.js';
++
++export interface PersonHistory {
++  mail: MailClient;
++  selected: MailMessage;
++  own: MailboxAddresses;
++}
++
++// The parent is keyed by account, anchor and reading mode. Query only the
++// exact counterpart. Expanding one summary must not open other messages.
++export function usePersonHistory(history?: PersonHistory) {
++  const { mail, selected, own } = history ?? {};
++  const person = selected && peer(selected, own);
++  const [rows, setRows] = useState<MailMessageSummary[]>([]);
++  const [details, setDetails] = useState(new Map<string, MailMessage>());
++  const [cursor, setCursor] = useState<string>();
++  const [retry, setRetry] = useState(0);
++  const [next, setNext] = useState<string>();
++  const [failed, setFailed] = useState(false);
++  const [busy, setBusy] = useState(false);
++  const [opening, setOpening] = useState<string>();
++  const [error, setError] = useState<string>();
++  useEffect(() => {
++    if (!mail || !person || !selected) {
++      setRows([]);
++      setNext(undefined);
++      return;
++    }
++    let current = true;
++    setBusy(true);
++    setFailed(false);
++    void mail
++      .listMessages({
++        accountId: selected.accountId,
++        participant: person,
++        pageToken: cursor,
++        pageSize: 25,
++      })
++      .then((page) => {
++        if (!current) return;
++        const matching = page.items.filter(
++          (item) =>
++            item.id !== selected.id && directExchange(selected, item, own),
++        );
++        setRows((previous) => [
++          ...new Map(
++            [...(cursor ? previous : []), ...matching].map((item) => [
++              item.id,
++              item,
++            ]),
++          ).values(),
++        ]);
++        setNext(page.nextCursor !== cursor ? page.nextCursor : undefined);
++      })
++      .catch((error: unknown) => {
++        if (!current) return;
++        setFailed(true);
++        // Keep already validated pages on a transient paging failure.
++        // On access loss discard cached messages and restart from page one.
++        if (
++          cursor &&
++          ![401, 403].includes(Number((error as { status?: number })?.status))
++        )
++          return;
++        setRows([]);
++        setDetails(new Map());
++        setNext(undefined);
++      })
++      .finally(() => {
++        if (current) setBusy(false);
++      });
++    return () => {
++      current = false;
++    };
++  }, [mail, selected, own, person, cursor, retry]);
++  async function open(id: string) {
++    if (!selected || !mail || opening) return false;
++    setOpening(id);
++    setError(undefined);
++    try {
++      const body = await mail.getMessage(selected.accountId, id);
++      if (body.id !== id || !directExchange(selected, body, own)) throw Error();
++      setDetails((previous) => new Map(previous).set(id, body));
++      return true;
++    } catch {
++      setError(id);
++      return false;
++    } finally {
++      setOpening(undefined);
++    }
++  }
++  return {
++    person,
++    rows,
++    details,
++    open,
++    opening,
++    error,
++    failed,
++    busy,
++    next,
++    more: () => {
++      if (failed) {
++        if (!next) setCursor(undefined);
++        setRetry((v) => v + 1);
++      } else if (next) setCursor(next);
++    },
++  };
++}
+diff --git a/client/components/mailbox-sidebar.tsx b/client/components/mailbox-sidebar.tsx
+index a3fbcf727e821924ac41a5281a5598d983ec5a1c..147a82530dbf899d079e06d505da8606e2406edb 100644
+--- a/client/components/mailbox-sidebar.tsx
++++ b/client/components/mailbox-sidebar.tsx
+@@ -147,6 +147,33 @@ export function MailboxSidebar({
+     );
+   };
+ 
++  if (accounts.length === 1 && accounts[0]?.provider.type === 'office-gmail') {
++    return <aside className='h-full overflow-y-auto border-r bg-muted/20 p-3'>
++      <nav aria-label={labels.folders} className='space-y-1'>
++        {[inboxFolderItem,...otherFolderItems].map(item=>item && renderFolderButton(item.folder,accountId || undefined,undefined,item.name))}
++        <SidebarButton
++          active={!folderId && !labelId && smartView === 'unread'}
++          icon={MailOpen}
++          label={labels.unread}
++          onClick={() => {
++            onFolderChange(undefined);
++            onLabelChange(undefined);
++            onSmartViewChange('unread');
++          }}
++        />
++        <SidebarButton
++          active={!folderId && !labelId && smartView === 'starred'}
++          icon={Star}
++          label={labels.starred}
++          onClick={() => {
++            onFolderChange(undefined);
++            onLabelChange(undefined);
++            onSmartViewChange('starred');
++          }}
++        />
++      </nav>
++    </aside>;
++  }
+   return (
+     <aside className='flex h-full min-h-0 flex-col overflow-y-auto border-r bg-muted/20 p-3'>
+       <label className='grid gap-2 text-xs font-medium text-muted-foreground'>
+diff --git a/client/features/mail-workspace.tsx b/client/features/mail-workspace.tsx
+index 233ee2d5b913daef437ee194ae79073a0b7abb3a..65e42f82769dbe45d1484ca4f7e2ec4e8acb3cba 100644
+--- a/client/features/mail-workspace.tsx
++++ b/client/features/mail-workspace.tsx
+@@ -8,6 +8,12 @@ import { PageHeader } from '../components/page-header.js';
+ import { prepareMailReply } from '../prepare-mail-reply.js';
+ import { mailErrorDescription } from '../lib/mail-error-description.js';
+ import { useMailWorkspaceData } from '../hooks/use-mail-workspace-data.js';
++import {
++  correspondentAddress,
++  peer,
++  sameCorrespondence,
++  type MailboxAddresses,
++} from '../lib/mail-correspondent.js';
+ import {
+   createForwardQuote,
+   readDraftComposerBody,
+@@ -59,13 +65,8 @@ import {
+   SheetHeader,
+   SheetTitle,
+ } from '../components/ui/sheet.js';
+-import {
+-  Field,
+-  FieldDescription,
+-  FieldError,
+-  FieldGroup,
+-  FieldLabel,
+-} from '../components/ui/field.js';
++import {Popover, PopoverTrigger, PopoverContent, PopoverTitle} from '../components/ui/popover.js';
++import { SlidersHorizontal, ArrowDownUp, X as ClearIcon } from 'lucide-react';
+ import { cn } from '../lib/utils.js';
+ import { parseMailParticipant } from '../../shared/participant.js';
+ import type { MailTemplateVariables } from '../contracts/composer.js';
+@@ -81,6 +82,7 @@ import {
+   type MailFolder,
+   type MailLabel,
+   type MailMessage,
++  type MailMessageSummary,
+   type MailProviderCapabilities,
+   type MailProviderView,
+   type MailSyncRunView,
+@@ -101,6 +103,8 @@ export interface MailWorkspacePageProps {
+    * `mail.slots.workspaceActions` follow them.
+    */
+   readonly headerActions?: ReactNode;
++  readonly campaigns?: readonly {key:string;label:string;ids:ReadonlySet<string>}[];
++  readonly messageBadge?: (id: string, detail: boolean, addresses: readonly string[]) => ReactNode;
+   /** Values available to `{{path.to.value}}` placeholders in mail templates. */
+   readonly templateVariables?: MailTemplateVariables;
+   /**
+@@ -121,6 +125,8 @@ export function MailWorkspaceView({
+   description,
+   accountsHref,
+   headerActions,
++  messageBadge,
++  campaigns,
+   templateVariables = {},
+ }: MailWorkspacePageProps & {
+   readonly t: ReturnType<typeof useTranslation>['t'];
+@@ -129,6 +135,10 @@ export function MailWorkspaceView({
+   const mail = useMailClient();
+   const extensions = useMailExtensions();
+   const [accounts, setAccounts] = useState<readonly MailAccountView[]>([]);
++  const [mailboxAddresses, setMailboxAddresses] = useState<
++    ReadonlyMap<string, MailboxAddresses>
++  >(() => new Map());
++  const accountRequest = useRef(0);
+   const [providers, setProviders] = useState<readonly MailProviderView[]>([]);
+   const [accountId, setAccountId] = useState('');
+   const [folders, setFolders] = useState<readonly MailFolder[]>([]);
+@@ -143,11 +153,67 @@ export function MailWorkspaceView({
+   const [labelId, setLabelId] = useState<string>();
+   const [smartView, setSmartView] = useState<MailboxSmartView>('all');
+   const { query, setQuery, debouncedQuery } = search;
+-  const [participant, setParticipant] = useState('');
++  const [participant, setParticipant] = useState(()=>new URLSearchParams(location.hash.slice(1)).get('participant')??'');
++  const emptyOffice={campaign:'',sender:'',recipient:'',subject:'',fromDay:'',toDay:'',attachment:'',order:'',status:'',label:''};
++  const [office,setOffice]=useState(emptyOffice);
++  const [filtersOpen,setFiltersOpen]=useState(false);
++  const [words,setWords]=useState({sender:'',recipient:'',subject:''});
++  useEffect(()=>{
++    const timer=setTimeout(()=>setOffice(prev=>prev.sender===words.sender&&prev.recipient===words.recipient&&prev.subject===words.subject?prev:{...prev,...words}),300);
++    return ()=>clearTimeout(timer);
++  },[words]);
++  const status=office.status||(smartView==='all'?'':smartView);
++  const quick = campaigns?.length ? <div className="office-quick" role="group" aria-label={t('workspace.office_label',{defaultValue:'Label'})}>
++    {campaigns.map(({key,label})=><Button type="button" variant="ghost" key={key} data-kind={key} aria-pressed={office.campaign===key}
++      onClick={()=>setOffice(prev=>({...prev,campaign:prev.campaign===key?'':key}))}>{label}</Button>)}
++  </div> : null;
++  const activeFilters=[office.campaign,participant,words.sender,words.recipient,words.subject,office.fromDay,office.toDay,office.attachment,status,office.label||labelId].filter(Boolean).length;
++  const clear=()=>{
++    setOffice(emptyOffice);setWords({sender:'',recipient:'',subject:''});
++    setQuery('');setParticipant('');setLabelId(undefined);setSmartView('all');setSaveName('');
++  };
++  const [saveName,setSaveName]=useState('');
++  const [revision,setRevision]=useState(0);
++  const user=accounts[0]?.userId;
++  const storageKey='office.mail.v1:'+location.pathname+':'+user;
++  const snapshot={office,query,participant,accountId,folderId,folderAccountId,labelId,smartView};
++  const saved=useMemo(()=>{
++    try{
++      const data=JSON.parse(localStorage.getItem(storageKey)??'[]');
++      return Array.isArray(data)?data.filter(v=>typeof v?.name==='string'&&typeof v?.value?.query==='string'&&v.value.office):[];
++    }catch{return []}
++  },[storageKey,revision]);
++  const persist=(name:string,save:boolean)=>{
++    if(!name||!user)return;
++    try{
++      const items=saved.filter(v=>v.name!==name);
++      if(save)items.push({name,value:{...snapshot,office:{...office,...words}}});
++      localStorage.setItem(storageKey,JSON.stringify(items));
++      setRevision(n=>n+1);setSaveName('');
++    }catch{setError(t('workspace.storageError',{defaultValue:'Storage unavailable'}))}
++  };
++  const restore=(value:typeof snapshot)=>{
++    cancelRequests();
++    accountIdRef.current=value.accountId;
++    setAccountId(value.accountId);setFolderId(value.folderId);setFolderAccountId(value.folderAccountId);
++    setLabelId(value.labelId);setSmartView(value.smartView);
++    setQuery(value.query);setParticipant(value.participant);
++    const restored={...emptyOffice,...value.office};
++    setWords({sender:restored.sender,recipient:restored.recipient,subject:restored.subject});
++    setOffice(restored);
++    if(restored.status)setSmartView('all');
++    if(restored.label)setLabelId(undefined);
++    setFiltersOpen(false);
++  };
+   const [debouncedParticipant, setDebouncedParticipant] = useState('');
+   const filterId = useId();
+   const participantInvalid =
+     participant !== '' && !parseMailParticipant(participant);
++  // Never leave an invisible invalid participant blocking all later searches.
++  const closeFilters=()=>{
++    if(participantInvalid)setParticipant('');
++    setFiltersOpen(false);
++  };
+   const participantReady =
+     participant === debouncedParticipant && !participantInvalid;
+   const [loadingAccounts, setLoadingAccounts] = useState(true);
+@@ -204,21 +270,21 @@ export function MailWorkspaceView({
+     () => ({
+       accountId: (folderAccountId ?? accountId) || undefined,
+       folderId,
+-      labelId,
++      labelId:office.label||labelId,
++      ...([office.campaign,office.sender,office.recipient,office.subject,office.fromDay,office.toDay,office.attachment,office.order].some(Boolean)?{office:{...office,...(office.campaign?{ids:campaigns?.find(c=>c.key===office.campaign)?.ids??new Set<string>(),owners:accounts.filter(a=>a.provider.type==='office-gmail').map(a=>a.id)}:{})}}:{}),
+       q: debouncedQuery.trim() || undefined,
+       ...(debouncedParticipant ? { participant: debouncedParticipant } : {}),
+-      unread: smartView === 'unread' ? true : undefined,
+-      starred: smartView === 'starred' ? true : undefined,
++      unread: status==='read'?false:status==='unread'?true:undefined,
++      starred: status==='starred'?true:undefined,
+       pageSize: 50,
+     }),
+     [
+       accountId,
+-      debouncedQuery,
++      office,status,debouncedQuery,campaigns,accounts,
+       debouncedParticipant,
+       folderAccountId,
+       folderId,
+       labelId,
+-      smartView,
+     ],
+   );
+ 
+@@ -244,6 +310,7 @@ export function MailWorkspaceView({
+   } = useMailWorkspaceData({
+     mail,
+     accounts,
++    mailboxAddresses,
+     messageQuery,
+     queryEnabled: participantReady,
+     reloadVersion,
+@@ -252,9 +319,22 @@ export function MailWorkspaceView({
+     onFocus: () => loadAccounts(false),
+   });
+ 
++  const [expandedKey, setExpandedKey] = useState<string>();
+   const selectedMessageKey = selected
+     ? JSON.stringify([selected.accountId, selected.id])
+     : undefined;
++  const expanded = Boolean(expandedKey && expandedKey === selectedMessageKey);
++  useEffect(() => {
++    if (!expanded) return;
++    conversationBackRef.current?.focus({ preventScroll: true });
++    const close = (e: KeyboardEvent) => {
++      if (e.key !== 'Escape' || e.defaultPrevented || document.querySelector('[role="dialog"], [role="menu"]')) return;
++      setExpandedKey(undefined);
++      selectedRowRef.current?.focus({ preventScroll: true });
++    };
++    window.addEventListener('keydown', close);
++    return () => window.removeEventListener('keydown', close);
++  }, [expanded]);
+   useEffect(() => {
+     if (
+       selectedMessageKey &&
+@@ -278,9 +358,43 @@ export function MailWorkspaceView({
+   const selectedMessageAccount = selected
+     ? accounts.find((account) => account.id === selected.accountId)
+     : undefined;
++  const selectedOwn = selected && mailboxAddresses.get(selected.accountId);
+   const selectedFullMessage = selected
+-    ? conversation.find((message) => message.id === selected.id)
++    ? conversation.find((message) =>
++        message.accountId === selected.accountId && message.id === selected.id,
++      )
+     : undefined;
++  const visibleConversation = selectedFullMessage
++    ? conversation.filter((message) =>
++        sameCorrespondence(selectedFullMessage, message, selectedOwn),
++      )
++    : [];
++  function badgeForMessage(message: MailMessageSummary, detail: boolean) {
++    if (
++      !messageBadge ||
++      !accounts.some(({ id, provider }) =>
++        id === message.accountId && provider.type === 'office-gmail',
++      )
++    )
++      return null;
++    const own = mailboxAddresses.get(message.accountId);
++    if (!own) return messageBadge(message.providerMessageId, detail, []);
++    const sender = correspondentAddress(message.from?.address);
++    const candidates = own.includes(sender)
++      ? [...message.to, ...message.cc, ...message.bcc]
++      : [message.from];
++    const addresses = candidates.flatMap((candidate) => {
++      const address = correspondentAddress(candidate?.address);
++      return address &&
++        !accounts.some((account) =>
++          correspondentAddress(account.address) === address ||
++          mailboxAddresses.get(account.id)?.includes(address),
++        )
++        ? [address]
++        : [];
++    });
++    return messageBadge(message.providerMessageId, detail, addresses);
++  }
+   const reauthorizationAccounts = accounts.filter(needsReauthorization);
+   const selectedMessageProviderCapabilities = findProviderCapabilities(
+     selectedMessageAccount,
+@@ -367,6 +481,7 @@ export function MailWorkspaceView({
+ 
+   const loadAccounts = useCallback(
+     (clearError = true): void => {
++      const request = ++accountRequest.current;
+       setLoadingAccounts(true);
+       if (clearError) setError(undefined);
+       void Promise.allSettled([
+@@ -374,8 +489,17 @@ export function MailWorkspaceView({
+         mail.listProviders(),
+         mail.listLabels(),
+       ])
+-        .then(([accountsResult, providersResult, labelsResult]) => {
++        .then(async ([accountsResult, providersResult, labelsResult]) => {
++          if (accountRequest.current !== request) return;
+           if (accountsResult.status === 'rejected') {
++            if (
++              accountsResult.reason instanceof ApiClientError &&
++              [401, 403].includes(accountsResult.reason.status)
++            ) {
++              setAccounts([]);
++              setMailboxAddresses(new Map());
++              resetMailbox();
++            }
+             requestError(accountsResult.reason);
+             return;
+           }
+@@ -393,6 +517,38 @@ export function MailWorkspaceView({
+             providersResult.status === 'fulfilled' ? providersResult.value : [];
+           const nextLabels =
+             labelsResult.status === 'fulfilled' ? labelsResult.value : [];
++          const entries = await Promise.all(
++            nextAccounts
++              .filter(({ status }) => status === 'active')
++              .map(async (account) => {
++                try {
++                  const aliases = await mail.listIdentities(account.id);
++                  const own = new Set(
++                    [
++                      account.address,
++                      ...aliases
++                        .filter(({ accountId }) => accountId === account.id)
++                        .map(({ address }) => address),
++                    ].map(correspondentAddress).filter(Boolean),
++                  );
++                  return [account.id, [...own].sort()] as const;
++                } catch (error) {
++                  if (accountRequest.current === request) requestError(error);
++                  return undefined;
++                }
++              }),
++          );
++          if (accountRequest.current !== request) return;
++          const nextAddresses = new Map(
++            entries.filter((entry) => entry !== undefined).sort(([a], [b]) =>
++              a.localeCompare(b),
++            ),
++          );
++          setMailboxAddresses((current) =>
++            JSON.stringify([...current]) === JSON.stringify([...nextAddresses])
++              ? current
++              : nextAddresses,
++          );
+           const nextAccountId = nextAccounts.some(
+             (account) => account.id === accountIdRef.current,
+           )
+@@ -430,14 +586,21 @@ export function MailWorkspaceView({
+             setLabelId(undefined);
+           }
+         })
+-        .catch(requestError)
+-        .finally(() => setLoadingAccounts(false));
++        .catch((error: unknown) => {
++          if (accountRequest.current === request) requestError(error);
++        })
++        .finally(() => {
++          if (accountRequest.current === request) setLoadingAccounts(false);
++        });
+     },
+     [mail, requestError, resetMailbox],
+   );
+ 
+   useEffect(() => {
+     void Promise.resolve().then(() => loadAccounts());
++    return () => {
++      accountRequest.current += 1;
++    };
+   }, [loadAccounts]);
+ 
+   const syncRefresh = useRealtimeRefresh(
+@@ -622,7 +785,7 @@ export function MailWorkspaceView({
+               next.get(accountId) ?? [],
+               folderNames,
+             ).standard
+-          : getVirtualMailFolders(folderNames),
++          : getVirtualMailFolders(folderNames,accounts.length===1 && accounts[0]?.provider.type==='office-gmail'),
+       );
+     });
+     return () => {
+@@ -878,7 +1041,8 @@ export function MailWorkspaceView({
+       }}
+       onLabelChange={(value) => {
+         closeMailboxNavigation();
+-        if (value === labelId) return;
++        if (value === labelId && !office.label) return;
++        setOffice(prev=>({...prev,label:''}));
+         cancelRequests();
+         setLabelId(value);
+         setFolderId(value ? undefined : MAIL_VIRTUAL_FOLDER_IDS.inbox);
+@@ -887,7 +1051,8 @@ export function MailWorkspaceView({
+       }}
+       onSmartViewChange={(value) => {
+         closeMailboxNavigation();
+-        if (value === smartView) return;
++        if (value === smartView && !office.status && !office.label) return;
++        setOffice(prev=>({...prev,status:'',label:''}));
+         cancelRequests();
+         setSmartView(value);
+         setFolderId(undefined);
+@@ -1012,9 +1177,10 @@ export function MailWorkspaceView({
+       <div
+         ref={workspaceRef}
+         data-slot='mail-workspace'
++        data-single={expanded ? 'true' : undefined}
+         className='@container/mail flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-xl border bg-background'
+       >
+-        <div className='grid shrink-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-2 border-b px-4 py-1.5 @min-[44rem]/mail:flex @min-[44rem]/mail:flex-wrap @min-[44rem]/mail:gap-4 @min-[44rem]/mail:py-4'>
++        <div className='office-mail-tools shrink-0 border-b'>
+           {accounts.length > 0 ? (
+             <Button
+               ref={navigationButtonRef}
+@@ -1032,68 +1198,80 @@ export function MailWorkspaceView({
+               </span>
+             </Button>
+           ) : null}
+-          <FieldGroup className='contents @min-[44rem]/mail:flex @min-[44rem]/mail:min-w-0 @min-[44rem]/mail:flex-1 @min-[44rem]/mail:basis-full @min-[44rem]/mail:flex-row @min-[44rem]/mail:items-start @min-[44rem]/mail:gap-4 @min-[56rem]/mail:basis-auto'>
+-            <Field className='col-start-2 min-w-0 @min-[44rem]/mail:w-64'>
+-              <FieldLabel
+-                className='sr-only @min-[44rem]/mail:not-sr-only'
+-                htmlFor={`${filterId}-search`}
+-              >
+-                {t('workspace.search', { defaultValue: 'Search mail' })}
+-              </FieldLabel>
+-              <Input
+-                id={`${filterId}-search`}
+-                onChange={(event) => setQuery(event.target.value)}
+-                placeholder={t('workspace.search', {
+-                  defaultValue: 'Search mail',
+-                })}
+-                value={query}
+-              />
+-            </Field>
+-            <Field
+-              className='col-span-2 min-w-0 gap-1 @min-[44rem]/mail:w-80 @min-[44rem]/mail:gap-2'
+-              data-invalid={participantInvalid}
+-            >
+-              <FieldLabel htmlFor={`${filterId}-participant`}>
+-                {t('workspace.participant', { defaultValue: 'Participant' })}
+-              </FieldLabel>
+-              <Input
+-                id={`${filterId}-participant`}
+-                aria-invalid={participantInvalid}
+-                aria-describedby={`${filterId}-participant-hint`}
+-                aria-errormessage={
+-                  participantInvalid
+-                    ? `${filterId}-participant-error`
+-                    : undefined
+-                }
+-                onChange={(event) => {
+-                  // Invalidate immediately, before the debounced replacement request.
+-                  resetMailbox();
+-                  setParticipant(event.target.value);
+-                }}
+-                placeholder='alice@example.com / @example.com'
+-                value={participant}
+-              />
+-              <FieldDescription id={`${filterId}-participant-hint`}>
+-                {t('workspace.participantHint', {
+-                  defaultValue:
+-                    'Full email address or @domain. Matches From, To and Cc only.',
+-                })}
+-              </FieldDescription>
+-              {participantInvalid ? (
+-                <FieldError id={`${filterId}-participant-error`}>
+-                  {t('workspace.participantInvalid', {
+-                    defaultValue:
+-                      'Enter a valid full email address or @domain.',
+-                  })}
+-                </FieldError>
+-              ) : null}
+-            </Field>
+-          </FieldGroup>
++          <Input type='search' className='office-keyword' id={filterId+'-search'} aria-label={t('workspace.search',{defaultValue:'Search mail'})} placeholder={t('workspace.search',{defaultValue:'Search mail'})} value={query} onChange={e=>setQuery(e.target.value)}/>
++          <label className='office-sort'>
++            <ArrowDownUp aria-hidden size={15}/>
++            <select aria-label={t('workspace.office_order',{defaultValue:'Sort'})} value={office.order} onChange={e=>setOffice({...office,order:e.target.value})}>
++              <option value=''>{t('workspace.office_newest',{defaultValue:'Newest first'})}</option>
++              <option value='oldest'>{t('workspace.office_oldest',{defaultValue:'Oldest first'})}</option>
++              <option value='sender'>{t('workspace.office_sender',{defaultValue:'Sender'})} A–Z</option>
++              <option value='senderDesc'>{t('workspace.office_sender',{defaultValue:'Sender'})} Z–A</option>
++            </select>
++          </label>
++          {quick}
++          <Popover open={filtersOpen} onOpenChange={open=>open?setFiltersOpen(true):closeFilters()}>
++            <PopoverTrigger className='office-filter-toggle'>
++              <SlidersHorizontal aria-hidden size={15}/>{t('workspace.office_filters',{defaultValue:'Filters'})}
++              {activeFilters>0 && <span>{activeFilters}</span>}
++            </PopoverTrigger>
++            <PopoverContent align='end' className='office-mail-filters'>
++              <div className='flex items-center justify-between gap-2'>
++                <PopoverTitle>{t('workspace.advanced',{defaultValue:'Filters and saved searches'})}</PopoverTitle>
++                <Button variant='ghost' onClick={closeFilters} aria-label={t('workspace.office_close',{defaultValue:'Close'})}><ClearIcon/></Button>
++              </div>
++              <div className='office-mail-criteria'>
++                {campaigns?.length ? <label className="office-campaign-choice">{t('workspace.office_label',{defaultValue:'Label'})}
++                  <select value={office.campaign} onChange={e=>setOffice({...office,campaign:e.target.value})}>
++                    <option value="">{t('workspace.office_any',{defaultValue:'All'})}</option>
++                    {campaigns.map(c=><option key={c.key} value={c.key}>{c.label}</option>)}
++                  </select>
++                </label> : null}
++                <label className='office-exact'>{t('workspace.participant',{defaultValue:'Exact participant'})}
++                  <Input id={filterId+'-participant'} aria-label={t('workspace.participant',{defaultValue:'Exact participant'})} aria-invalid={participantInvalid} aria-describedby={filterId+'-participant-hint'} placeholder='name@example.com / @example.com' value={participant} onChange={e=>{resetMailbox();setParticipant(e.target.value)}}/>
++                  <span id={filterId+'-participant-hint'} className={participantInvalid?'text-destructive':'text-muted-foreground'}>{participantInvalid?t('workspace.participantInvalid',{defaultValue:'Enter an address or @domain'}):t('workspace.participantHint',{defaultValue:'From, To or Cc'})}</span>
++                </label>
++                {(['sender','recipient','subject'] as const).map(key=><label key={key}>{t('workspace.office_'+key,{defaultValue:key})}
++                  <Input value={words[key]} onChange={e=>setWords({...words,[key]:e.target.value})}/></label>)}
++                {(['fromDay','toDay'] as const).map(key=><label key={key}>{t('workspace.office_'+key,{defaultValue:key})}
++                  <Input type='date' value={office[key]} onChange={e=>{
++                    const next={...office,[key]:e.target.value};
++                    if(next.fromDay && next.toDay && next.fromDay>next.toDay)next[key==='fromDay'?'toDay':'fromDay']=e.target.value;
++                    setOffice(next);
++                  }}/></label>)}
++                {(['attachment','status','label'] as const).filter(key=>key!=='label'||customLabels.length>0).map(key=><label key={key}>{t('workspace.office_'+key,{defaultValue:key})}
++                  <select value={key==='status'?status:key==='label'?office.label||labelId||'':office.attachment} onChange={e=>{
++                    if(key==='status'){
++                      const mode=e.target.value;
++                      if(!folderId && !labelId && !office.label && (mode==='unread'||mode==='starred')){
++                        setSmartView(mode);setOffice({...office,status:''});return;
++                      }
++                      setSmartView('all');
++                    }
++                    if(key==='label')setLabelId(undefined);
++                    setOffice({...office,[key]:e.target.value});
++                  }}>
++                    <option value=''>{t('workspace.office_any',{defaultValue:'All'})}</option>
++                    {key==='label'?customLabels.map(l=><option key={l.id} value={l.id}>{l.name}</option>):(key==='attachment'?['yes','no']:['read','unread','starred']).map(v=><option key={v} value={v}>{t('workspace.office_'+v,{defaultValue:v})}</option>)}
++                  </select>
++                </label>)}
++              </div>
++              <div className='office-mail-save'>
++                <Input value={saveName} maxLength={80} aria-label={t('workspace.searchName',{defaultValue:'Search name'})} placeholder={t('workspace.searchName',{defaultValue:'Search name'})} onChange={e=>setSaveName(e.target.value)}/>
++                <Button variant='outline' disabled={!user||!saveName.trim()||participantInvalid} onClick={()=>persist(saveName.trim(),true)}>{t('workspace.saveSearch',{defaultValue:'Save search'})}</Button>
++              </div>
++              {saved.length>0&&<div className='flex flex-wrap gap-1'>{saved.map(item=><span key={item.name} className='inline-flex min-w-0 items-center'><Button variant='outline' className='min-w-0 truncate' onClick={()=>restore(item.value)}>{item.name}</Button><Button variant='ghost' aria-label={t('workspace.deleteSearch',{defaultValue:'Delete search'})+' '+item.name} onClick={()=>persist(item.name,false)}>×</Button></span>)}</div>}
++              <div className='flex justify-between gap-2'>
++                <Button variant='ghost' onClick={clear}>{t('workspace.clearSearch',{defaultValue:'Clear search'})}</Button>
++                <Button disabled={participantInvalid} onClick={()=>setFiltersOpen(false)}>{t('workspace.office_results',{defaultValue:'Show results'})}</Button>
++              </div>
++            </PopoverContent>
++          </Popover>
+         </div>
+         {error ? (
+           <div
+             role='alert'
+-            className='flex items-center gap-3 border-b bg-destructive/5 px-4 py-2 text-sm text-destructive'
++            data-slot='mail-request-error'
++            className='flex items-center gap-2 rounded-lg border bg-card px-3 py-2 text-sm text-destructive shadow-md'
+           >
+             <span className='flex-1'>{error}</span>
+             <Button
+@@ -1106,6 +1284,9 @@ export function MailWorkspaceView({
+             >
+               {t('workspace.retry', { defaultValue: 'Try again' })}
+             </Button>
++            <Button variant='ghost' onClick={() => setError(undefined)}>
++              {t('workspace.dismiss', { defaultValue: 'Dismiss' })}
++            </Button>
+           </div>
+         ) : null}
+ 
+@@ -1190,8 +1371,10 @@ export function MailWorkspaceView({
+                 <h2 className='truncate text-sm font-semibold'>{viewTitle}</h2>
+               </div>
+               <MailMessageList
++                badge={(message) => badgeForMessage(message, false)}
+                 key={listVersion}
+                 accountNames={accountNames}
++                mailboxAddresses={mailboxAddresses}
+                 availableLabels={customLabels}
+                 labels={{
+                   loading: t('workspace.loading', {
+@@ -1219,7 +1402,15 @@ export function MailWorkspaceView({
+                 loading={loadingMessages}
+                 messages={messages}
+                 onLoadMore={() => changeMessagePage(pageIndex + 1)}
+-                onSelect={selectMessage}
++                onSelect={(message) => {
++                  setExpandedKey(undefined);
++                  selectMessage(message);
++                }}
++                onExpand={(message) => {
++                  const key = JSON.stringify([message.accountId, message.id]);
++                  if (key !== selectedMessageKey) selectMessage(message);
++                  setExpandedKey(key);
++                }}
+                 showAccount={isAllAccounts}
+                 selectedMessageId={selected?.id}
+               />
+@@ -1294,7 +1485,8 @@ export function MailWorkspaceView({
+                 variant='ghost'
+                 className='m-2 shrink-0 self-start @min-[56rem]/mail:hidden'
+                 onClick={() => {
+-                  clearSelection();
++                  if (expanded) setExpandedKey(undefined);
++                  else clearSelection();
+                   window.requestAnimationFrame(() => {
+                     if (selectedRowRef.current?.isConnected)
+                       selectedRowRef.current.focus({ preventScroll: true });
+@@ -1302,11 +1494,12 @@ export function MailWorkspaceView({
+                 }}
+               >
+                 <ChevronLeft aria-hidden='true' className='size-4' />
+-                {t('workspace.backToMessages', {
++                {expanded ? t('workspace.backToHistory', { defaultValue: 'Back to history' }) : t('workspace.backToMessages', {
+                   defaultValue: 'Back to message list',
+                 })}
+               </Button>
+               <MailConversationView
++                badge={(message) => badgeForMessage(message, true)}
+                 availableLabels={
+                   selectedMessageCanUseLabels ? customLabels : []
+                 }
+@@ -1433,9 +1626,9 @@ export function MailWorkspaceView({
+                                 ),
+                               )
+                           : undefined,
+-                        toggleRead: (message) =>
++                        toggleRead: selectedMessageAccount.provider.type === 'office-gmail' ? undefined : (message) =>
+                           mutateMessage(setMessageRead(message, !message.read)),
+-                        toggleStarred: (message) =>
++                        toggleStarred: selectedMessageAccount.provider.type === 'office-gmail' ? undefined : (message) =>
+                           mutateMessage(
+                             mail.updateMessage({
+                               accountId: message.accountId,
+@@ -1540,12 +1733,20 @@ export function MailWorkspaceView({
+                   more: t('workspace.more', { defaultValue: 'More actions' }),
+                 }}
+                 loading={loadingConversation}
+-                messages={conversation}
+-                nextCursor={conversationCursor}
++                key={JSON.stringify([selectedMessageKey, expanded, selectedOwn])}
++                onExpand={!expanded && selectedFullMessage ? () => setExpandedKey(selectedMessageKey) : undefined}
++                anchorId={selected?.id}
++                history={!expanded && selectedFullMessage && selectedOwn
++                  ? { mail, selected: selectedFullMessage, own: selectedOwn }
++                  : undefined}
++                messages={expanded ? (selectedFullMessage ? [selectedFullMessage] : []) : visibleConversation}
++                nextCursor={!expanded && selectedFullMessage && peer(selectedFullMessage, selectedOwn)
++                  ? conversationCursor
++                  : undefined}
+                 onLoadMore={loadMoreConversation}
+                 subject={selected?.subject}
+               />
+-              {selectedFullMessage ? (
++              {selectedFullMessage && !expanded ? (
+                 <MessageAsides
+                   accounts={accounts}
+                   extensions={extensions}
+diff --git a/client/hooks/use-mail-workspace-data.ts b/client/hooks/use-mail-workspace-data.ts
+index b449f6d9b2babc86385cfe9c978bcfa61a20d440..55278a03ff01be60542cb3ce0bfb46326ad82cae 100644
+--- a/client/hooks/use-mail-workspace-data.ts
++++ b/client/hooks/use-mail-workspace-data.ts
+@@ -1,3 +1,9 @@
++import {
++  distinctMessages,
++  peer,
++  sameCorrespondence,
++  type MailboxAddresses,
++} from '../lib/mail-correspondent.js';
+ import { withoutSubmittedDrafts } from '../lib/mail-pending-delivery.js';
+ import { ApiClientError } from '@nocobase/app-client';
+ import {
+@@ -21,6 +27,7 @@ import { useMailInvalidations } from './use-mail-invalidations.js';
+ interface MailWorkspaceDataOptions {
+   readonly mail: MailClient;
+   readonly accounts: readonly MailAccountView[];
++  readonly mailboxAddresses: ReadonlyMap<string, MailboxAddresses>;
+   readonly messageQuery: MailMessagesQuery;
+   /** Suppress list requests while a filter is invalid or awaiting its debounce. */
+   readonly queryEnabled?: boolean;
+@@ -34,6 +41,7 @@ interface MailWorkspaceDataOptions {
+ export function useMailWorkspaceData({
+   mail,
+   accounts,
++  mailboxAddresses,
+   messageQuery,
+   queryEnabled = true,
+   reloadVersion,
+@@ -54,6 +62,7 @@ export function useMailWorkspaceData({
+   const [conversationCursor, setConversationCursor] = useState<string>();
+   const [loadingMessages, setLoadingMessages] = useState(false);
+   const [loadingConversation, setLoadingConversation] = useState(false);
++  const scannedCount = useRef(0);
+   const conversationRequestIdRef = useRef(0);
+   const markingReadRef = useRef(new Map<string, Promise<void>>());
+   const openedRef = useRef(new Set<string>());
+@@ -90,7 +99,8 @@ export function useMailWorkspaceData({
+           markingReadRef.current.has(key) ||
+           !accounts.some(
+             (account) =>
+-              account.id === message.accountId && account.status === 'active',
++              account.id === message.accountId && account.status === 'active' &&
++              account.provider.type !== 'office-gmail',
+           )
+         )
+           continue;
+@@ -164,8 +174,8 @@ export function useMailWorkspaceData({
+         pageToken: pageCursors[pageIndex],
+       }),
+       refreshSelection
+-        ? !selected.draft && selected.conversationId
+-          ? reloadConversation(mail, selected, conversation.length)
++        ? selected.conversationId && peer(selected, mailboxAddresses.get(selected.accountId))
++          ? reloadConversation(mail, selected, scannedCount.current, mailboxAddresses.get(selected.accountId))
+           : mail.getMessage(selected.accountId, selected.id).then((detail) => ({
+               items: detail ? [detail] : [],
+               nextCursor: undefined,
+@@ -209,15 +219,8 @@ export function useMailWorkspaceData({
+             (item) =>
+               item.id === selected.id && item.accountId === selected.accountId,
+           );
+-          // A conversation can gain a different representative after new mail arrives.
+-          const representative =
+-            updated ??
+-            page.items.find(
+-              (item) =>
+-                selected.conversationId &&
+-                item.accountId === selected.accountId &&
+-                item.conversationId === selected.conversationId,
+-            );
++          // Keep the clicked message pinned when background sync reorders the list.
++          const representative = updated;
+           const retainedSelection = detail?.items.length
+             ? (representative ?? selected)
+             : undefined;
+@@ -227,7 +230,7 @@ export function useMailWorkspaceData({
+             retainedSelection ? detail?.nextCursor : undefined,
+           );
+           if (retainedSelection && detail) {
+-            markOpenedMessagesRead(detail.items, conversationRequestId);
++            markOpenedMessagesRead(detail.items.filter(item => item.id === retainedSelection.id), conversationRequestId);
+           }
+         }
+       })
+@@ -308,27 +311,25 @@ export function useMailWorkspaceData({
+       const requestId = conversationRequestIdRef.current + 1;
+       conversationRequestIdRef.current = requestId;
+       openedRef.current = new Set();
++      scannedCount.current = 0;
+       setSelected(message);
+       setConversation([]);
+       setConversationCursor(undefined);
+       setLoadingConversation(true);
+       setError(undefined);
+       const request =
+-        !message.draft && message.conversationId
+-          ? mail.listConversationMessages(
+-              message.accountId,
+-              message.conversationId,
+-              { pageSize: 50 },
+-            )
++        message.conversationId && peer(message, mailboxAddresses.get(message.accountId))
++          ? reloadConversation(mail, message, 0, mailboxAddresses.get(message.accountId))
+           : mail
+               .getMessage(message.accountId, message.id)
+               .then((detail) => ({ items: [detail], nextCursor: undefined }));
+       void request
+         .then((page) => {
+           if (conversationRequestIdRef.current !== requestId) return;
++          scannedCount.current = 'scanned' in page ? Number(page.scanned) : page.items.length;
+           setConversation(page.items);
+           setConversationCursor(page.nextCursor);
+-          markOpenedMessagesRead(page.items, requestId);
++          markOpenedMessagesRead(page.items.filter(item => item.id === message.id), requestId);
+         })
+         .catch((cause: unknown) => {
+           if (conversationRequestIdRef.current === requestId)
+@@ -339,7 +340,7 @@ export function useMailWorkspaceData({
+             setLoadingConversation(false);
+         });
+     },
+-    [mail, markOpenedMessagesRead, requestError, setError],
++    [mail, mailboxAddresses, markOpenedMessagesRead, requestError, setError],
+   );
+ 
+   const changeMessagePage = (targetIndex: number): void => {
+@@ -389,7 +390,12 @@ export function useMailWorkspaceData({
+   };
+ 
+   const loadMoreConversation = (): void => {
+-    if (!selected?.conversationId || !conversationCursor || loadingConversation)
++    if (
++      !selected?.conversationId ||
++      !peer(selected, mailboxAddresses.get(selected.accountId)) ||
++      !conversationCursor ||
++      loadingConversation
++    )
+       return;
+     const requestId = ++conversationRequestIdRef.current;
+     const { accountId: selectedAccountId, conversationId } = selected;
+@@ -401,9 +407,12 @@ export function useMailWorkspaceData({
+       })
+       .then((page) => {
+         if (conversationRequestIdRef.current !== requestId) return;
+-        setConversation((current) => [...page.items, ...current]);
++        scannedCount.current += page.items.length;
++        const matching = page.items.filter((item) =>
++          sameCorrespondence(selected, item, mailboxAddresses.get(selectedAccountId)),
++        );
++        setConversation((current) => distinctMessages([...matching, ...current]));
+         setConversationCursor(page.nextCursor);
+-        markOpenedMessagesRead(page.items, requestId);
+       })
+       .catch((cause: unknown) => {
+         if (conversationRequestIdRef.current === requestId) requestError(cause);
+@@ -521,8 +530,10 @@ async function reloadConversation(
+   mail: MailClient,
+   selected: MailMessageSummary,
+   loadedCount: number,
++  own?: MailboxAddresses,
+ ): Promise<{
+   readonly items: readonly MailMessage[];
++  readonly scanned: number;
+   readonly nextCursor?: string;
+ }> {
+   const items: MailMessage[] = [];
+@@ -537,8 +548,15 @@ async function reloadConversation(
+     items.unshift(...page.items);
+     cursor = page.nextCursor;
+     if (page.items.length === 0) break;
+-  } while (cursor && items.length < target);
+-  return { items, nextCursor: cursor };
++  } while (loadedCount > 0 && cursor && items.length < target);
++  const matching = items.filter((item) => sameCorrespondence(selected, item, own));
++  if (!matching.some((item) => item.id === selected.id)) {
++    const anchor = await mail.getMessage(selected.accountId, selected.id);
++    if (!anchor || anchor.accountId !== selected.accountId || anchor.id !== selected.id)
++      return { items: [], scanned: items.length };
++    matching.push(anchor);
++  }
++  return { items: distinctMessages(matching), scanned: items.length, nextCursor: cursor };
+ }
+ 
+ /** Bound automatic provider mutations across conversation pages and refreshes. */
+diff --git a/client/lib/mail-correspondent.ts b/client/lib/mail-correspondent.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..6a0f52721eae477fc18c001256b8e0b9219ece6e
+--- /dev/null
++++ b/client/lib/mail-correspondent.ts
+@@ -0,0 +1,52 @@
++import type { MailMessage, MailMessageSummary } from '../mail-client.js';
++
++export const correspondentAddress = (value?: string) =>
++  value?.trim().toLowerCase() ?? '';
++
++export type MailboxAddresses = readonly string[];
++
++// A provider thread can also contain forwards and replies to third parties.
++// Use the mailbox and the actual correspondent, never the subject or display name.
++export function peer(message: MailMessageSummary, own?: MailboxAddresses) {
++  if (
++    !own?.length ||
++    message.draft ||
++    message.to.length !== 1 ||
++    message.cc?.length ||
++    message.bcc?.length
++  )
++    return;
++  const from = correspondentAddress(message.from?.address);
++  const to = correspondentAddress(message.to[0]?.address);
++  if (!from || !to) return;
++  if (own.includes(from)) return own.includes(to) ? undefined : to;
++  if (own.includes(to)) return from;
++}
++
++export function correspondentKey(message: MailMessageSummary, own?: MailboxAddresses) {
++  const person = peer(message, own);
++  return JSON.stringify(person && message.conversationId
++    ? [message.accountId, 'thread', message.conversationId, person]
++    : [message.accountId, 'message', message.id]);
++}
++
++export function sameCorrespondence(selected: MailMessageSummary, item: MailMessageSummary, own?: MailboxAddresses) {
++  if (selected.accountId !== item.accountId) return false;
++  if (selected.id === item.id) return true;
++  if (!selected.conversationId || item.conversationId !== selected.conversationId) return false;
++  return directExchange(selected, item, own);
++}
++
++export function directExchange(selected: MailMessageSummary, item: MailMessageSummary, own?: MailboxAddresses) {
++  if (selected.accountId !== item.accountId) return false;
++  const person = peer(selected, own);
++  return person !== undefined && peer(item, own) === person;
++}
++
++// The anchor may already have been fetched separately from an older page.
++export function distinctMessages(messages: readonly MailMessage[]) {
++  const unique = new Map(messages.map((message) => [message.id, message]));
++  return [...unique.values()].sort((a,b) =>
++    (a.receivedAt ?? a.sentAt ?? '').localeCompare(b.receivedAt ?? b.sentAt ?? ''),
++  );
++}
+diff --git a/client/lib/mail-folders.ts b/client/lib/mail-folders.ts
+index cbf0bda23fff456781db7883a22b2017f82540ac..a2f7b6c5427eb94a54b3dd2055720f322f1bd86b 100644
+--- a/client/lib/mail-folders.ts
++++ b/client/lib/mail-folders.ts
+@@ -223,9 +223,10 @@ export interface MailFolderSections {
+ /** Creates the account-independent standard folders shown in the all-accounts view. */
+ export function getVirtualMailFolders(
+   names: MailDefaultFolderNames,
++  allStandard=false,
+ ): readonly MailFolder[] {
+   return DEFAULT_FOLDER_DEFINITIONS.filter(
+-    (definition) =>
++    (definition) => allStandard ||
+       definition.type === 'inbox' ||
+       definition.type === 'sent' ||
+       definition.type === 'drafts',
+diff --git a/client/lib/mail-preview.ts b/client/lib/mail-preview.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..d9bc2a1afa714751ee3c5f2b205b996be43b0d5f
+--- /dev/null
++++ b/client/lib/mail-preview.ts
+@@ -0,0 +1,9 @@
++// Display snippets as React text. Decode one layer only, never parse mailbox HTML.
++export function previewText(value: string) {
++  const named: Record<string,string> = {amp:'&',lt:'<',gt:'>',quot:'"',apos:"'",nbsp:' '};
++  return value.replace(/&(amp|lt|gt|quot|apos|nbsp|#\d{1,7}|#x[\da-fA-F]{1,6});/g,(raw,key:string) => {
++    if (key[0] !== '#') return named[key] ?? raw;
++    const n = key[1]==='x' ? parseInt(key.slice(2),16) : Number(key.slice(1));
++    return n >= 32 && n <= 0x10ffff && !(n >= 0xd800 && n <= 0xdfff) ? String.fromCodePoint(n) : raw;
++  });
++}
+diff --git a/client/mail-client.ts b/client/mail-client.ts
+index 2adf3fe46a08c2251d78d6f06be40acef4939495..5879487fbd658068aab225858a654b20672d46ee 100644
+--- a/client/mail-client.ts
++++ b/client/mail-client.ts
+@@ -165,11 +165,13 @@ export type MailConnectAccountRequest = Omit<
+   readonly name: string;
+ };
+ 
++type OfficeSearch = {ids?:ReadonlySet<string>;owners?:string[]} & Partial<Record<'sender'|'recipient'|'subject'|'fromDay'|'toDay'|'attachment'|'order', string>>;
+ export interface MailMessagesQuery
+   extends MailCursorRequest, Pick<MailListMessagesInput, 'conversationId'> {
+   readonly accountId?: string;
+   readonly folderId?: string;
+   readonly labelId?: string;
++  readonly office?: OfficeSearch;
+   /** Search text; independent of the exact participant filter. */
+   readonly q?: string;
+   /** Exact From/To/Cc mailbox or @domain; normalized by the server. */
+@@ -607,14 +609,62 @@ export class MailClient {
+   public listMessages(
+     input: MailMessagesQuery = {},
+   ): Promise<MailPage<MailMessageSummary>> {
++    const { office, ...query } = input;
++    if (office) return this.officePage(input);
+     return this.client
+       .request<ListResponse<MailMessageSummary, CursorMeta>>({
+         path: 'mail/messages',
+-        query: { ...input },
++        query,
+       })
+       .then(toCursorPage);
+   }
+ 
++  // Only process summaries returned by the authenticated mailbox API.
++  // Never send browser-only criteria or synthetic offsets to the endpoint.
++  private async officePage(input:MailMessagesQuery):Promise<MailPage<MailMessageSummary>> {
++    const {office={},pageToken,pageSize=50,...base}=input;
++    const matches=new Map<string,MailMessageSummary>();
++    const has=(value:string,term='')=>value.toLowerCase().includes(term.trim().toLowerCase());
++    const address=(v?:{name?:string,address:string})=>[v?.name,v?.address].join(' ').trim();
++    const timestamp=(m:MailMessageSummary)=>Date.parse(m.receivedAt??m.sentAt??'');
++    const lower=office.fromDay?new Date(office.fromDay+'T00:00:00').getTime():-Infinity;
++    const upper=office.toDay?new Date(office.toDay+'T23:59:59.999').getTime():Infinity;
++    let token:string|undefined;
++    const seen=new Set<string>();
++    do {
++      const page=await this.listMessages({...base,pageSize:100,pageToken:token});
++      for(const row of page.items){
++        if(office.ids&&(!office.owners?.includes(row.accountId)||!office.ids.has(row.providerMessageId)))continue;
++        if(!has(address(row.from),office.sender)||!has(row.subject??'',office.subject))continue;
++        if(office.recipient&&![...(row.to??[]),...(row.cc??[]),...(row.bcc??[])].some(a=>has(address(a),office.recipient)))continue;
++        if(office.attachment&&row.hasAttachments!==(office.attachment==='yes'))continue;
++        if((office.fromDay||office.toDay)&&!(timestamp(row)>=lower&&timestamp(row)<=upper))continue;
++        matches.set(row.accountId+':'+row.id,row);
++      }
++      token=page.nextCursor;
++      if(token&&seen.has(token))throw new Error('Invalid mail cursor');
++      if(token)seen.add(token);
++    }while(token);
++    const rows=[...matches.values()];
++    // Match the visible sender and the date shown by MailMessageList.
++    const name=(m:MailMessageSummary)=>m.from?.name?.trim()||m.from?.address||'';
++    const collator=new Intl.Collator(undefined,{sensitivity:'base',numeric:true});
++    const byDate=(a:MailMessageSummary,b:MailMessageSummary)=>{
++      const x=timestamp(a),y=timestamp(b);
++      if(Number.isFinite(x)!==Number.isFinite(y))return Number.isFinite(x)?-1:1;
++      return (office.order==='oldest'?x-y:y-x)||a.accountId.localeCompare(b.accountId)||a.id.localeCompare(b.id);
++    };
++    if(office.order==='sender'||office.order==='senderDesc'){
++      rows.sort((a,b)=>{
++        const x=name(a),y=name(b);
++        if(Boolean(x)!==Boolean(y))return x?-1:1;
++        return (office.order==='sender'?1:-1)*collator.compare(x,y)||byDate(a,b);
++      });
++    }else if(office.order==='oldest')rows.sort(byDate);
++    const start=Number(pageToken??0);
++    return {items:rows.slice(start,start+pageSize),total:rows.length,nextCursor:start+pageSize<rows.length?String(start+pageSize):undefined};
++  }
++
+   public listManagedMessages(
+     input: MailManagedMessagesQuery = {},
+   ): Promise<MailOffsetPage<MailMessageSummary>> {
+diff --git a/dist/client/features/mail-workspace.d.ts b/dist/client/features/mail-workspace.d.ts
+index e2d07a6a31ef6f112e7c2a12ce07b03c67e57bc5..bff4ad5c3d2a5b74e49fafdace0a31ae0b1eeb43 100644
+--- a/dist/client/features/mail-workspace.d.ts
++++ b/dist/client/features/mail-workspace.d.ts
+@@ -10,6 +10,8 @@ export interface MailWorkspacePageProps {
+      * `mail.slots.workspaceActions` follow them.
+      */
+     readonly headerActions?: ReactNode;
++  readonly campaigns?: readonly {key:string;label:string;ids:ReadonlySet<string>}[];
++  readonly messageBadge?: (id: string, detail: boolean, addresses: readonly string[]) => ReactNode;
+     /** Values available to `{{path.to.value}}` placeholders in mail templates. */
+     readonly templateVariables?: MailTemplateVariables;
+     /**

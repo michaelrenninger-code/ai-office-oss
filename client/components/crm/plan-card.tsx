@@ -1,0 +1,807 @@
+import { Badge } from '#components/ui/badge';
+import { Button } from '#components/ui/button';
+import { Checkbox } from '#components/ui/checkbox';
+import { Spinner } from '#components/ui/spinner';
+import { ArrowRight, Check, ClipboardList, X } from 'lucide-react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ReactElement,
+  type ReactNode,
+} from 'react';
+import {
+  fieldLabelKey,
+  relativeTime,
+  toText,
+  useCrmText,
+  useCrmApi,
+  useMetadata,
+  type CrmRecord,
+  type Entity,
+  type Field,
+} from './api.js';
+import { ErrorNotice, RecordLink, Value } from './common.js';
+import { InlineField } from './inline.js';
+import { Markdown } from './markdown.js';
+import { planRecoveryText } from './plan-card-recovery-text.js';
+import { mailPlanLabel } from '../../locales/crm/mail-plan.js';
+import { planDraftText } from './plan-card-draft-text.js';
+import {
+  usePlanDecision,
+  usePlanDelivery,
+  usePlanDraftReceipt,
+  type PlanView,
+} from './plans.js';
+
+// A plan an agent proposed, as its decision card: what it changes, step by step, and the one choice it asks
+// for — carry it out, leaving steps out if need be, or void it. Shown in
+// the agent's conversation alone: a record's page no longer lists the plans
+// waiting on it, which crowded its particulars.
+
+type Step = PlanView['steps'][number];
+
+const TONES: Record<
+  PlanView['status'],
+  'ai' | 'success' | 'destructive' | 'muted' | 'info'
+> = {
+  pending: 'ai',
+  executing: 'info',
+  executed: 'success',
+  failed: 'destructive',
+  stale: 'destructive',
+  voided: 'muted',
+  expired: 'muted',
+  superseded: 'muted',
+};
+
+export function PlanCard({ plan: listed }: { plan: PlanView }): ReactElement {
+  const { text, language } = useCrmText();
+  const { data: meta } = useMetadata();
+  const api = useCrmApi();
+  const [readback, setReadback] = useState<PlanView>();
+  const plan =
+    readback?.id === listed.id &&
+    readback.proposerUserId === listed.proposerUserId &&
+    readback.revision >= listed.revision &&
+    (listed.status === 'pending' || listed.status === 'executing') &&
+    (readback.status !== 'pending' || readback.revision > listed.revision)
+      ? readback
+      : listed;
+  const { decide, revise, busy, error, gone } = usePlanDecision(plan);
+  const [recovery, setRecovery] = useState<
+    'required' | 'checking' | 'failed' | 'checked'
+  >();
+  const decisionInFlight = useRef(false);
+  const activeCheck = useRef<AbortController>(undefined);
+  useEffect(
+    () => () => activeCheck.current?.abort(),
+    [listed.id, listed.proposerUserId],
+  );
+  const needsCheck = !!recovery && recovery !== 'checked';
+  const matches = (outcome: PlanView) =>
+    outcome.id === plan.id &&
+    outcome.proposerUserId === plan.proposerUserId &&
+    outcome.revision >= plan.revision;
+  async function checkReceipt() {
+    if (activeCheck.current && !activeCheck.current.signal.aborted) return;
+    const controller = new AbortController();
+    activeCheck.current = controller;
+    setRecovery('checking');
+    try {
+      const { data } = await api<{ data: PlanView }>(
+        'plans/' + encodeURIComponent(plan.id),
+        'GET',
+        undefined,
+        undefined,
+        controller.signal,
+      );
+      if (controller.signal.aborted) return;
+      if (!matches(data)) throw Error('Mismatched plan receipt');
+      if (data.revision !== plan.revision) setSkipped(new Set());
+      setReadback(data);
+      setRecovery(data.status === 'executing' ? 'required' : 'checked');
+    } catch {
+      if (!controller.signal.aborted) setRecovery('failed');
+    } finally {
+      if (activeCheck.current === controller) activeCheck.current = undefined;
+    }
+  }
+  const delivery = usePlanDelivery(plan);
+  const canCheck = (step: Step) =>
+    plan.status === 'executed' &&
+    step.op === 'mail.send' &&
+    Boolean(step.result?.submissionId) &&
+    ['pending', 'submitting', 'queued', 'unknown'].includes(
+      toText(step.result?.delivery),
+    );
+  const checkedStep = (step: Step) => {
+    if (!canCheck(step) || delivery.isError) return step;
+    const update = delivery.data?.get(step.id);
+    return update && update.result?.submissionId === step.result?.submissionId
+      ? { ...step, ...update }
+      : step;
+  };
+  const [skipped, setSkipped] = useState<Set<number>>(() => new Set());
+  // Once decided here, focus goes to what came of it, the buttons being gone.
+  const outcomeRef = useRef<HTMLParagraphElement>(null);
+  const [decidedHere, setDecidedHere] = useState(false);
+  useEffect(() => {
+    if (decidedHere && (plan.status !== 'pending' || gone))
+      outcomeRef.current?.focus();
+  }, [decidedHere, plan.status, gone]);
+  const run = async (decision: 'execute' | 'void') => {
+    if (decisionInFlight.current || needsCheck) return;
+    decisionInFlight.current = true;
+    setDecidedHere(true);
+    setRecovery(undefined);
+    try {
+      const result = await decide(
+        decision,
+        decision === 'execute' ? [...skipped] : [],
+      );
+      if (result && matches(result)) setReadback(result);
+      else if (decision === 'execute') setRecovery('required');
+    } finally {
+      decisionInFlight.current = false;
+    }
+  };
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 60000);
+    return () => clearInterval(timer);
+  }, []);
+  const waiting = plan.status === 'pending' && !gone;
+  const kept = plan.steps.length - skipped.size;
+  const nameOf = (id: string | null): string =>
+    toText(meta?.users.find((user) => user.id === id)?.name ?? '');
+  // The field a refused step names, by its label on that step's record.
+  const failedField = (field: string): string => {
+    const failed = plan.steps.find(
+      (step) => step.position === Number(plan.failure?.position),
+    );
+    const name = field.replace(/^values\./u, '');
+    return failed?.check
+      ? text(fieldLabelKey(failed.check.entity, name, text), {
+          defaultValue: name,
+        })
+      : name;
+  };
+  const hoursLeft = Math.max(
+    1,
+    Math.ceil((Date.parse(plan.expiresAt) - now) / 3_600_000),
+  );
+  return (
+    // On the card's own white, waiting or decided, as the AI's cards in a
+    // timeline are; each step a card of its own with its fields in a label
+    // column, and the decision under them, the AI's colour on the button
+    // that carries it out.
+    <section
+      aria-label={plan.title}
+      className='rounded-lg border border-border bg-card p-4 shadow-xs'
+    >
+      <div className='flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground'>
+        <ClipboardList className='size-3.5' aria-hidden />
+        <span>
+          {text('plans.meta', {
+            agent: plan.agentName ?? text('plans.agent'),
+            time: relativeTime(plan.createdAt, language, now, text('justNow')),
+          })}
+        </span>
+        <Badge variant={TONES[plan.status]} className='ml-auto'>
+          {text(`plans.status.${plan.status}`)}
+        </Badge>
+      </div>
+      <h3 className='mt-2 text-sm font-medium break-words'>{plan.title}</h3>
+      {plan.summary ? (
+        <Markdown compact className='mt-1 text-sm text-muted-foreground'>
+          {plan.summary}
+        </Markdown>
+      ) : null}
+      <ol className='mt-3 flex flex-col gap-2'>
+        {plan.steps.map((step) => (
+          <PlanStep
+            key={step.id}
+            plan={plan}
+            step={checkedStep(step)}
+            titles={plan.titles}
+            // A waiting plan's values are the person's to change before
+            // deciding, as the confirmation cards' were.
+            onRevise={
+              waiting && !busy && !needsCheck
+                ? async (values) => {
+                    await revise(step.position, values);
+                  }
+                : undefined
+            }
+            selectable={waiting && plan.steps.length > 1}
+            selectionDisabled={Boolean(busy) || needsCheck}
+            kept={!skipped.has(step.position)}
+            onKept={(on) =>
+              setSkipped((current) => {
+                const next = new Set(current);
+                if (on) next.delete(step.position);
+                else next.add(step.position);
+                return next;
+              })
+            }
+          />
+        ))}
+      </ol>
+      {waiting && error && !busy && !needsCheck ? (
+        <div className='mt-3'>
+          <ErrorNotice error={error} />
+        </div>
+      ) : null}
+      {!gone && needsCheck && (waiting || plan.status === 'executing') ? (
+        <div className='mt-3 space-y-2'>
+          <p role='status' className='text-sm text-muted-foreground'>
+            {planRecoveryText(
+              language,
+              recovery === 'failed' ? 'failed' : 'status',
+            )}
+          </p>
+          <Button
+            size='sm'
+            type='button'
+            variant='outline'
+            disabled={recovery === 'checking'}
+            onClick={() => void checkReceipt()}
+          >
+            {recovery === 'checking' ? <Spinner /> : null}
+            {planRecoveryText(language, 'check')}
+          </Button>
+        </div>
+      ) : waiting ? (
+        <div className='mt-3 flex flex-wrap items-center justify-between gap-3'>
+          <span className='text-xs text-muted-foreground'>
+            {text('plans.expiresIn', { count: hoursLeft })}
+          </span>
+          <div className='flex shrink-0 gap-2'>
+            <Button
+              size='sm'
+              variant='outline'
+              disabled={Boolean(busy)}
+              onClick={() => void run('void')}
+            >
+              {busy === 'void' ? <Spinner /> : <X />}
+              {text('plans.void')}
+            </Button>
+            <Button
+              size='sm'
+              className='bg-primary text-primary-foreground hover:bg-primary/90'
+              disabled={Boolean(busy) || kept === 0}
+              onClick={() => void run('execute')}
+            >
+              {busy === 'execute' ? <Spinner /> : <Check />}
+              {text('plans.execute', { count: kept })}
+            </Button>
+          </div>
+        </div>
+      ) : plan.status === 'executing' && !gone ? (
+        <p className='mt-3 flex items-center gap-2 text-sm text-muted-foreground'>
+          <Spinner />
+          {text('plans.carryingOut')}
+        </p>
+      ) : (
+        <p
+          ref={outcomeRef}
+          tabIndex={-1}
+          className='mt-3 text-sm text-muted-foreground outline-none'
+        >
+          {gone
+            ? text('plans.gone')
+            : outcomeText(plan, text, nameOf, language, now, failedField)}
+        </p>
+      )}
+      {plan.steps.some(canCheck) ? (
+        <div className='mt-2 flex items-center gap-2'>
+          <Button
+            type='button'
+            size='sm'
+            variant='outline'
+            disabled={delivery.isFetching}
+            onClick={() => void delivery.refetch()}
+          >
+            {delivery.isFetching ? <Spinner /> : null}
+            {text('refresh')}
+          </Button>
+          {delivery.isError ? <ErrorNotice error={delivery.error} /> : null}
+        </div>
+      ) : null}
+    </section>
+  );
+}
+
+function outcomeText(
+  plan: PlanView,
+  text: (key: string, options?: Record<string, unknown>) => string,
+  nameOf: (id: string | null) => string,
+  language: string,
+  now: number,
+  fieldLabel: (field: string) => string,
+): string {
+  const failure = plan.failure ?? {};
+  const time = plan.decidedAt
+    ? relativeTime(plan.decidedAt, language, now, text('justNow'))
+    : '';
+  switch (plan.status) {
+    case 'executed':
+      return text('plans.outcome.executed', {
+        name: nameOf(plan.deciderUserId),
+        time,
+      });
+    case 'voided':
+      return text('plans.outcome.voided', {
+        name: nameOf(plan.deciderUserId),
+        time,
+      });
+    case 'stale':
+      return text('plans.outcome.stale', { position: failure.position });
+    case 'failed':
+      return text('plans.outcome.failed', {
+        position: failure.position,
+        reason: `${text(reasonKey(failure.code), {
+          defaultValue: text('errors.serverError'),
+        })}${failure.field ? ` (${fieldLabel(toText(failure.field))})` : ''}`,
+      });
+    case 'expired':
+      return text('plans.outcome.expired');
+    case 'superseded':
+      return text('plans.outcome.superseded');
+    default:
+      return text('plans.status.executing');
+  }
+}
+
+function PlanStep({
+  plan,
+  step,
+  titles,
+  selectable,
+  selectionDisabled,
+  kept,
+  onKept,
+  onRevise,
+}: {
+  plan: PlanView;
+  step: Step;
+  // The records its values name, by id, so each links by its name.
+  titles: Record<string, string>;
+  selectable: boolean;
+  selectionDisabled: boolean;
+  kept: boolean;
+  onKept: (kept: boolean) => void;
+  // Changes the values the step writes; absent once the plan is decided.
+  onRevise?: (values: Record<string, unknown>) => Promise<void>;
+}): ReactElement {
+  const { text } = useCrmText();
+  const { data: meta } = useMetadata();
+  const check = step.check;
+  const entity = check?.entity ?? 'leads';
+  const fields = meta?.definitions[entity]?.fields ?? [];
+  // The record it changes, or the one it created once carried out.
+  const recordId =
+    check?.id ?? (step.result ? toText(step.result.id ?? '') || null : null);
+  // Deciding an approval or a suggestion reads as the decision itself.
+  const what = text(
+    step.op === 'approval.decide' || step.op === 'suggestion.decide'
+      ? `plans.op.${step.op.split('.')[0]}.${toText(step.params.decision)}`
+      : `plans.op.${step.op}`,
+    { entity: text(`entity.${entity}`) },
+  );
+  const removed = step.status === 'removed' || (selectable && !kept);
+  // The values a step that creates or updates a record writes may be
+  // changed, and a release's reason.
+  const editable =
+    !removed &&
+    (step.op === 'record.create' ||
+      step.op === 'record.update' ||
+      step.op === 'lead.release');
+  // Of a release, only the reason, which is no field of the lead: edited
+  // as a required line of text of its own (lead-pool.ts).
+  const fieldOf = (key: string): Field | undefined =>
+    step.op === 'lead.release' && key === 'reason'
+      ? { key, type: 'text', required: true }
+      : fields.find((f) => f.key === key);
+  const revisable = (key: string): boolean =>
+    editable && (step.op !== 'lead.release' || key === 'reason');
+  return (
+    <li
+      className={`flex gap-2.5 rounded-md border border-border bg-card p-3 ${removed ? 'opacity-55' : ''}`}
+    >
+      {/* A box to leave the step out where there is a choice; nothing,
+          not even its number, where there is none. */}
+      {selectable ? (
+        <Checkbox
+          className='mt-0.5'
+          checked={kept}
+          disabled={selectionDisabled}
+          onCheckedChange={(on) => onKept(on === true)}
+          aria-label={text('plans.keepStep', { step: step.position })}
+        />
+      ) : null}
+      {/* What the step does and to which record, then what it changes,
+          in one grid: the verb heads the label column and the record's
+          name the value column, so the name and the values below it share
+          a left edge whatever the labels' language. */}
+      <div className='grid min-w-0 flex-1 grid-cols-[max-content_minmax(0,1fr)] items-baseline gap-x-3 gap-y-1 text-sm'>
+        <span
+          className={`text-muted-foreground ${removed ? 'line-through' : ''} ${check?.name ? '' : 'col-span-2'}`}
+        >
+          {what}
+        </span>
+        {check?.name ? (
+          <span className='min-w-0 break-words'>
+            {recordId ? (
+              <RecordLink
+                entity={entity}
+                record={{ id: recordId, name: check.name }}
+              />
+            ) : (
+              <span className='font-medium'>{check.name}</span>
+            )}
+          </span>
+        ) : null}
+        {check?.mail ? (
+          <div className='col-span-2 min-w-0'>
+            <StepMail
+              plan={plan}
+              mail={check.mail}
+              step={step}
+              removed={removed}
+            />
+          </div>
+        ) : null}
+        {check?.changes.length ? (
+          <dl className='contents'>
+            {check.changes.map((change, index) => (
+              <div key={change.field} className='contents'>
+                <dt
+                  className={`text-muted-foreground ${index === 0 ? 'mt-1' : ''}`}
+                >
+                  {['comment', 'suggestion', 'nextTask', 'reason'].includes(
+                    change.field,
+                  )
+                    ? text(`plans.${change.field}`)
+                    : text(fieldLabelKey(entity, change.field, text), {
+                        defaultValue: change.field,
+                      })}
+                </dt>
+                <dd
+                  className={`min-w-0 break-words ${index === 0 ? 'mt-1' : ''}`}
+                >
+                  <StepValue
+                    entity={entity}
+                    field={fieldOf(change.field)}
+                    name={change.field}
+                    from={change.from}
+                    to={change.to}
+                    titles={titles}
+                    onRevise={revisable(change.field) ? onRevise : undefined}
+                  />
+                </dd>
+              </div>
+            ))}
+          </dl>
+        ) : null}
+      </div>
+    </li>
+  );
+}
+
+function reasonKey(code: unknown) {
+  if (code === 'mailDemometal' || code === 'mailFormer') return code;
+  return `errors.${toText(code ?? '')}`;
+}
+
+function StepMail({
+  plan,
+  mail,
+  step,
+  removed,
+}: {
+  plan: PlanView;
+  mail: NonNullable<NonNullable<Step['check']>['mail']>;
+  step: Step;
+  removed: boolean;
+}): ReactElement {
+  const { text, language } = useCrmText();
+  const draft = step.op === 'mail.draft';
+  const canReadDraft =
+    draft &&
+    !removed &&
+    plan.status === 'executed' &&
+    step.status === 'failed' &&
+    step.result?.delivery === 'unknown';
+  function outcome() {
+    if (removed) return null;
+    if (step.result?.delivery === 'unknown') return text('plans.mail.unknown');
+    if (step.status === 'failed') {
+      if (draft)
+        return [
+          text('plans.mail.draftFailed'),
+          step.result?.code === 'mailFailed'
+            ? ''
+            : text(reasonKey(step.result?.code), { defaultValue: '' }),
+        ]
+          .filter(Boolean)
+          .join(' · ');
+      return text('plans.mail.notSent', {
+        reason: text(reasonKey(step.result?.code), {
+          defaultValue: text('errors.mailFailed'),
+        }),
+      });
+    }
+    if (step.status === 'done') {
+      if (draft && step.result?.draftId) return text('plans.mail.draftSaved');
+      if (!draft && step.result?.delivery === 'partial') {
+        const rejected = step.result.rejected;
+        return Array.isArray(rejected) && rejected.length
+          ? text('mail.partial', { recipients: rejected.join(', ') })
+          : text('plans.mail.unknown');
+      }
+      if (!draft && step.result?.delivery === 'accepted')
+        return text('plans.mail.sent');
+      return text('plans.mail.pending');
+    }
+    return text(draft ? 'plans.mail.draftLater' : 'plans.mail.later');
+  }
+  const rows: [string, string][] = [
+    ['from', mail.from],
+    ['to', mail.to.join(', ')],
+    ...(mail.cc.length ? [['cc', mail.cc.join(', ')] as [string, string]] : []),
+    ['subject', mail.subject],
+  ];
+  return (
+    <div className='mt-2 flex flex-col gap-2 text-sm'>
+      <dl className='flex flex-col gap-1'>
+        {rows.map(([key, value]) => (
+          <div key={key} className='flex items-baseline gap-3 break-words'>
+            <dt className='w-24 shrink-0 text-muted-foreground'>
+              {text(`plans.mail.${key}`)}
+            </dt>
+            <dd className='min-w-0 flex-1'>{value}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className='rounded-md border border-border bg-muted/40 px-3 py-2 break-words whitespace-pre-wrap'>
+        {mail.text}
+      </p>
+      {mail.source && (
+        <p className='text-xs text-muted-foreground'>
+          {planDraftText(language, mail.source.kind)} {mail.source.subject}
+        </p>
+      )}
+      {step.params.nativeMailboxPlan === true &&
+        Number(step.params.excludedOriginalAttachments) > 0 && (
+          <p className='text-xs text-muted-foreground'>
+            {mailPlanLabel(language, 'attachments')}
+          </p>
+        )}
+      {canReadDraft ? (
+        <DraftReadback plan={plan} stepId={step.id} />
+      ) : (
+        <p className='text-xs text-muted-foreground'>{outcome()}</p>
+      )}
+    </div>
+  );
+}
+
+function DraftReadback({ plan, stepId }: { plan: PlanView; stepId: string }) {
+  const { language } = useCrmText();
+  const receipt = usePlanDraftReceipt(plan, stepId);
+  return (
+    <div className='space-y-2'>
+      <p role='status' className='text-xs text-muted-foreground'>
+        {planDraftText(
+          language,
+          receipt.draftId ? 'verified' : receipt.failed ? 'error' : 'unknown',
+        )}
+      </p>
+      {receipt.allowed && (
+        <Button
+          type='button'
+          size='sm'
+          variant='outline'
+          disabled={receipt.checking}
+          onClick={() => void receipt.check()}
+        >
+          {receipt.checking ? <Spinner /> : null}
+          {planDraftText(language, 'check')}
+        </Button>
+      )}
+    </div>
+  );
+}
+
+// A value a step writes: while the plan waits, the new value is the field
+// the record pages edit it with (a click, then saved as they save), after
+// the old one when there was one; a value naming a record an earlier step
+// creates ($1) or a field the record has not, as it reads.
+function StepValue({
+  entity,
+  field,
+  name,
+  from,
+  to,
+  titles,
+  onRevise,
+}: {
+  entity: Entity;
+  field: Field | undefined;
+  name: string;
+  from: unknown;
+  to: unknown;
+  titles: Record<string, string>;
+  onRevise?: (values: Record<string, unknown>) => Promise<void>;
+}): ReactElement {
+  const { text } = useCrmText();
+  const reference = typeof to === 'string' && to.startsWith('$');
+  if (!onRevise || !field || reference)
+    return (
+      <ChangeValue
+        field={field ?? { key: name, type: 'text' }}
+        from={from}
+        to={to}
+        titles={titles}
+      />
+    );
+  const long = isLong(field, from, to);
+  return (
+    <Change
+      long={long}
+      old={
+        filled(from) ? (
+          <OldValue field={field} value={from} long={long} titles={titles} />
+        ) : null
+      }
+      next={
+        <span
+          className={long ? '-mx-2 -my-1 block' : '-mx-2 -my-1 min-w-36 flex-1'}
+        >
+          <InlineField
+            entity={entity}
+            record={{ id: '', [name]: to } as unknown as CrmRecord}
+            field={field}
+            lookup={titles}
+            label={toText(
+              text(fieldLabelKey(entity, name, text), { defaultValue: name }),
+            )}
+            editable
+            plain
+            onSave={async (value) => onRevise({ [name]: value })}
+          />
+        </span>
+      }
+    />
+  );
+}
+
+// A changed value as the record pages show it: → new, after the old one
+// when there was one.
+function ChangeValue({
+  field,
+  from,
+  to,
+  titles,
+}: {
+  field: Field | { key: string; type: string };
+  from: unknown;
+  to: unknown;
+  titles: Record<string, string>;
+}): ReactElement {
+  const long = isLong(field, from, to);
+  return (
+    <Change
+      long={long}
+      old={
+        filled(from) ? (
+          <OldValue field={field} value={from} long={long} titles={titles} />
+        ) : null
+      }
+      next={
+        filled(to) ? (
+          <span className='min-w-0 break-words'>
+            <Value
+              field={field}
+              record={{ id: '', [field.key]: to } as unknown as CrmRecord}
+              lookup={titles}
+              plain
+            />
+          </span>
+        ) : (
+          <span className='text-muted-foreground'>—</span>
+        )
+      }
+    />
+  );
+}
+
+const filled = (value: unknown): boolean =>
+  value !== null && value !== undefined && value !== '';
+
+// A value that reads as a paragraph (a long text, or a value too long for a
+// line): its old value goes above the new one rather than beside it.
+function isLong(
+  field: Field | { key: string; type: string },
+  from: unknown,
+  to: unknown,
+): boolean {
+  return (
+    field.type === 'textarea' ||
+    [from, to].some(
+      (value) =>
+        typeof value === 'string' &&
+        (value.length > 40 || value.includes('\n')),
+    )
+  );
+}
+
+// The old value beside or above the new: struck through, wrapping where
+// the card ends; a paragraph as plain text (its Markdown marks left out),
+// two lines of it at most.
+function OldValue({
+  field,
+  value,
+  long,
+  titles,
+}: {
+  field: Field | { key: string; type: string };
+  value: unknown;
+  long: boolean;
+  titles: Record<string, string>;
+}): ReactElement {
+  if (long)
+    return (
+      <div className='line-clamp-2 break-words whitespace-pre-wrap text-muted-foreground line-through'>
+        {toText(value)
+          .replace(/\*\*|__|`/gu, '')
+          .replace(/^#{1,6}\s+/gmu, '')}
+      </div>
+    );
+  return (
+    <span className='max-w-full shrink-0 break-words text-muted-foreground line-through'>
+      <Value
+        field={field}
+        record={{ id: '', [field.key]: value } as unknown as CrmRecord}
+        lookup={titles}
+        plain
+      />
+    </span>
+  );
+}
+
+// Old → new on a line, wrapping as a whole where the card ends; a
+// paragraph's old value above the new one.
+function Change({
+  long,
+  old,
+  next,
+}: {
+  long: boolean;
+  old: ReactNode;
+  next: ReactNode;
+}): ReactElement {
+  if (long)
+    return (
+      <div className='flex min-w-0 flex-col gap-1'>
+        {old}
+        {next}
+      </div>
+    );
+  return (
+    <span className='flex min-w-0 flex-wrap items-baseline gap-x-1'>
+      {old ? (
+        <>
+          {old}
+          <ArrowRight
+            className='size-3 shrink-0 self-center text-muted-foreground'
+            aria-hidden
+          />
+        </>
+      ) : null}
+      {next}
+    </span>
+  );
+}

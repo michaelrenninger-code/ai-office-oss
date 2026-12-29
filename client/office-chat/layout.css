@@ -1,0 +1,177 @@
+/* Width changes only the presentation of this chat-only surface. */
+.office-talk {
+  display: grid;
+  height: 100vh;
+  height: var(--talk-height, 100dvh);
+  position: fixed;
+  inset-inline: 0;
+  top: var(--talk-top, 0);
+  container-type: size;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+    env(safe-area-inset-bottom) env(safe-area-inset-left);
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.office-talk-list,
+.office-talk-thread {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.office-talk-thread {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+@media (width < 46rem) {
+  .office-talk[data-choosing='true'] .office-talk-thread,
+  .office-talk[data-choosing='false'] .office-talk-list {
+    display: none;
+  }
+}
+@media (width >= 46rem) {
+  .office-talk {
+    grid-template-columns: clamp(240px, 30vw, 336px) minmax(0, 1fr);
+  }
+  .office-talk-list {
+    border-inline-end: 1px solid var(--border);
+  }
+  .office-talk .office-talk-compact {
+    display: none;
+  }
+}
+
+.office-talk-scroll {
+  overflow-anchor: none;
+  scrollbar-gutter: stable;
+}
+.office-talk-thread footer textarea {
+  max-height: min(9rem, 27cqh);
+}
+@container (height < 26rem) {
+  .office-talk-thread header,
+  .office-talk-list > div:first-child {
+    min-height: 2.75rem;
+  }
+  .office-talk-thread footer {
+    padding-bottom: 0.25rem;
+  }
+  .office-talk-scroll {
+    padding-block: 0.5rem;
+  }
+  .office-talk-thread footer [role='alert'] {
+    max-height: 3rem;
+    overflow-y: auto;
+  }
+}
+.office-talk .office-talk-scroll {
+  background: var(--background);
+  padding-inline: clamp(1rem, 3cqw, 2rem);
+}
+.office-talk-thread [data-chat-message][data-self='true'] {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  box-shadow: var(--shadow-sm);
+}
+.office-talk-thread
+  [data-chat-message][data-self='true']
+  .text-muted-foreground {
+  color: inherit;
+}
+.office-talk-thread [data-chat-message][data-self='false'] {
+  padding-inline-end: clamp(0rem, 3cqw, 1.5rem);
+}
+.office-talk .office-talk-list {
+  background: color-mix(in srgb, var(--foreground) 4%, var(--background));
+}
+.office-talk-list [aria-pressed] {
+  margin-bottom: 0.375rem;
+  padding-block: 0.625rem;
+}
+.office-talk-list [aria-pressed='true'] {
+  background: var(--card);
+  box-shadow: var(--shadow-sm);
+  color: var(--primary);
+}
+.office-talk-thread footer {
+  padding-top: 0.5rem;
+}
+.office-talk-thread footer textarea:focus-visible {
+  border-color: transparent;
+  box-shadow: none;
+}
+.office-talk-thread footer form:focus-within:not(:has(:focus-visible)) {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+.office-talk-thread {
+  grid-template-columns: minmax(0, 1fr);
+}
+.office-talk-thread footer textarea {
+  min-width: 0;
+}
+.office-talk-thread footer {
+  min-width: 0;
+}
+.office-talk-list {
+  grid-template-columns: minmax(0, 1fr);
+}
+.office-talk .office-talk-scroll:focus-visible {
+  outline: none;
+  box-shadow: inset 0 3px var(--ring);
+}
+.office-talk .office-talk-thread h2:focus-visible {
+  outline: none;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+.office-talk
+  [role='region'][tabindex='0']:not(.office-talk-scroll):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+/* At large text sizes, devote a full row to writing. Keep hit targets
+   independent from the text zoom so both actions fit at 320 CSS pixels. */
+@container (width < 17rem) {
+  .office-talk-thread header,
+  .office-talk-list > div:first-child {
+    gap: 6px;
+    padding-inline: 8px;
+  }
+  .office-talk-thread header button,
+  .office-talk-thread footer form button,
+  .office-talk-list > div:first-child button {
+    width: 48px;
+    min-height: 48px;
+    height: 48px;
+  }
+  .office-talk-thread footer {
+    padding: 6px 10px 10px;
+  }
+  .office-talk-thread footer form {
+    border-radius: 20px;
+    gap: 4px;
+    padding: 6px;
+  }
+  .office-talk-thread footer form textarea {
+    flex-basis: 100%;
+    order: -1;
+    min-height: 1.8rem;
+    max-height: 20cqh;
+    padding: 4px 8px;
+  }
+  .office-talk-thread footer form button:last-child {
+    margin-inline-start: auto;
+  }
+  .office-talk-thread header h2 {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+}
+/* Change selection foreground and background together, including when a
+   tablet switches appearance while the conversation is open. */
+.office-talk-list [aria-pressed] {
+  transition-property: transform;
+}

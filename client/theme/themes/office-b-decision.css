@@ -1,0 +1,312 @@
+.office-decision,
+.office-decision-form,
+.office-decision-options,
+.office-decision-results {
+  display: grid;
+  min-width: 0;
+  gap: 10px;
+}
+
+.office-decision {
+  overflow-wrap: anywhere;
+}
+
+.office-decision-form {
+  gap: 14px;
+}
+
+.office-decision-hint {
+  padding-block-end: 4px;
+  color: var(--desk-soft);
+  font-size: 13px;
+}
+
+.guide-question .office-decision-choice {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) 18px;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  height: auto;
+  padding: 10px 12px;
+  border: 1px solid var(--desk-line);
+  border-radius: 15px;
+  background: linear-gradient(110deg, var(--desk-field), var(--desk-paper));
+  color: var(--desk-ink);
+  text-align: start;
+  white-space: normal;
+}
+
+.guide-question .office-decision-option-icon {
+  width: 32px;
+  height: 32px;
+  padding: 7px;
+  border-radius: 11px;
+  background: var(--desk-lilac);
+  color: var(--desk-violet);
+}
+
+.office-decision-choice > :last-child {
+  justify-self: center;
+}
+
+.office-decision-option-copy {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.office-decision-option-copy strong {
+  font-size: 14px;
+  font-weight: 680;
+}
+
+.guide-question .office-decision-option-copy > span {
+  margin: 0;
+  color: var(--desk-soft);
+  font-size: 13px;
+}
+
+.guide-question .office-decision-option-copy .office-decision-recommendation {
+  color: var(--desk-violet);
+}
+
+.guide-question .office-decision-choice[data-selected='true'],
+.guide-answer-card .guide-question .office-decision-pick[data-selected='true'] {
+  border-color: var(--desk-violet);
+  background: linear-gradient(110deg, var(--desk-lilac), var(--desk-field));
+}
+
+.office-decision-pick:not([data-disabled='true']) {
+  cursor: pointer;
+}
+
+.guide-question .office-decision-choice:is(:focus-within, :focus-visible),
+.guide-answer-card .guide-question .office-decision-pick:focus-within {
+  border-color: var(--desk-violet);
+  outline: 2px solid var(--desk-violet);
+  outline-offset: -2px;
+}
+
+.guide-question
+  .office-decision-choice:is(
+    [aria-disabled='true'],
+    [data-disabled='true']
+  ):not([data-selected='true']) {
+  border-color: var(--desk-line);
+  background: var(--desk-paper);
+}
+
+.office-decision-writing,
+.office-decision-conversation,
+.office-decision-status {
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--desk-line);
+  border-radius: 13px;
+  overflow-wrap: anywhere;
+}
+
+.office-decision-writing,
+.office-decision-conversation {
+  display: grid;
+  gap: 8px;
+  background: linear-gradient(115deg, var(--desk-field), var(--desk-lilac));
+}
+
+.office-decision-writing label,
+.office-decision-conversation h4 {
+  font-weight: 670;
+  color: var(--desk-violet);
+}
+
+.office-decision-writing p,
+.office-decision-conversation p {
+  color: var(--desk-soft);
+  font-size: 13px;
+}
+
+.office-decision-writing textarea {
+  min-width: 0;
+  background: var(--desk-field);
+}
+
+.office-decision-actions {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.office-decision-actions > button,
+.office-decision-status button {
+  min-height: 44px;
+  height: auto;
+  white-space: normal;
+}
+
+.office-decision-status {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  align-items: start;
+  gap: 8px;
+  background: var(--desk-field);
+  color: var(--desk-ink);
+}
+
+.office-decision-status > svg,
+.office-decision-results svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  color: var(--desk-violet);
+}
+
+.office-decision-status[data-tone='attention'] {
+  background: linear-gradient(110deg, var(--desk-choice), var(--desk-field));
+}
+
+.office-decision-status[data-tone='attention'] > svg {
+  color: var(--desk-rust);
+}
+
+.office-decision-status button {
+  margin-top: 6px;
+}
+
+.office-decision-results {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  align-items: start;
+}
+
+.guide-answer-card .office-decision-results .guide-result {
+  min-width: 0;
+  align-content: start;
+  margin: 0;
+}
+
+.office-decision-results h4 {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--desk-rust);
+  font-weight: 680;
+}
+
+@media (max-width: 480px) {
+  .guide-question .office-decision-choice {
+    grid-template-columns: 26px minmax(0, 1fr) 16px;
+    gap: 7px;
+    padding-inline: 8px;
+  }
+
+  .guide-question .office-decision-option-icon {
+    width: 26px;
+    height: 26px;
+    padding: 5px;
+  }
+
+  .office-decision-actions button,
+  .office-decision-status button {
+    min-height: 44px;
+  }
+}
+
+.profile-desk.office-decision,
+.office-decision > .guide-question,
+.office-decision-form,
+.office-decision-writing,
+.office-decision-options {
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr);
+}
+.office-decision-writing textarea {
+  width: 100%;
+  min-height: 68px;
+}
+.guide-question .office-decision-choice {
+  background-color: var(--desk-paper);
+}
+.guide-question .office-decision-actions button[type='submit'] {
+  margin-inline-start: auto;
+  background: linear-gradient(
+    115deg,
+    var(--ai-office-surface-assistant-hover),
+    var(--ai-office-surface-assistant-action)
+  );
+  color: var(--primary-foreground);
+  min-height: 44px;
+  padding-inline: 18px;
+  border-radius: 13px;
+}
+.office-decision-writing textarea:focus-visible {
+  outline-color: var(--desk-violet);
+  box-shadow: 0 0 0 3px var(--desk-lilac);
+}
+.guide-question .office-decision-choice {
+  transition:
+    box-shadow 0.16s ease,
+    border-color 0.16s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .guide-question
+    .office-decision-choice:hover:not(
+      [aria-disabled='true'],
+      [data-disabled='true']
+    ) {
+    background:
+      radial-gradient(
+        ellipse 180px 90px at var(--mx, 20%) var(--my, 50%),
+        var(--desk-lilac),
+        transparent
+      ),
+      linear-gradient(110deg, var(--desk-field), var(--desk-lilac))
+        var(--desk-field);
+    border-color: var(--desk-violet);
+    box-shadow: var(--desk-shadow);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profile-desk .guide-question .office-decision-choice,
+  .profile-desk .guide-question .office-decision-choice::before,
+  .profile-desk .guide-question .office-decision-choice > svg,
+  .profile-desk .guide-question .desk-art svg {
+    transition: none;
+    animation: none;
+    transform: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .guide-question .office-decision-choice[data-selected='true'] {
+    border-color: Highlight;
+  }
+
+  .guide-question .office-decision-choice:is(:focus-within, :focus-visible) {
+    outline-color: Highlight;
+  }
+}
+
+.office-native,
+.office-native-preview {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+  overflow-wrap: anywhere;
+}
+.office-native-preview {
+  border-inline-start: 3px solid var(--desk-rust);
+  background: var(--desk-paper);
+  padding: 10px;
+  border-radius: 4px 12px 12px 4px;
+}
+.office-native [role='status'] {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--desk-violet);
+}

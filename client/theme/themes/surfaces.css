@@ -1,0 +1,569 @@
+/* Central light palette. Default and Compact use the same semantic roles.
+   The dark and black themes replace the native aliases in their own scopes. */
+:root, .theme-preview {
+  /* Shell, workspace and content */
+  --ai-office-surface-navigation: #e2dcd3;
+  --ai-office-surface-page: #eeeae3;
+  --ai-office-surface-card: #faf8f3;
+  --ai-office-surface-heading: var(--ai-office-surface-card);
+  --ai-office-surface-toolbar: var(--ai-office-surface-card);
+  --ai-office-surface-panel: var(--ai-office-surface-card);
+  --ai-office-surface-tile: var(--ai-office-surface-card);
+  --ai-office-surface-muted: #eee9e1;
+  --ai-office-surface-secondary: #f0e9df;
+  --ai-office-surface-stripe: #f3efe9;
+  --ai-office-surface-border: #cec6bb;
+  /* Editors, menus and overlays */
+  --ai-office-surface-field: #fffdf9;
+  --ai-office-surface-control: #f4f0e9;
+  --ai-office-surface-popover: #fffdf9;
+  --ai-office-surface-dialog: var(--ai-office-surface-popover);
+  --ai-office-surface-drawer: var(--ai-office-surface-card);
+  /* Interaction and meaning */
+  --ai-office-surface-strength: 68%;
+  --ai-office-surface-hover: #e8e3db;
+  --ai-office-surface-selected: #efe0d5;
+  --ai-office-surface-unread: #e5eef3;
+  --ai-office-surface-success: #e6efe6;
+  --ai-office-surface-warning: #f6ecd7;
+  --ai-office-surface-error: #f6e5df;
+  --ai-office-surface-info: #e8eff5;
+  --ai-office-surface-assistant: #edeaf4;
+
+  /* Framework and plugin aliases. Density changes geometry only. */
+  --background: var(--ai-office-surface-page);
+  --ai-office-bg-strength: var(--ai-office-surface-strength);
+  --ai-office-action-ink: #000000;
+  --ai-office-contrast-ink: var(--foreground);
+  --foreground: #342a24;
+  --card: var(--ai-office-surface-card);
+  --card-foreground: var(--foreground);
+  --popover: var(--ai-office-surface-popover);
+  --ai-office-dialog: var(--ai-office-surface-dialog);
+  --ai-office-drawer: var(--ai-office-surface-drawer);
+  --ai-office-field: var(--ai-office-surface-field);
+  --ai-office-header: var(--sidebar);
+  --ai-office-dialog-border: var(--border);
+  --ai-office-modal-overlay: rgb(52 42 36 / 0.084);
+  --popover-foreground: var(--foreground);
+  --primary: #873d29;
+  --primary-foreground: #fffdfa;
+  /* Retained for the native authentication brand panel in either color mode. */
+  --auth-brand-background: #574335;
+  --auth-brand-highlight: #fff0dd;
+  --auth-brand-muted: #f1e4d7;
+  --auth-brand-glow: #93482f;
+  --office-positive: #127653;
+  --status-success: #954009;
+  --status-success-background: var(--ai-office-surface-success);
+  --status-warning: #895200;
+  --status-warning-background: var(--ai-office-surface-warning);
+  --status-info: #105b96;
+  --secondary: var(--ai-office-surface-secondary);
+  --secondary-foreground: #765131;
+  --muted: var(--ai-office-surface-muted);
+  --muted-foreground: #5f5146;
+  --accent: var(--ai-office-surface-selected);
+  --accent-foreground: var(--primary);
+  --destructive: #963525;
+  /* Opaque hairlines remain visible on the warmer page; fields keep a
+     firmer outline than cards and separators. */
+  --border: var(--ai-office-surface-border);
+  --input: #877665;
+  --ring: var(--status-info);
+  --chart-1: #ad6242;
+  --chart-2: #1777ba;
+  --chart-3: #7046a8;
+  --chart-4: #ce7308;
+  --chart-5: #156d90;
+  --hover: var(--ai-office-surface-hover);
+  --sidebar: var(--ai-office-surface-navigation);
+  --sidebar-foreground: var(--card-foreground);
+  --sidebar-primary: var(--accent);
+  --sidebar-primary-foreground: var(--primary);
+  --sidebar-accent: var(--card);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+}
+
+/* Boost chroma independently from body text and the warm page surfaces. */
+:root, .theme-preview {
+  --office-chip-ink: var(--foreground);
+  --office-chip-base: var(--card);
+}
+
+/* Categorical industry series, shared by badges, filters and chart bars. */
+:root, .theme-preview {
+  --office-industry-01: oklch(0.52 0.16 253);
+  --office-industry-02: oklch(0.56 0.14 176);
+  --office-industry-04: oklch(0.55 0.18 307);
+  --office-industry-05: oklch(0.48 0.06 238);
+  --office-industry-06: oklch(0.55 0.16 338);
+  --office-industry-07: oklch(0.62 0.16 62);
+  --office-industry-08: oklch(0.61 0.14 214);
+  --office-industry-09: oklch(0.57 0.14 23);
+  --office-industry-10: oklch(0.49 0.1 76);
+  --office-industry-11: oklch(0.59 0.15 121);
+  --office-industry-12: oklch(0.51 0.18 281);
+  --office-industry-13: oklch(0.48 0.14 350);
+  --office-industry-14: oklch(0.67 0.16 93);
+  --office-industry-15: oklch(0.53 0.125 147);
+  --office-industry-16: oklch(0.48 0.1 192);
+  --office-industry-17: oklch(0.58 0.16 42);
+}
+
+/* Shared guided actions use dark ink on a light violet fill in dark mode.
+   Keep the pair available before personal appearance settings have loaded. */
+:root.dark, :root.dark[data-ai-office-color] {
+  --ai-office-surface-assistant-action: var(--office-desk-assistant-ink-dark);
+  --ai-office-surface-assistant-hover: color-mix(in srgb, var(--office-desk-assistant-ink-dark) 84%, var(--foreground));
+}
+
+/* Settings retain their existing dark-mode fallbacks. */
+:root:not(.dark) {
+  --ai-office-surface-assistant-action: #664295;
+  --ai-office-surface-assistant-hover: #563581;
+  --ai-office-surface-scrim: rgb(42 32 26 / 30%);
+  --ai-office-surface-switch: #b9b2a9;
+  --office-light-assistant: var(--ai-office-surface-assistant);
+  --office-light-assistant-action: var(--ai-office-surface-assistant-action);
+  --office-light-assistant-hover: var(--ai-office-surface-assistant-hover);
+  --office-light-error: var(--ai-office-surface-error);
+  --office-light-muted: var(--ai-office-surface-muted);
+  --office-light-scrim: var(--ai-office-surface-scrim);
+  --office-light-success: var(--ai-office-surface-success);
+  --office-light-switch: var(--ai-office-surface-switch);
+  --office-light-warning: var(--ai-office-surface-warning);
+}
+
+
+/* Preserve the approved tones shared by the guided editor, settings and
+   profile desks. These are component variants. Native light surface aliases
+   still take precedence where the settings bridge supplies them. */
+:root, .theme-preview {
+  /* Page canvas, overlay, panel and table bands */
+  --office-canvas-wash: radial-gradient(ellipse at 2% 2%, #fff5e7, transparent 58%), radial-gradient(ellipse at 92% 102%, #e0c8b3, transparent 64%), linear-gradient(126deg, #f7e3cd 0%, #efddc9 47%, #ead4bf 100%);
+  --office-panel-paper: #fffdf8;
+  --office-panel-soft: #f6eee4;
+  --office-panel-veil: #fffaf2d9;
+  --office-panel-ink: #32271f;
+  --office-panel-caption: #665d52;
+  --office-panel-contrast: #f7ede3;
+  --office-panel-low: #efe6d9;
+  --office-panel-low-dark: #39322d;
+  --office-panel-description: #5c5249;
+  --office-panel-description-dark: #e0d4c9;
+  --office-panel-lilac: #eee9f8;
+  --office-panel-lilac-dark: #352e46;
+  --office-panel-divider: #97735844;
+  --office-panel-subtle-edge: #a18060;
+  --office-row-start: #fffaf4;
+  --office-row-start-dark: #262329;
+  --office-row-end: #fffefa;
+  --office-row-end-dark: #19191c;
+  --office-row-muted-dark: #39342f;
+  --office-band-neutral: #e9dfd4;
+  --office-band-neutral-dark: #433d36;
+  --office-band-warm: #efcfaf;
+  --office-band-assistant: #e3daf4;
+  --office-band-assistant-dark: #4c3b64;
+  --office-panel-lift: 0 2px 6px #56290d07, 0 9px 24px #7449260b;
+  --office-heading-lift: 0 1px 5px #48280b0b;
+
+  /* Choice, focus and primary action variants */
+  --office-choice-ink: #682f19;
+  --office-choice-ink-dark: #ffb996;
+  --office-choice-warm: #ff917d;
+  --office-choice-strong: #ff6943;
+  --office-choice-start-dark: #804931;
+  --office-action-start: #803923;
+  --office-action-gradient: linear-gradient(112deg, var(--office-action-start), #a75436);
+  --office-action-lift: 0 4px 11px #692f2128;
+
+  /* Assistant actions in the toolbar and the guided editor */
+  --office-assistant-emphasis: var(--office-light-assistant-action, linear-gradient(112deg, #7547b8, #5441ae));
+  --office-assistant-selection-dark: linear-gradient(110deg, #5b3582, #514785);
+  --office-assistant-ink-dark: #f7f0ff;
+  --office-assistant-accent-dark: #d9bdff;
+  --office-assistant-selection-end: #c9bbff;
+  --office-assistant-contrast: #664295;
+  --office-assistant-shade: #4e448c;
+  --office-assistant-tint: #eee4ff;
+
+  /* Feedback and review text. Light themes resolve through the existing status roles. */
+  --office-feedback-success: var(--office-light-success, #e2f1e5);
+  --office-feedback-success-ink: #205d3b;
+  --office-feedback-warning: var(--office-light-warning, #fff0c6);
+  --office-feedback-warning-ink: #81510c;
+  --office-feedback-error: var(--office-light-error, #fae3de);
+  --office-feedback-error-ink: #8b342c;
+  --office-feedback-muted: var(--office-light-muted, #eeece7);
+  --office-review-ink: #39291f;
+  --office-review-ink-dark: #fff5e8;
+}
+
+/* Shared component palette. Keep pointer coordinates and local mixing
+   at the consumer, so interaction and classification follow the live item. */
+:root, .theme-preview {
+  /* Art and business categories. Preserve user-selected identity independently of themes. */
+  --office-touch-target: 44px;
+  --office-art-base-deep: #76503a;
+  --office-art-base-gold: #eab376;
+  --office-art-base-mid: #c69773;
+  --office-art-base-mist: #ecceae;
+  --office-art-base-pale: #fff2da;
+  --office-art-base-red: #ae5134;
+  --office-art-clay-deep: #8e5238;
+  --office-art-clay-mid: #baac98;
+  --office-art-clay-mist: #e8cbb5;
+  --office-art-clay-red: #bc765a;
+  --office-art-ochre-deep: #796150;
+  --office-art-ochre-gold: #f2d6ae;
+  --office-art-ochre-mid: #b0957d;
+  --office-art-ochre-mist: #ddd4bc;
+  --office-art-plum-deep: #6b5963;
+  --office-art-plum-gold: #edb593;
+  --office-art-plum-mid: #aa979d;
+  --office-art-stone-deep: #675e5b;
+  --office-art-stone-gold: #eedac7;
+  --office-art-stone-mid: #b5a493;
+  --office-brand-guide: #a0441e;
+  --office-brand-mark: #a94c29;
+  --office-brand-step: #a94b26;
+  --office-category-amber: #a55b12;
+  --office-category-aubergine: #725576;
+  --office-category-clay: #ab533b;
+  --office-category-copper: #91442c;
+  --office-category-navy: #355a79;
+  --office-category-sandstone: #8a6c4a;
+  --office-category-slate: #51616d;
+  --office-category-umber: #78503b;
+  --office-label-assistant: #ece6f3;
+  --office-label-assistant-dark: #494354;
+  --office-label-cool: #e1e9f1;
+  --office-label-cool-dark: #354556;
+  --office-label-highlight: #f6ebcb;
+  --office-label-highlight-dark: #51442c;
+  --office-label-neutral: #e7e6e2;
+  --office-label-neutral-dark: #42413d;
+  --office-label-warm: #edd7c3;
+  --office-label-warm-dark: #63432f;
+  /* Feedback, confirmation and decisions */
+  --office-feedback-error-edge: #deb1a8;
+  --office-feedback-neutral-edge: #d9d5cc;
+  --office-feedback-neutral-ink: #544f4a;
+  --office-feedback-success-edge: #9fc6ab;
+  --office-feedback-warning-edge: #d5a548;
+  --office-prompt-edge: #baabd9;
+  --office-prompt-edge-dark: #9271c0;
+  --office-prompt-ink: #563888;
+  --office-prompt-ink-dark: #e5d3ff;
+  --office-prompt-input-dark: #181519;
+  --office-prompt-submit: #624198;
+  --office-prompt-submit-dark: #7250a8;
+  --office-prompt-text: #352745;
+  --office-prompt-text-dark: #faf5fc;
+  --office-prompt-wash: #f7f4ff;
+  --office-prompt-wash-dark: #2c223a;
+  --office-review-accept: linear-gradient(110deg,#7350be,#54379b);
+  --office-review-action: linear-gradient(112deg,#7850c2,#5942a4);
+  --office-review-canvas: linear-gradient(125deg,#e9e1f8,#e1dded 54%,#ece0d6);
+  --office-review-canvas-dark: linear-gradient(125deg,#261f34,#181820 60%,#312723);
+  --office-review-card-lift: 0 2px 5px #31203805;
+  --office-review-confirm: linear-gradient(110deg,#704eb8,#513194);
+  --office-review-confirm-hover: linear-gradient(110deg,#603daa,#40267c);
+  --office-review-connector: #b89576;
+  --office-review-dialog-lift: 0 22px 75px #20112e44;
+  --office-review-focus: #906acf;
+  --office-review-heading: #49317e;
+  --office-review-heading-dark: #e9d8ff;
+  --office-review-input-ink: #362a25;
+  --office-review-item: #f1ebe4;
+  --office-review-lift: 0 2px 6px #30233e0a,0 1px 2px #30233e0a;
+  --office-review-lower: #574f61;
+  --office-review-lower-dark: #d7cce1;
+  --office-review-muted: #504a45;
+  --office-review-other: #e7def5;
+  --office-review-other-dark: #403454;
+  --office-review-outline: #dcd3e6;
+  --office-review-outline-dark: #534a5e;
+  --office-review-paper-dark: #211e1d;
+  --office-review-receipt-lift: 0 6px 30px #27103c29;
+  --office-review-rule: rgba(131,105,82,.26);
+  --office-review-rule-dark: #75665d;
+  --office-review-scrim: rgba(38,28,44,.3);
+  --office-review-sheet: #fffdf9;
+  --office-review-sheet-dark: #201e25;
+  --office-review-soft: linear-gradient(115deg,#ece3fd,#e3dffb);
+  --office-review-soft-dark: linear-gradient(125deg,#352841,#343353);
+  --office-review-success-dark: #163524;
+  --office-review-success-edge: #a5c9ad;
+  --office-review-success-edge-dark: #528263;
+  --office-review-success-ink-dark: #c3f1d0;
+  --office-review-tint: linear-gradient(110deg,#e1d2ff,#cabeff);
+  --office-review-tint-dark: linear-gradient(115deg,#503974,var(--office-assistant-shade));
+  --office-review-trigger: #65429c;
+  --office-review-warning: #ffe0cc;
+  --office-review-warning-dark: #502c1d;
+  --office-review-warning-ink: #923b1f;
+  --office-review-warning-ink-dark: #ffc69d;
+  --office-totals-success: linear-gradient(110deg,#daefdf,#d5f3ee);
+  --office-totals-success-ink: #245d4a;
+  --office-vote-error: #fbe2df;
+  --office-vote-error-edge: #d88a84;
+  --office-vote-error-ink: #932f2d;
+  --office-vote-success: #d9f0e2;
+  --office-vote-success-edge: #76ae8b;
+  --office-vote-success-ink: #145338;
+  --office-vote-warning: #ffedb3;
+  --office-vote-warning-edge: #d6a53a;
+  --office-vote-warning-ink: #744600;
+  /* Depth and focus treatments */
+  --office-action-hover-inset: inset 0 0 0 1000px #5030140a;
+  --office-action-light-lift: 0 3px 9px #6030250c;
+  --office-action-soft-lift: 0 3px 8px #72311617;
+  --office-action-strong-lift: 0 5px 13px #84371f28;
+  --office-assistant-art-lift: 0 6px 21px #5a399637,inset 0 1px 2px #ffffff38;
+  --office-assistant-badge-lift: 0 6px 24px #6646ad40;
+  --office-assistant-button-lift: 0 2px 6px #4e398c1f;
+  --office-assistant-dialog-lift: 0 22px 80px #2b1d4342;
+  --office-assistant-scrim: #29213454;
+  --office-assistant-submit-lift: 0 3px 8px #39236d22;
+  --office-chat-float-lift: 0 10px 55px #26113c44;
+  --office-chat-focus: 0 0 0 2px #957ad891,0 12px 30px #4a2d8d1c;
+  --office-chat-lift: 0 8px 32px #46396914;
+  --office-chat-scrim: #23123930;
+  --office-checkbox-lift: 0 1px 4px #0002;
+  --office-choice-inset: inset 0 0 0 1px #ded4c8;
+  --office-choice-lift: 0 1px 3px #2014060f;
+  --office-composer-edge: #a088da99;
+  --office-composer-lift: 0 10px 24px #64359a10;
+  --office-control-hover-cast: #5327090c;
+  --office-desk-lift: 0 6px 22px #54341208;
+  --office-dialog-lift: 0 24px 80px #23150844;
+  --office-dialog-scrim: #26182848;
+  --office-drag-lift: 0 4px 12px #622d181f;
+  --office-drop-cast: #5936191c;
+  --office-editor-lift: 0 2px 3px #44210808,0 9px 22px #603a1410;
+  --office-editor-lift-dark: 0 5px 25px #0001;
+  --office-editor-popover-lift: 0 12px 35px #251a1630;
+  --office-editor-ring: var(--status-info);
+  --office-editor-ring-dark: var(--status-info);
+  --office-filter-scrim: rgb(0 0 0/0.32);
+  --office-heading-edge: 0 1px 0 #89633915;
+  --office-library-scrim: 0 0 0 100vh #23123940;
+  --office-menu-lift: 0 6px 22px #633d1810;
+  --office-panel-shadow: 0 6px 25px #6630000c;
+  --office-popup-scrim: rgba(28,21,17,.29);
+  --office-queue-lift: 0 6px 26px #49372109;
+  --office-row-glow: #53371512;
+  --office-row-glow-dark: #0002;
+  --office-schedule-ring: #5498ee;
+  --office-schedule-scrim: #0b20397a;
+  --office-selected-inset: inset 0 0 0 2px #ffffff69;
+  --office-selected-ring: #f8cb97;
+  --office-shelf-hover-lift: 0 8px 28px #68372519;
+  --office-step-heading-edge: 0 1px 0 #89633914;
+  --office-step-hover-lift: 0 2px 6px #331a1020;
+  --office-step-lift: 0 6px 22px #5434120c;
+  --office-surface-lift: 0 6px 22px #60320c0d, inset 0 0 0 1px #6843210c;
+  --office-switch-lift: 0 1px 3px #0002;
+  --office-tab-lift: 0 1px 2px #4e291209;
+  --office-tile-cast: #44250008;
+  --office-tile-hover-lift: 0 8px 18px #54341212;
+  --office-tile-pressed-lift: 0 9px 18px -8px #693a252f;
+  --office-tool-edge: 0 2px 6px #5426120a;
+  --office-tool-lift: 0 -4px 12px #5030100d;
+  /* Assistant and guided conversations */
+  --office-assistant-accent: #694078;
+  --office-assistant-icon-dark: #d7bde5;
+  --office-assistant-action: #60476b;
+  --office-assistant-action-dark: #bda1cf;
+  --office-assistant-art: linear-gradient(138deg,#8251cd,#4f44af);
+  --office-assistant-aura: #8763db20;
+  --office-assistant-badge: linear-gradient(115deg, #8154cc, #513eaf);
+  --office-assistant-brief: radial-gradient(ellipse at 42% 0%,#b49cff39,transparent 58%),linear-gradient(115deg,#fff7eb3b,transparent);
+  --office-assistant-button: linear-gradient(135deg, #815abb, #5f3e90);
+  --office-assistant-ink: #39206e;
+  --office-assistant-mist: linear-gradient(118deg,#f3ebff,#ebe6ff);
+  --office-assistant-mist-dark: linear-gradient(110deg,#312745,#342648);
+  --office-assistant-on-action-dark: #241829;
+  --office-assistant-pressed: #493069;
+  --office-assistant-save: linear-gradient(112deg,#ebdefe,#ddd4ff 45%,var(--office-assistant-selection-end));
+  --office-assistant-save-ink: #412578;
+  --office-assistant-submit: linear-gradient(105deg,#7745bd,#513caa);
+  --office-assistant-success: #dcf4e7;
+  --office-assistant-success-dark: #1f463b;
+  --office-assistant-success-ink: #176447;
+  --office-assistant-success-ink-dark: #98ebc6;
+  --office-assistant-tint-soft: linear-gradient(113deg,#ebdfff,#dfd6ff 51%,var(--office-assistant-selection-end));
+  --office-assistant-tone: #5c34a4;
+  --office-assistant-wash: #b59ac7;
+  --office-assistant-wash-dark: #8a6da2;
+  --office-chat-choice: linear-gradient(115deg,#ece5ff,#ddceff);
+  --office-chat-icon: #623e9d;
+  --office-chat-title: #4b288a;
+  --office-composer-placeholder: #757575;
+  --office-desk-assistant-dark: #362b41;
+  --office-desk-assistant-ink-dark: #d1b3f4;
+  --office-editor-assistant: #693eb1;
+  --office-editor-assistant-dark: #caaaff;
+  --office-editor-assistant-hover: #eee5fd;
+  --office-editor-assistant-hover-dark: #322543;
+  --office-editor-assistant-selected: #e3d3fb;
+  --office-editor-assistant-selected-dark: #492d6e;
+  --office-expanded-assistant-dark: #201c27;
+  --office-guide-assistant: linear-gradient(110deg,#ede5ff,#cfc0ff);
+  --office-guide-assistant-dark: linear-gradient(120deg,#4c3662,#413e78);
+  --office-guide-assistant-ink: #573491;
+  --office-guide-assistant-ink-dark: #e3cfff;
+  --office-heading-assistant: #513087;
+  --office-heading-assistant-dark: #ddc8fb;
+  --office-row-assistant: linear-gradient(112deg,#ece6fa,#e6e2f6);
+  --office-row-assistant-dark: linear-gradient(112deg,#403251,#352f50);
+  --office-step-assistant: linear-gradient(115deg,var(--office-assistant-tint),#ded3ff 48%,var(--office-assistant-selection-end));
+  --office-step-assistant-accent: #6240a0;
+  --office-step-assistant-dark: linear-gradient(112deg,#583772,var(--office-assistant-shade));
+  --office-step-assistant-ink: #42277a;
+  --office-step-assistant-ink-dark: #f7ecff;
+  --office-step-assistant-soft: linear-gradient(114deg,#f5f0ff,#ece7ff);
+  --office-step-assistant-soft-dark: linear-gradient(114deg,#392c4e,#302a50);
+  --office-surface-assistant-dark: #443558;
+  --office-surface-assistant-ink-dark: #d7baff;
+  --office-tab-assistant-dark: linear-gradient(115deg,#563e77,#51467e);
+  --office-tab-assistant-ink-dark: #fff3ff;
+  --office-tab-selected-assistant: #a78afe;
+  --office-tag-assistant: #e8e1f5;
+  --office-tag-assistant-dark: #3a324b;
+  --office-tool-assistant: linear-gradient(118deg,var(--office-assistant-tint),#cabaFF);
+  --office-tool-assistant-accent: #654295;
+  --office-tool-assistant-accent-dark: #ddc8ff;
+  --office-tool-assistant-dark: linear-gradient(118deg,#4d3662,#444079);
+  --office-tool-assistant-pressed: #41257b;
+  --office-tool-assistant-pressed-dark: #ffefff;
+  /* Table states and grouping */
+  --office-band-accent: #4e348b;
+  --office-band-accent-dark: #dfcffd;
+  --office-band-base: #ecdfd1;
+  --office-band-base-dark: #463c34;
+  --office-band-fade: #f4ece2;
+  --office-band-fade-dark: #35312e;
+  --office-band-group-dark: #623f31;
+  --office-band-ink: #574d44;
+  --office-band-ink-dark: #e6dcd0;
+  --office-row-active: linear-gradient(114deg,#ffe4c8,#ffd6c4);
+  --office-row-active-dark: linear-gradient(115deg,#533729,#593125);
+  --office-row-group: linear-gradient(107deg,#f4eee6,#f3ede4);
+  --office-row-group-dark: linear-gradient(107deg,#322f2c,#2e2b2b);
+  --office-row-highlight: #ffa991;
+  --office-row-neutral: #f6f1eb;
+  --office-row-neutral-dark: #292627;
+  --office-row-plain: #f2ebe2;
+  --office-row-plain-dark: #302d2a;
+  --office-row-read: linear-gradient(112deg,#f3eadd,#f0e5d7);
+  --office-row-read-dark: linear-gradient(112deg,#3b322d,#352d28);
+  --office-row-warm: #fae8d8;
+  --office-row-warm-dark: #432d23;
+  --office-tab-selected-warmth: #ff947b;
+  --office-tag-ground: #f1e9de;
+  --office-tag-ground-dark: #302d2b;
+  --office-tag-warm: #f3deca;
+  --office-tag-warm-dark: #45332a;
+  /* Actions, steps and selection */
+  --office-action-accent-dark: #ffae7e;
+  --office-action-copper: #a45b36;
+  --office-action-copper-dark: #905333;
+  --office-action-spotlight: #ae5937;
+  --office-action-strong: linear-gradient(115deg, #9f482d, var(--office-action-start));
+  --office-choice-soft: #ffdbc1;
+  --office-guide-ink-dark: #ffcca3;
+  --office-guide-tint: linear-gradient(112deg,#ffe4c5,#ffc2a8);
+  --office-on-fill: #fff;
+  --office-selected-icon-highlight: #ffffff43;
+  --office-selected-icon-wash: #ffffff19;
+  --office-step-accent-dark: #ffb786;
+  --office-step-current: linear-gradient(120deg, #563581, #8059ae);
+  --office-step-ink-dark: #ffe1bf;
+  --office-step-primary: linear-gradient(115deg,#ffe5c7,#ffd4b9 48%,#ffbca3);
+  --office-step-soft: linear-gradient(110deg,#fff1dd,#ffe5d9);
+  --office-step-soft-dark: linear-gradient(118deg,#412f26,#48362c);
+  --office-switch-track: #b9b2a9;
+  --office-tool-accent-dark: #ffbd94;
+  --office-tool-pressed: #65321b;
+  --office-tool-pressed-dark: #ffebda;
+  --office-tool-selected: linear-gradient(116deg,#ffe7c9,#ffbda4);
+  --office-toolbar-hairline: 0 1px 0 #7441100a;
+  --office-type-mist: linear-gradient(105deg,#fff1db,#ffe2d6);
+  --office-type-mist-dark: linear-gradient(115deg,#44281e,#392326);
+  /* Content, tiles and fields */
+  --office-canvas-wash-dark: radial-gradient(ellipse at top left, #43352d, transparent 70%),
+    linear-gradient(126deg, #211f1f, #191616);
+  --office-day-accent: #b17660;
+  --office-desk-accent: #bb7657;
+  --office-desk-field-dark: #322b26;
+  --office-desk-muted: #6d5f55;
+  --office-desk-muted-dark: #d0bdad;
+  --office-desk-outline: #ded5ca;
+  --office-desk-outline-dark: #53463b;
+  --office-desk-primary: #8b4029;
+  --office-desk-primary-dark: #f0b18c;
+  --office-desk-selected: #f1dfd2;
+  --office-desk-selected-dark: #513628;
+  --office-desk-sheet: #faf7f1;
+  --office-desk-sheet-dark: #2b2521;
+  --office-desk-text: #302823;
+  --office-desk-text-dark: #fcf2e7;
+  --office-desk-tint-dark: #34312e;
+  --office-editor-accent-dark: #ffad83;
+  --office-editor-canvas-dark: #000;
+  --office-editor-caption-dark: #cfbeb0;
+  --office-editor-hover: #fae3cf;
+  --office-editor-hover-dark: #412a20;
+  --office-editor-ink: #612511;
+  --office-editor-ink-dark: #fff1df;
+  --office-editor-line: #e4d7c6;
+  --office-editor-line-dark: #493f37;
+  --office-editor-mist: linear-gradient(117deg,#fff1dc,#ffe2d4);
+  --office-editor-mist-dark: linear-gradient(115deg,#402421,#392729);
+  --office-editor-muted: #685e54;
+  --office-editor-muted-dark: #d2cac1;
+  --office-editor-paper-dark: #161616;
+  --office-editor-quiet: #fffaf2;
+  --office-editor-quiet-dark: #fff7ef;
+  --office-editor-rule-dark: #393532;
+  --office-editor-selected: #f6d3b3;
+  --office-editor-soft-dark: #262424;
+  --office-editor-tint: linear-gradient(111deg,#ffe4c3,#ffd3be 53%,#ffb9a2);
+  --office-editor-wash-dark: #191817;
+  --office-expanded-panel-dark: #1e1d1b;
+  --office-group-warmth: #f2ad71;
+  --office-heading-dark: #ffc7a6;
+  --office-panel-wash: rgba(255,251,242,.89);
+  --office-queue-line: #d9d2c8;
+  --office-queue-muted: #66584d;
+  --office-queue-selected: #ffffff30;
+  --office-quiet-hours-shade: #f38b70;
+  --office-surface-caption-dark: #d6c6b8;
+  --office-surface-ink: #30261e;
+  --office-surface-paper-dark: #272321;
+  --office-surface-soft-dark: #37302c;
+  --office-surface-veil-dark: #2d2521ee;
+  --office-surface-well-dark: #463b34;
+  --office-tile-hover: #ffe2d4;
+  --office-tile-hover-dark: #483029;
+  --office-tile-paper-dark: #201d1c;
+}
+
+/* Relative colour evaluates against the category of the actual item. */
+body :is([data-classification],[data-slot=badge]:is([data-variant=success],[data-variant=info],[data-variant=warning],[data-variant=destructive]),[data-filter-dimension=topic],[data-filter-dimension=status],[data-filter-dimension=source]),body .act-stream .act-event .act-tag {
+  --office-chip-background: oklch(from color-mix(in oklch,var(--chip-tone) 34%,var(--office-chip-base)) l min(.139,calc(c * 2.25)) h);
+}
+
+/* Interactive surfaces follow the active palette, including dark and local themes. */
+:root,
+.theme-preview {
+  --office-interaction-start: 13%;
+  --office-interaction-end: 3%;
+  --office-interaction-time: 150ms;
+}

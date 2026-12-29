@@ -1,0 +1,15 @@
+.git
+node_modules
+dist
+storage
+config.yml
+.env
+.env.*
+coverage
+*.sqlite*
+*.log
+.nocobase
+.agents/skills
+
+.office-keys
+.office-recovery

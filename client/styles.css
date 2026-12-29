@@ -1,0 +1,3521 @@
+@import 'tailwindcss';
+@config "../tailwind.config.mjs";
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+@import './theme/themes/surfaces.css';
+@import './theme/themes/default.css';
+@import './theme/themes/compact.css';
+@import './theme/themes/black.css';
+@import './theme/themes/profile-desks.css';
+@import './theme/themes/office-guided.css';
+@import './theme/themes/office-b-start.css';
+@import './theme/themes/office-b-agent.css';
+@import './theme/themes/office-b-decision.css';
+@import './theme/themes/office-b-progress.css';
+@import './theme/themes/appearance.css';
+@import './theme/themes/office-regions.css';
+@import './theme/themes/office-post-140.css';
+@import './theme/themes/office-profile-140.css';
+@source "./components/ui";
+
+@custom-variant dark (&:is(.dark *));
+
+/* The stationary brand and a constant orbit read as loading at every size. */
+@keyframes nocobase-loading-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.nocobase-loading-orbit {
+  transform-origin: 32px 32px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nocobase-loading-orbit {
+    animation: nocobase-loading-orbit 1.1s linear infinite;
+  }
+}
+
+@theme {
+  --font-heading: var(--font-sans);
+  /* These names are implemented below as runtime-variable utilities. */
+  --shadow-2xs: initial;
+  --shadow-xs: initial;
+  --shadow-sm: initial;
+  --shadow-md: initial;
+  --shadow-lg: initial;
+  --shadow-xl: initial;
+  --shadow-2xl: initial;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-hover: var(--hover);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-success: var(--status-success);
+  --color-warning: var(--status-warning);
+  --color-info: var(--status-info);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* Light palette: background-only aliases for the existing semantic Tailwind
+   utility names. The custom utility keeps their hover/focus/checked variants
+   and opacity modifiers while leaving foreground and border utilities alone.
+   All aliases use the same light-mode selector, so semantic variants retain
+   their normal cascade. Dark and black use the original native utilities. */
+@theme inline {
+  --office-bg-background: var(--background);
+  --office-bg-card: var(--card);
+  --office-bg-popover: var(--popover);
+  --office-bg-secondary: var(--secondary);
+  --office-bg-muted: var(--muted);
+  --office-bg-accent: var(--accent);
+  --office-bg-sidebar: var(--sidebar);
+  --office-bg-sidebar-primary: var(--sidebar-primary);
+  --office-bg-sidebar-accent: var(--sidebar-accent);
+  --office-bg-hover: var(--hover);
+  --office-bg-primary: color-mix(in srgb, var(--primary) var(--ai-office-bg-strength), var(--background));
+  --office-bg-foreground: color-mix(in srgb, var(--foreground) var(--ai-office-bg-strength), var(--background));
+  --office-bg-card-foreground: color-mix(in srgb, var(--card-foreground) var(--ai-office-bg-strength), var(--background));
+  --office-bg-popover-foreground: color-mix(in srgb, var(--popover-foreground) var(--ai-office-bg-strength), var(--background));
+  --office-bg-secondary-foreground: color-mix(in srgb, var(--secondary-foreground) var(--ai-office-bg-strength), var(--background));
+  --office-bg-muted-foreground: color-mix(in srgb, var(--muted-foreground) var(--ai-office-bg-strength), var(--background));
+  --office-bg-accent-foreground: color-mix(in srgb, var(--accent-foreground) var(--ai-office-bg-strength), var(--background));
+  --office-bg-destructive: color-mix(in srgb, var(--destructive) var(--ai-office-bg-strength), var(--background));
+  --office-bg-border: color-mix(in srgb, var(--border) var(--ai-office-bg-strength), var(--background));
+  --office-bg-input: color-mix(in srgb, var(--input) var(--ai-office-bg-strength), var(--background));
+  --office-bg-ring: color-mix(in srgb, var(--ring) var(--ai-office-bg-strength), var(--background));
+  --office-bg-sidebar-foreground: color-mix(in srgb, var(--sidebar-foreground) var(--ai-office-bg-strength), var(--background));
+  --office-bg-sidebar-primary-foreground: color-mix(in srgb, var(--sidebar-primary-foreground) var(--ai-office-bg-strength), var(--background));
+  --office-bg-sidebar-accent-foreground: color-mix(in srgb, var(--sidebar-accent-foreground) var(--ai-office-bg-strength), var(--background));
+  --office-bg-sidebar-border: color-mix(in srgb, var(--sidebar-border) var(--ai-office-bg-strength), var(--background));
+  --office-bg-sidebar-ring: color-mix(in srgb, var(--sidebar-ring) var(--ai-office-bg-strength), var(--background));
+  --office-bg-chart-1: color-mix(in srgb, var(--chart-1) var(--ai-office-bg-strength), var(--background));
+  --office-bg-chart-2: color-mix(in srgb, var(--chart-2) var(--ai-office-bg-strength), var(--background));
+  --office-bg-chart-3: color-mix(in srgb, var(--chart-3) var(--ai-office-bg-strength), var(--background));
+  --office-bg-chart-4: color-mix(in srgb, var(--chart-4) var(--ai-office-bg-strength), var(--background));
+  --office-bg-chart-5: color-mix(in srgb, var(--chart-5) var(--ai-office-bg-strength), var(--background));
+  --office-bg-success: color-mix(in srgb, var(--status-success) var(--ai-office-bg-strength), var(--background));
+  --office-bg-warning: color-mix(in srgb, var(--status-warning) var(--ai-office-bg-strength), var(--background));
+  --office-bg-info: color-mix(in srgb, var(--status-info) var(--ai-office-bg-strength), var(--background));
+  --office-bg-primary-foreground: var(--primary-foreground);
+  --office-bg-transparent: transparent;
+}
+@utility bg-* {
+  /* Keep the same specificity, with the mode before ::selection and
+     ::file-selector-button so variant selectors stay valid. */
+  :root:where(:not(.dark)) & {
+    background-color: --value(--office-bg-*);
+    background-color: color-mix(in srgb, --value(--office-bg-*) calc(--modifier(integer) * 1%), transparent);
+    background-color: color-mix(in srgb, --value(--office-bg-*) --modifier([percentage]), transparent);
+    background-color: color-mix(in srgb, --value(--office-bg-*) calc(--modifier([number]) * 100%), transparent);
+  }
+}
+:root:not(.dark) [class~='bg-foreground'][class~='text-background'] {
+  color: var(--ai-office-contrast-ink);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply min-h-svh bg-background font-sans text-base text-foreground antialiased;
+    margin: 0;
+  }
+
+  /* Keep semantic text in application and plugin content on the same typography. */
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply font-heading;
+  }
+
+  code,
+  pre,
+  kbd,
+  samp {
+    @apply font-mono;
+  }
+
+  /* Application change: whatever may be clicked shows the pointer, the
+     plugins' pages included. Tailwind 4 leaves buttons with the arrow; a
+     control disabled (natively, or as Base UI and ARIA mark it) keeps it,
+     and a utility on an element (`cursor-default`, `cursor-not-allowed`)
+     still wins over this layer. */
+  :is(
+    button,
+    [role='button'],
+    [role='tab'],
+    [role='menuitem'],
+    [role='menuitemcheckbox'],
+    [role='menuitemradio'],
+    [role='option'],
+    [role='switch'],
+    [role='checkbox'],
+    [role='radio'],
+    summary,
+    select,
+    label[for],
+    input[type='checkbox'],
+    input[type='radio'],
+    input[type='file'],
+    a[href]
+  ):not(:disabled, [aria-disabled='true'], [data-disabled]) {
+    cursor: pointer;
+  }
+}
+
+/* Application change: every modal overlay gets the same frosted backdrop.
+   The CRM's own dialogs and sheets (client/components/ui) already paint
+   bg-black/10 with a backdrop blur, but plugin pages ship their own overlays
+   (users, notification, api-keys, authorization, agents), each a flat
+   bg-black/30 to bg-black/45 with no blur. All of them are a full-screen
+   fixed element at z-50 with a bg-black opacity class, and nothing else in
+   the application matches that shape (the mobile sidebar backdrop is z-40).
+   Unlayered, so it wins over the utilities regardless of specificity.
+   Remove once the plugins share the shadcn dialog. */
+.fixed.inset-0.z-50[class*='bg-black/'] {
+  background-color: var(--ai-office-modal-overlay);
+}
+@supports (backdrop-filter: blur(0)) {
+  .fixed.inset-0.z-50[class*='bg-black/'] {
+    backdrop-filter: blur(var(--blur-xs, 4px));
+  }
+}
+
+/* Application change: the assistant's panel (28rem, client/components/crm/
+   agent-chat/panel.tsx) sits beside the page only where both fit, from
+   1280px; the page makes room for exactly its width. Narrower screens show
+   the panel over the page. */
+@media (min-width: 1280px) {
+  body.crm-agent-panel-open .crm-page-main {
+    margin-right: 28rem;
+    transition: margin-right 200ms ease-in-out;
+  }
+  /* The record drawer (crm-detail.tsx's RecordDrawer), also from the right,
+     moves left of the panel rather than lying under it. */
+  body.crm-agent-panel-open .crm-record-drawer {
+    right: 28rem;
+    transition: right 200ms ease-in-out;
+  }
+}
+
+/* What a jump lands on (flash in client/components/crm/flash.ts): a
+   timeline entry a link or a notification names, the message a reply
+   answers, a mail conversation. Its background alone takes a faint tint of
+   the primary color for a few seconds, then fades, so a comment's line and
+   its text below read as one; the AI's own work a little deeper. */
+@keyframes crm-flash {
+  0%,
+  65% {
+    background-color: var(--crm-flash-color);
+  }
+}
+.crm-flash {
+  --crm-flash-color: color-mix(in oklch, color-mix(in srgb, var(--primary) var(--ai-office-bg-strength), var(--background)) 8%, transparent);
+  animation: crm-flash 3s ease-out;
+}
+.crm-flash-ai {
+  --crm-flash-color: color-mix(in oklch, color-mix(in srgb, var(--primary) var(--ai-office-bg-strength), var(--background)) 12%, transparent);
+}
+
+/* Every scrollbar, across and down: a thin rounded bar in a faint grey on no
+   track, drawn only while its element scrolls or the mouse is near the edge
+   it runs along (revealScrollbarsWhileScrolling
+   in client/components/crm/scrollbar.ts marks it `data-scrolling` until it
+   has been still for a moment) and transparent otherwise, so showing it
+   moves nothing; a little firmer under the pointer. Chromium and Safari draw
+   it through the -webkit- pseudo-elements, which allow a thinner bar than
+   `scrollbar-width: thin`; they ignore those wherever the standard
+   properties are set (scrollbar-color is inherited), so the standard ones
+   are given only to a browser without them (Firefox). */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background-color: transparent;
+}
+[data-scrolling]::-webkit-scrollbar-thumb {
+  background-color: color-mix(
+    in oklab,
+    color-mix(in srgb, var(--muted-foreground) var(--ai-office-bg-strength), var(--background)) 20%,
+    transparent
+  );
+}
+[data-scrolling]::-webkit-scrollbar-thumb:hover {
+  background-color: color-mix(
+    in oklab,
+    color-mix(in srgb, var(--muted-foreground) var(--ai-office-bg-strength), var(--background)) 30%,
+    transparent
+  );
+}
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+  }
+  [data-scrolling] {
+    scrollbar-color: color-mix(
+        in oklab,
+        var(--muted-foreground) 20%,
+        transparent
+      )
+      transparent;
+  }
+}
+
+/* A scroller whose bar always shows, thicker, to be dragged: the boards',
+   wider than the page, which a mouse without a sideways wheel moves only by
+   their bar. Plain rules beside the ones above rather than a utility, which
+   their unlayered rules would outrank. */
+.scroll-shown::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.scroll-shown::-webkit-scrollbar-thumb {
+  background-color: color-mix(
+    in oklab,
+    color-mix(in srgb, var(--muted-foreground) var(--ai-office-bg-strength), var(--background)) 25%,
+    transparent
+  );
+}
+.scroll-shown::-webkit-scrollbar-thumb:hover {
+  background-color: color-mix(
+    in oklab,
+    color-mix(in srgb, var(--muted-foreground) var(--ai-office-bg-strength), var(--background)) 40%,
+    transparent
+  );
+}
+@supports not selector(::-webkit-scrollbar) {
+  .scroll-shown {
+    scrollbar-color: color-mix(
+        in oklab,
+        var(--muted-foreground) 25%,
+        transparent
+      )
+      transparent;
+  }
+}
+
+/* Named shadows normally compile to literal values. Arbitrary-value utilities
+   preserve the runtime token and Tailwind's ring/shadow composition. */
+@utility shadow-2xs {
+  @apply shadow-(--shadow-2xs);
+}
+@utility shadow-xs {
+  @apply shadow-(--shadow-xs);
+}
+@utility shadow-sm {
+  @apply shadow-(--shadow-sm);
+}
+@utility shadow-md {
+  @apply shadow-(--shadow-md);
+}
+@utility shadow-lg {
+  @apply shadow-(--shadow-lg);
+}
+@utility shadow-xl {
+  @apply shadow-(--shadow-xl);
+}
+@utility shadow-2xl {
+  @apply shadow-(--shadow-2xl);
+}
+
+/* The application's one toaster mounts before any dialog opens, and every
+   overlay shares z-50, so a dialog portaled later would paint over its toasts.
+   Lift the viewport here rather than in the generated component; left outside
+   any layer so it outranks the component's z-50 utility. */
+[data-slot='toast-viewport'] {
+  z-index: 100;
+}
+
+/* The AI at work (a follow-up or an approval review being written): its
+   chip's border is a band of the theme's colours turning round it, so the
+   wait reads as work under way. Still for whoever asks for less motion. */
+@property --crm-ai-turn {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+@keyframes crm-ai-turn {
+  to {
+    --crm-ai-turn: 360deg;
+  }
+}
+.crm-ai-working {
+  border-color: transparent;
+  background:
+    linear-gradient(var(--card), var(--card)) padding-box,
+    conic-gradient(
+        from var(--crm-ai-turn),
+        color-mix(in srgb, var(--primary) var(--ai-office-bg-strength), var(--background)),
+        color-mix(in srgb, var(--status-info) var(--ai-office-bg-strength), var(--background)),
+        color-mix(in srgb, var(--status-success) var(--ai-office-bg-strength), var(--background)),
+        color-mix(in srgb, var(--status-warning) var(--ai-office-bg-strength), var(--background)),
+        color-mix(in srgb, var(--primary) var(--ai-office-bg-strength), var(--background))
+      )
+      border-box;
+  animation: crm-ai-turn 2.4s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .crm-ai-working {
+    animation: none;
+  }
+}
+
+/* The assistant's ask boxes (the overview's and the dock on the other
+   pages): a faint border of the AI colour alone, over the card, with a soft
+   AI glow, both firmer while the box has focus. It stands still, unlike the
+   turning band of `.crm-ai-working`, which means the AI is at work. A
+   floating box adds its lift through `--crm-ai-lift`. */
+.crm-ai-border {
+  /* The AI's colour mixed far toward the card's white, so the line reads as
+     faint as the application's other borders, only tinted. */
+  --crm-ai-line: 32%;
+  border-color: color-mix(
+    in oklch,
+    var(--primary) var(--crm-ai-line),
+    var(--card)
+  );
+  background-color: var(--card);
+  /* A quiet glow: a thin halo and a short, light shadow, so the border's
+     colours lead rather than the light around them. */
+  box-shadow:
+    0 0 0 2px color-mix(in oklch, var(--primary) 5%, transparent),
+    0 4px 14px -8px color-mix(in oklch, var(--primary) 24%, transparent),
+    var(--crm-ai-lift, 0 0 transparent);
+}
+/* Focused, the line firms a little and the glow deepens. */
+.crm-ai-border:focus-within {
+  --crm-ai-line: 55%;
+  box-shadow:
+    0 0 0 2px color-mix(in oklch, var(--primary) 12%, transparent),
+    0 6px 18px -8px color-mix(in oklch, var(--primary) 32%, transparent),
+    var(--crm-ai-lift, 0 0 transparent);
+}
+
+/* One focus for every control, as the template's (client/styles.css): a
+   half-strength border and a 2px halo at a fifth of the ring colour, the AI
+   primary color here, in place of the 3px ring at half of it that the primitives
+   and pages draw, which reads heavy. Unlayered, so it wins over their
+   utilities without editing them. A label wrapping a visually hidden
+   control, such as an option card, and a rich text editor's frame show
+   their control's focus. An invalid
+   field keeps its red, a destructive button its own colour, and the AI's
+   ask boxes their own glow. */
+:is(
+    [data-slot='input'],
+    [data-slot='textarea'],
+    [data-slot='select-trigger'],
+    button,
+    [role='button'],
+    [role='tab'],
+    [role='menuitem'],
+    [role='checkbox'],
+    [role='switch'],
+    [role='radio'],
+    input[type='checkbox'],
+    input[type='radio'],
+    a[href]
+  ):focus-visible:not([aria-invalid='true']),
+label:has(> .sr-only:focus-visible),
+[data-slot='rich-text-editor']:focus-within,
+[data-slot='input-group']:not(.crm-ai-border):has(
+    [data-slot='input-group-control']:focus-visible
+  ):not(:has([aria-invalid='true'])) {
+  border-color: color-mix(in oklch, var(--ring) 50%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in oklch, var(--ring) 20%, transparent);
+}
+[data-slot='button'].text-destructive:focus-visible:not([aria-invalid='true']) {
+  border-color: color-mix(in oklch, var(--destructive) 40%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in oklch, var(--destructive) 20%, transparent);
+}
+
+/* A section's label (Records, Integrations…) lighter than the entries
+   under it, with the same readable supporting-text contrast as the pages. */
+[data-sidebar='group-label'] {
+  color: var(--muted-foreground);
+}
+
+/* Three resting structural surfaces: shared shell/sidebar, workspace and card.
+   Preserve semantic states, board colors, modal elevations and embedded content. */
+.crm-page-main {
+  background: var(--background);
+}
+
+/* Profile and assignment controls own their approved gradients in profile-desks.css.
+   A warm sheen on existing interactive surfaces. Native focus rings, state
+   colors, spacing and click/keyboard handlers keep their original owners.
+   Links and destructive buttons retain their dedicated native treatment. */
+:where(
+    [data-slot='card'][role='button'],
+    [class~='bg-card'][class~='cursor-pointer'],
+    button[class~='bg-card'],
+    a[class~='bg-card'],
+    [data-slot='button'][class~='bg-primary'],
+    [data-slot='button'][class~='bg-foreground'],
+    [data-slot='button'][class~='bg-secondary'],
+    [data-slot='button'][class~='hover:bg-hover']
+  ):not(:where(.profile-desk *, .mail-desk *, .desk-dialog *)):not(:disabled):not([aria-disabled='true']):not(.text-destructive):not(
+    [aria-invalid='true']
+  ):is(:focus-visible, :has(:focus-visible)) {
+  background-image: linear-gradient(
+    120deg,
+    color-mix(in srgb, color-mix(in srgb, var(--chart-2) var(--ai-office-bg-strength), var(--background)) 12%, transparent),
+    color-mix(in srgb, color-mix(in srgb, var(--primary) var(--ai-office-bg-strength), var(--background)) 6%, transparent)
+  );
+}
+
+/* Keep the filled primary and both gradient stops legible in each palette. */
+/* The shell can mount before appearance preferences are available. Keep
+   the native palette pair in that interval, including dark previews. */
+[data-slot='button'][class~='bg-primary'] {
+  background-color: var(--ai-office-action-fill, var(--primary));
+}
+:where(.dark) [data-slot='button'][class~='bg-primary'][class~='text-primary-foreground']:not(.text-destructive) {
+  background: var(--ai-office-action-fill, var(--primary));
+  color: var(--ai-office-action-text, var(--primary-foreground));
+}
+[data-slot='button'][class~='bg-primary']:not(:disabled, [aria-disabled='true']):focus-visible {
+  background-image: linear-gradient(120deg, var(--ai-office-action-hover-start, var(--primary)), var(--ai-office-action-hover-end, color-mix(in srgb, var(--primary) 92%, var(--foreground))));
+}
+
+@media (hover: hover) {
+  :where(
+      [data-slot='card'][role='button'],
+      [class~='bg-card'][class~='cursor-pointer'],
+      button[class~='bg-card'],
+      a[class~='bg-card'],
+      [data-slot='button'][class~='bg-primary'],
+      [data-slot='button'][class~='bg-foreground'],
+      [data-slot='button'][class~='bg-secondary'],
+      [data-slot='button'][class~='hover:bg-hover']
+    ):not(:where(.profile-desk *, .mail-desk *, .desk-dialog *)):not(:disabled):not([aria-disabled='true']):not(.text-destructive):not(
+      [aria-invalid='true']
+    ):hover {
+    background-image: linear-gradient(
+      120deg,
+      color-mix(in srgb, color-mix(in srgb, var(--chart-2) var(--ai-office-bg-strength), var(--background)) 12%, transparent),
+      color-mix(in srgb, color-mix(in srgb, var(--primary) var(--ai-office-bg-strength), var(--background)) 6%, transparent)
+    );
+  }
+
+  [data-slot='button'][class~='bg-primary']:not(:disabled, [aria-disabled='true']):hover {
+    background-image: linear-gradient(120deg, var(--ai-office-action-hover-start, var(--primary)), var(--ai-office-action-hover-end, color-mix(in srgb, var(--primary) 92%, var(--foreground))));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(
+    [data-slot='card'][role='button'],
+    [class~='bg-card'][class~='cursor-pointer'],
+    button[class~='bg-card'],
+    a[class~='bg-card'],
+    [data-slot='button']
+  ) {
+    transition: none;
+  }
+}
+
+/* Application change: a table's rows on the cards' white rather than the
+   page's grey, as the CRM's cards and boards are, every table alike (the
+   plugins' pages included). The template leaves them on the page. */
+[data-slot='table-container'] {
+  background: var(--card);
+}
+
+/* Every table as the template draws it (template client/styles.css): the
+   header on the hover grey the menu's current entry takes, in firm semibold
+   words, the sorted column in the primary colour, and header and cells set
+   in by 3 units. Unlayered, so it wins over the primitives' and the pages'
+   utilities. */
+[data-slot='table-header'] {
+  background: var(--card);
+  border-block-end: 1px solid var(--border);
+}
+[data-slot='table-header'] [data-slot='table-row']:hover {
+  background: transparent;
+}
+/* A row under the pointer takes the --hover grey, as every hovered row and
+   list item does, rather than the primitive's half of --muted. Matched by
+   that class, so a row given another hover keeps it, and a selected row
+   keeps its own ground. */
+[data-slot='table-row'][class~='hover:bg-muted/50']:hover:not(
+    [data-state='selected']
+  ) {
+  background: var(--hover);
+}
+[data-slot='table-head'] {
+  height: calc(var(--spacing) * 12);
+  padding-inline: calc(var(--spacing) * 3);
+  color: color-mix(in srgb, var(--foreground) 80%, var(--muted-foreground));
+  font-weight: 600;
+}
+[data-slot='table-cell'] {
+  padding-inline: calc(var(--spacing) * 3);
+}
+/* Desktop work surfaces: retain native table widths and overflow, but
+   reclaim vertical space from default cells. Touch layouts and explicitly
+   sized cells keep their existing presentation. */
+@media (min-width: 768px) and (pointer: fine) {
+  .crm-page-main [data-slot='table-head'] {
+    height: calc(var(--spacing) * 10);
+    padding-inline: calc(var(--spacing) * 2.5);
+  }
+  .crm-page-main [data-slot='table-cell'][class~='p-2'] {
+    padding-block: calc(var(--spacing) * 1.5);
+    padding-inline: calc(var(--spacing) * 2.5);
+  }
+  .crm-page-main [data-slot='table-cell']:has([role='checkbox']) {
+    padding-inline-end: 0;
+  }
+}
+
+/* Semantically distinct classifications retain the warm base and text labels.
+   These attributes are presentational only; filter values and handlers stay native. */
+[data-classification], [data-filter-dimension='topic'], [data-filter-dimension='source'], [data-filter-dimension='status'] {
+  --classification-tone: var(--primary);
+}
+:is([data-classification='paymentTerms'], [data-filter-value='paymentTerms'], [data-filter-value='working'], [data-filter-value='open'], [data-filter-value='qualified'], [data-filter-value='new'], [data-filter-value='negotiation'], [data-filter-value='proposal']) { --classification-tone: var(--status-info); }
+:is([data-classification='contractTerms'], [data-filter-value='contractTerms'], [data-filter-value='pending'], [data-filter-value='nurturing'], [data-filter-value='paused'], [data-filter-value='inactive']) { --classification-tone: var(--status-warning); }
+:is([data-filter-value='completed'], [data-filter-value='approved'], [data-filter-value='won'], [data-filter-value='converted'], [data-filter-value='customer']) { --classification-tone: var(--status-success); }
+:is([data-filter-value='cancelled'], [data-filter-value='rejected'], [data-filter-value='invalid'], [data-filter-value='lost'], [data-filter-value='churned']) { --classification-tone: var(--destructive); }
+:is([data-classification='commitment'], [data-filter-value='commitment']) { --classification-tone: var(--status-info); }
+:is([data-classification='other'], [data-filter-value='other'], [data-filter-value='draft'], [data-filter-value='withdrawn']) { --classification-tone: var(--muted-foreground); }
+:is([data-classification], [data-filter-dimension='topic'], [data-filter-dimension='source'], [data-filter-dimension='status']) {
+  color: var(--classification-tone);
+  background-color: color-mix(in srgb, color-mix(in srgb, var(--classification-tone) var(--ai-office-bg-strength), var(--background)) 10%, var(--card));
+  border-color: color-mix(in srgb, var(--classification-tone) 25%, var(--border));
+}
+[role='menuitemradio'] > :is([data-filter-dimension='topic'], [data-filter-dimension='source'], [data-filter-dimension='status']) {
+  padding-inline: calc(var(--spacing) * 1.5);
+  border-radius: var(--radius-sm);
+}
+[data-slot='table-head'][aria-sort]:not([aria-sort='none']) {
+  color: var(--primary);
+}
+[data-slot='table-head'] button {
+  font-weight: inherit;
+}
+[data-slot='table-head'] button:hover {
+  color: var(--primary);
+}
+
+/* The Agents plugin's pages in the CRM's look (components/crm/plugin-page.tsx
+   wraps them): the plugin draws its own copies of the registry primitives,
+   so the CRM's choices are laid over them here, outside the layers, where
+   they win over the primitives' utilities. Its boxes (a table's frame, a
+   settings box, a list) become the CRM's cards: white, rounded, the faint
+   border and a short shadow; inputs, selects, toggles and tinted boxes are
+   left alone. */
+.crm-plugin-page
+  div.rounded-lg.border:not([data-slot]):not(.inline-flex):not(
+    [class*='border-input']
+  ):not([class*='bg-']) {
+  border-radius: var(--radius-xl);
+  border-color: var(--border);
+  background-color: var(--card);
+  box-shadow: var(--shadow-xs);
+}
+/* Cards take the same short shadow; their frame is every card's (below). */
+.crm-plugin-page [data-slot='card'] {
+  --tw-shadow: var(--shadow-xs);
+}
+/* A table's rows on the general border; its header and cells are every
+   table's (below). */
+.crm-plugin-page [data-slot='table-row'] {
+  border-color: var(--border);
+}
+/* Line tabs as a record page's tabs (the template's rule, client/styles.css):
+   from the left, the open one in the foreground over a 2px line that sits on
+   a thin rule under the row, the others muted until hovered. Unlayered, so it
+   wins over the primitive's utilities. A row whose tabs keep off its edges
+   sets --tabs-inset; its rule still runs edge to edge. Every line tab takes
+   it: a settings module's views, the permission editor's categories and the
+   Agents plugin's pages (an agent's General, Capabilities, History).
+   Application change: a row laid out by its own head opts out with
+   `data-tabs-layout='own'` (a WhatsApp conversation's people,
+   whatsapp/record-tab.tsx). */
+[data-slot='tabs-list'][data-variant='line'][data-orientation='horizontal']:not(
+    [data-tabs-layout='own']
+  ) {
+  width: 100%;
+  height: auto;
+  justify-content: flex-start;
+  gap: calc(var(--spacing) * 5);
+  padding: 0 var(--tabs-inset, 0px);
+  border-bottom: 1px solid var(--border);
+}
+[data-slot='tabs-list'][data-variant='line'][data-orientation='horizontal']:not(
+    [data-tabs-layout='own']
+  )
+  > [data-slot='tabs-trigger'] {
+  flex: none;
+  height: calc(var(--spacing) * 10);
+  padding-inline: 0;
+  border-inline-width: 0;
+  color: var(--muted-foreground);
+}
+[data-slot='tabs-list'][data-variant='line'][data-orientation='horizontal']:not(
+    [data-tabs-layout='own']
+  )
+  > [data-slot='tabs-trigger']:is(:hover, [data-active]) {
+  color: var(--foreground);
+}
+[data-slot='tabs-list'][data-variant='line'][data-orientation='horizontal']:not(
+    [data-tabs-layout='own']
+  )
+  > [data-slot='tabs-trigger']::after {
+  bottom: -1px;
+  height: 2px;
+}
+/* The usage chart's first series in the primary colour, as the reports
+   page's bars are, rather than the palette's orange. */
+.crm-plugin-page {
+  --chart-1: color-mix(in oklch, var(--primary) 75%, transparent);
+}
+
+/* A card's frame in the general border, as every other line: the card
+   primitive and the plugins' copies draw their ring at a tenth of the
+   foreground. Matched by that class, so a card given another ring colour
+   keeps it; unlayered, so it wins over the utility. */
+[data-slot='card'][class~='ring-foreground/10'] {
+  --tw-ring-color: var(--border);
+}
+
+/* Modal surfaces are a separate elevation above ordinary cards. Keep the
+   existing native backdrop, focus, positioning and scroll behavior. */
+[data-slot='route-overlay-content'] {
+  border: 1px solid var(--border);
+}
+:is(
+  [data-slot='dialog-content'],
+  [data-slot='alert-dialog-content'],
+  [data-slot='dialog-popup'],
+  [data-slot='route-overlay-content'][data-presentation='dialog']
+) {
+  background-color: var(--ai-office-dialog);
+  border: 1px solid var(--ai-office-dialog-border);
+  box-shadow: var(--shadow-xl);
+}
+/* Default form-control surfaces only: custom backgrounds, disabled
+   controls and invalid borders remain under the native component's control. */
+:is([data-slot='input'], [data-slot='textarea'], [data-slot='select-trigger'])[class~='bg-transparent']:not(:disabled, [data-disabled], [aria-disabled='true']) {
+  background-color: var(--ai-office-field);
+}
+[data-slot='select-trigger'][class~='bg-transparent']:not(:disabled, [data-disabled], [aria-disabled='true']):hover {
+  background-color: var(--hover);
+}
+
+/* Dialogs, confirmations, alerts and toasts as the template draws them
+   (template client/styles.css), and its one compact badge: a status in a
+   table's column, among a record's particulars, beside a title or on a card,
+   `data-size='sm'` drawing the same badge. The CRM drew every tag this way as
+   its own change until template 2.0.0-beta.13, which made it the template's. */
+[data-slot='badge'] {
+  border-radius: var(--radius-md);
+  min-height: calc(var(--spacing) * 5.5);
+  height: auto;
+  padding-block: 0;
+  padding-inline: calc(var(--spacing) * 1.5);
+  font-size: var(--text-xs);
+  line-height: 1.3;
+}
+[data-slot='route-overlay-content'][data-presentation='dialog'] {
+  border-radius: var(--radius-xl);
+}
+:is([data-slot='dialog-title'], [data-slot='alert-dialog-title']) {
+  font-size: var(--text-lg);
+  font-weight: 600;
+  line-height: 1.4;
+}
+:is([data-slot='dialog-description'], [data-slot='alert-dialog-description']) {
+  line-height: 1.65;
+}
+/* Size semantic actions equally, including Button render={<Link />} and the
+   AlertDialog wrappers, which replace Button's slot. Footer sizing takes
+   precedence over primitive size utilities; long labels may grow and wrap. */
+:is([data-slot='dialog-footer'], [data-slot='alert-dialog-footer'])
+  > :is(
+    [data-slot='button'],
+    [data-slot='dialog-close'],
+    [data-slot='alert-dialog-action'],
+    [data-slot='alert-dialog-cancel']
+  ) {
+  height: auto;
+  min-height: calc(var(--spacing) * 10);
+  min-width: 0;
+  align-self: stretch;
+  flex-shrink: 1;
+  padding-block: calc(var(--spacing) * 2);
+  padding-inline: calc(var(--spacing) * 4);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+[data-slot='alert-dialog-media'] {
+  border-radius: var(--radius-lg);
+  width: calc(var(--spacing) * 12);
+  height: calc(var(--spacing) * 12);
+}
+[data-slot='alert'] {
+  padding: calc(var(--spacing) * 4);
+  row-gap: calc(var(--spacing) * 1.5);
+  column-gap: calc(var(--spacing) * 3);
+  border-radius: var(--radius-lg);
+}
+[data-slot='alert'][data-tone='info'] {
+  background: color-mix(in srgb, color-mix(in srgb, var(--primary) var(--ai-office-bg-strength), var(--background)) 5%, var(--card));
+  border-color: color-mix(in srgb, var(--primary) 18%, var(--border));
+}
+[data-slot='alert'][data-tone='info'] > svg {
+  color: var(--primary);
+}
+[data-slot='alert-action'] {
+  top: calc(var(--spacing) * 4);
+  right: calc(var(--spacing) * 4);
+}
+[data-slot='toast'] {
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+}
+[data-slot='toast-content'] {
+  padding: calc(var(--spacing) * 4);
+  align-items: center;
+  gap: calc(var(--spacing) * 3);
+}
+[data-slot='toast-viewport'] {
+  width: 22rem;
+  max-width: calc(100vw - 2rem);
+}
+[data-slot='toast-content']:has([data-slot='toast-description']:not(:empty)) {
+  align-items: flex-start;
+}
+:is([data-slot='toast-title'], [data-slot='toast-description']) {
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+[data-slot='toast-close'] {
+  width: calc(var(--spacing) * 6);
+  height: calc(var(--spacing) * 6);
+  opacity: 0.55;
+  transition:
+    opacity 150ms ease,
+    background-color 150ms ease;
+}
+[data-slot='toast-close']:is(:hover, :focus-visible) {
+  opacity: 1;
+}
+
+[data-slot='toast-icon'] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--spacing) * 7);
+  height: calc(var(--spacing) * 7);
+  border-radius: var(--radius-lg);
+  background: var(--accent);
+  color: var(--primary);
+}
+[data-slot='toast-icon']:has(.lucide-circle-check) {
+  background: var(--status-success-background);
+  color: var(--status-success);
+}
+[data-slot='toast-icon']:has(.lucide-octagon-x) {
+  background: color-mix(in srgb, color-mix(in srgb, var(--destructive) var(--ai-office-bg-strength), var(--background)) 10%, var(--popover));
+  color: var(--destructive);
+}
+[data-slot='toast-icon']:has(.lucide-triangle-alert) {
+  background: var(--status-warning-background);
+  color: var(--status-warning);
+}
+[data-slot='alert'].text-destructive {
+  background: color-mix(in srgb, color-mix(in srgb, var(--destructive) var(--ai-office-bg-strength), var(--background)) 5%, var(--card));
+  border-color: color-mix(in srgb, var(--destructive) 20%, var(--border));
+}
+[data-slot='alert-dialog-header']:has([data-slot='alert-dialog-media']) {
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: calc(var(--spacing) * 4);
+  align-items: start;
+  justify-items: start;
+  text-align: left;
+}
+[data-slot='alert-dialog-header'] > [data-slot='alert-dialog-media'] {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  margin-bottom: 0;
+}
+[data-slot='alert-dialog-header']:has([data-slot='alert-dialog-media'])
+  > :is(
+    [data-slot='alert-dialog-title'],
+    [data-slot='alert-dialog-description']
+  ) {
+  grid-column: 2;
+}
+[data-slot='alert']:has([data-slot='alert-action']) {
+  padding-right: calc(var(--spacing) * 24);
+}
+
+/* Mail: presentation adapter for the installed native plugin (1.0.0-beta.33).
+   Its responsive pane switching, forms, message actions and HTML/body rendering
+   remain untouched. Scope every rule to the CRM wrappers and the native panes. */
+.ai-office-mail-workspace > section {
+  gap: calc(var(--spacing) * 3);
+}
+.ai-office-mail-workspace > section > header {
+  gap: calc(var(--spacing) * 2);
+}
+.ai-office-mail-workspace [data-slot='mail-workspace'] {
+  background: var(--card);
+  border-color: var(--border);
+  position: relative;
+}
+.ai-office-mail-workspace [data-slot='mail-workspace'] > div:first-child {
+  background: var(--card);
+  padding-block: calc(var(--spacing) * 2);
+  padding-inline: calc(var(--spacing) * 3);
+  gap: calc(var(--spacing) * 2);
+}
+.ai-office-mail-workspace [data-slot='mail-workspace'] > div:first-child [data-slot='field-description'] {
+  font-size: var(--text-xs);
+  line-height: 1.4;
+}
+.ai-office-mail-workspace [data-slot='mail-navigation-pane'] aside {
+  background: var(--card);
+  border-color: var(--border);
+  padding: calc(var(--spacing) * 2);
+}
+.ai-office-mail-workspace [data-slot='mail-navigation-pane'] aside nav {
+  margin-top: calc(var(--spacing) * 2);
+}
+.ai-office-mail-workspace [data-slot='mail-navigation-pane'] aside > p {
+  margin-top: calc(var(--spacing) * 3);
+}
+.ai-office-mail-workspace [data-slot='mail-navigation-pane'] aside nav button {
+  min-width: 0;
+  text-align: start;
+}
+.ai-office-mail-workspace [data-slot='mail-navigation-pane'] aside nav button:hover {
+  background: var(--background);
+}
+.ai-office-mail-workspace [data-slot='mail-navigation-pane'] aside nav button[aria-current='page'] {
+  background: color-mix(in srgb, color-mix(in srgb, var(--primary) var(--ai-office-bg-strength), var(--background)) 12%, var(--card));
+  color: var(--primary);
+}
+.ai-office-mail-workspace [data-slot='mail-list-pane'] > div:first-child {
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+  background: var(--card);
+}
+.ai-office-mail-workspace [data-slot='mail-list-pane'] > section {
+  scrollbar-gutter: stable;
+}
+.ai-office-mail-workspace [data-slot='mail-list-pane'] section > .divide-y > button {
+  min-width: 0;
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+  border-inline-start: 3px solid transparent;
+  border-radius: 0;
+}
+.ai-office-mail-workspace [data-slot='mail-list-pane'] section > .divide-y > button[class~='bg-muted/30'] {
+  background: color-mix(in srgb, color-mix(in srgb, var(--primary) var(--ai-office-bg-strength), var(--background)) 4%, var(--card));
+  border-inline-start-color: color-mix(in srgb, var(--primary) 60%, var(--card));
+}
+.ai-office-mail-workspace [data-slot='mail-list-pane'] section > .divide-y > button:hover {
+  background: var(--hover);
+}
+.ai-office-mail-workspace [data-slot='mail-list-pane'] section > .divide-y > button[aria-current='true'] {
+  border-inline-start-color: var(--primary);
+  background: color-mix(in srgb, color-mix(in srgb, var(--primary) var(--ai-office-bg-strength), var(--background)) 12%, var(--card));
+}
+.ai-office-mail-workspace [data-slot='mail-list-pane'] section > .divide-y > button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+.ai-office-mail-workspace [data-slot='mail-list-pane'] section > .divide-y > button > div.mt-1.flex > span:first-child {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  overflow: hidden;
+  line-height: 1.4;
+}
+.ai-office-mail-workspace [data-slot='mail-list-pane'] section > .divide-y > button > p.line-clamp-2 {
+  margin-top: calc(var(--spacing) * 1);
+  line-height: 1.4;
+}
+@media (min-width: 768px) and (pointer: fine) {
+  .ai-office-mail-workspace > section {
+    padding: calc(var(--spacing) * 4);
+  }
+  .ai-office-mail-workspace > section > header > div:last-child :is(button, a) {
+    min-height: calc(var(--spacing) * 8);
+    height: auto;
+    padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 2.5);
+    gap: calc(var(--spacing) * 1.5);
+  }
+  .ai-office-mail-workspace [data-slot='mail-navigation-pane'] aside nav button {
+    min-height: calc(var(--spacing) * 8);
+    height: auto;
+    padding-block: calc(var(--spacing) * 1.25);
+  }
+  .ai-office-mail-accounts section[class~='@container/accounts'] table :is(th, td) {
+    padding-block: calc(var(--spacing) * 2);
+    padding-inline: calc(var(--spacing) * 2.5);
+  }
+  .ai-office-mail-accounts section[class~='@container/accounts'] div[class~='px-6'][class~='py-5'] {
+    padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
+  }
+}
+/* Conversation chrome only; never select the message body or its iframe. */
+:is(.ai-office-mail-workspace, .ai-office-record-mail) section[class~='@container/conversation'] > header {
+  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
+  border-bottom: 1px solid var(--border);
+}
+:is(.ai-office-mail-workspace, .ai-office-record-mail) section[class~='@container/conversation'] > header > h2 {
+  font-size: var(--text-lg);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+:is(.ai-office-mail-workspace, .ai-office-record-mail) section[class~='@container/conversation'] > div[class~='px-5'][class~='pb-5'] {
+  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
+}
+:is(.ai-office-mail-workspace, .ai-office-record-mail) section[class~='@container/conversation'] > div > article {
+  padding-block: calc(var(--spacing) * 3);
+}
+:is(.ai-office-mail-workspace, .ai-office-record-mail) section[class~='@container/conversation'] > div > article:first-of-type {
+  padding-top: 0;
+}
+:is(.ai-office-mail-workspace, .ai-office-record-mail) section[class~='@container/conversation'] > div > article > header {
+  gap: calc(var(--spacing) * 2);
+}
+:is(.ai-office-mail-workspace, .ai-office-record-mail) section[class~='@container/conversation'] > div > article > div[class~='mt-4'][class~='border-t'] {
+  margin-top: calc(var(--spacing) * 3);
+  padding-top: calc(var(--spacing) * 2);
+}
+
+/* AI Office visual vocabulary. AI work has a distinct, restrained plum tint;
+   CRM and normal mail actions retain their warm copper semantics. */
+:root {
+  --ai-office-ai-accent: var(--office-assistant-accent);
+  --ai-office-ai-surface: color-mix(in srgb, var(--office-assistant-wash) 17%, var(--card));
+  --ai-office-ai-border: color-mix(in srgb, var(--ai-office-ai-accent) 25%, var(--border));
+  --ai-office-ai-action: var(--office-assistant-action);
+  --ai-office-ai-action-text: var(--ai-office-action-ink);
+}
+.dark {
+  --ai-office-ai-accent: var(--office-assistant-icon-dark);
+  --ai-office-ai-surface: color-mix(in srgb, var(--office-assistant-wash-dark) 32%, var(--card));
+  --ai-office-ai-action: var(--office-assistant-action-dark);
+  --ai-office-ai-action-text: var(--office-assistant-on-action-dark);
+}
+.ai-office-ai-icon { color: var(--ai-office-ai-accent); }
+[data-slot='badge'][data-variant='ai'] {
+  color: var(--ai-office-ai-accent);
+  background: var(--ai-office-ai-surface);
+  border-color: var(--ai-office-ai-border);
+}
+.ai-office-ai-action:not(:disabled):not([aria-disabled='true']) {
+  color: var(--ai-office-ai-action-text);
+  background: color-mix(in srgb, var(--ai-office-ai-action) var(--ai-office-bg-strength), var(--background));
+  border-color: var(--ai-office-ai-action);
+  box-shadow: var(--shadow-xs);
+}
+.ai-office-ai-action:not(:disabled):not([aria-disabled='true']):hover {
+  background: color-mix(in srgb, color-mix(in srgb, var(--ai-office-ai-action) var(--ai-office-bg-strength), var(--background)) 90%, color-mix(in srgb, var(--foreground) var(--ai-office-bg-strength), var(--background)));
+  color: var(--ai-office-ai-action-text);
+}
+.ai-office-ai-secondary:not(:disabled):not([aria-disabled='true']) {
+  color: var(--ai-office-ai-accent);
+  background: var(--ai-office-ai-surface);
+  border-color: var(--ai-office-ai-border);
+}
+.ai-office-ai-secondary:not(:disabled):not([aria-disabled='true']):hover {
+  background: color-mix(in srgb, color-mix(in srgb, var(--ai-office-ai-accent) var(--ai-office-bg-strength), var(--background)) 16%, var(--card));
+}
+.ai-office-ai-action:focus-visible,
+.ai-office-ai-secondary:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.crm-ai-border {
+  border-color: var(--ai-office-ai-border);
+  background-color: var(--ai-office-ai-surface);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ai-office-ai-accent) 6%, transparent), var(--crm-ai-lift, 0 0 transparent);
+}
+.crm-ai-border:focus-within {
+  border-color: var(--ai-office-ai-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ai-office-ai-accent) 13%, transparent), var(--crm-ai-lift, 0 0 transparent);
+}
+.ai-office-ai-result {
+  background-color: var(--ai-office-ai-surface);
+  border-color: var(--ai-office-ai-border);
+  border-inline-start: 3px solid var(--ai-office-ai-accent);
+}
+[data-decision-item]:not([aria-current='true']) {
+  background-color: var(--ai-office-ai-surface);
+  border-color: var(--ai-office-ai-border);
+}
+[data-decision-item]:is(:hover, [aria-current='true']) {
+  background-color: color-mix(in srgb, color-mix(in srgb, var(--ai-office-ai-accent) var(--ai-office-bg-strength), var(--background)) 13%, var(--card));
+  border-color: var(--ai-office-ai-border);
+}
+.ai-office-agent-card,
+.ai-office-agent-config {
+  border-color: var(--ai-office-ai-border);
+  border-block-start: 2px solid var(--ai-office-ai-accent);
+  background: linear-gradient(160deg, var(--ai-office-ai-surface), var(--card) 45%);
+}
+.ai-office-agent-card {
+  transition: box-shadow 160ms ease, border-color 160ms ease;
+}
+.ai-office-agent-card:hover {
+  border-color: var(--ai-office-ai-accent);
+  box-shadow: var(--shadow-md);
+}
+.ai-office-agent-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border-radius: var(--radius-md);
+  color: var(--ai-office-ai-accent);
+  background: var(--ai-office-ai-surface);
+  border: 1px solid var(--ai-office-ai-border);
+}
+[data-ai-office-settings-category] {
+  --ai-office-settings-tone: var(--primary);
+}
+[data-ai-office-settings-category='systemSettings.account'],
+[data-ai-office-settings-category='personalSettings.account'] { --ai-office-settings-tone: var(--status-info); }
+[data-ai-office-settings-category='systemSettings.automation'] { --ai-office-settings-tone: var(--status-warning); }
+[data-ai-office-settings-category='systemSettings.ai'] { --ai-office-settings-tone: var(--ai-office-ai-accent); }
+[data-ai-office-settings-category='systemSettings.data'] { --ai-office-settings-tone: var(--status-success); }
+.ai-office-settings-icon { color: var(--ai-office-settings-tone); }
+[data-ai-office-settings-category] [data-slot='sidebar-group-label'] {
+  font-weight: 600;
+  color: var(--ai-office-settings-tone);
+}
+/* Mail's existing top-level actions form one compact toolbar. Do not invent
+   actions or alter the installed plugin's responsive/permission decisions. */
+.ai-office-mail-workspace > section > header > div:last-child {
+  border: 1px solid var(--border);
+  background-color: var(--card);
+  border-radius: var(--radius-md);
+  padding: calc(var(--spacing) * 1.5);
+}
+.ai-office-mail-workspace [data-slot='mail-list-pane'] > div:first-child {
+  border-block-end: 1px solid var(--border);
+  font-weight: 600;
+}
+.ai-office-mail-workspace [data-slot='mail-list-pane'] section > .divide-y > button > div:first-child > span[title] {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.ai-office-mail-workspace [data-slot='mail-conversation-pane'] {
+  background-color: var(--card);
+}
+
+/* Semantic section headings: colors supplement the native labels and counts. */
+[data-ai-office-group] {
+  --ai-office-group-tone: var(--status-info);
+}
+[data-ai-office-group='overdue'], [data-ai-office-group='rejected'],
+[data-ai-office-group='cancelled'], [data-ai-office-group='invalid'],
+[data-ai-office-group='lost'], [data-ai-office-group='churned'] {
+  --ai-office-group-tone: var(--destructive);
+}
+[data-ai-office-group='today'], [data-ai-office-group='pending'],
+[data-ai-office-group='nurturing'], [data-ai-office-group='negotiation'],
+[data-ai-office-group='paused'] {
+  --ai-office-group-tone: var(--status-warning);
+}
+[data-ai-office-group='tomorrow'], [data-ai-office-group='thisWeek'],
+[data-ai-office-group='working'], [data-ai-office-group='qualification'] {
+  --ai-office-group-tone: var(--primary);
+}
+[data-ai-office-group='closed'], [data-ai-office-group='completed'],
+[data-ai-office-group='approved'], [data-ai-office-group='won'],
+[data-ai-office-group='converted'], [data-ai-office-group='customer'] {
+  --ai-office-group-tone: var(--status-success);
+}
+[data-ai-office-group='noTime'], [data-ai-office-group='draft'],
+[data-ai-office-group='withdrawn'], [data-ai-office-group='inactive'],
+[data-ai-office-group='later'] {
+  --ai-office-group-tone: var(--muted-foreground);
+}
+[data-ai-office-group='ai'] { --ai-office-group-tone: var(--ai-office-ai-accent); }
+.ai-office-group-head, .ai-office-task-group-row > td {
+  background: color-mix(in srgb, color-mix(in srgb, var(--ai-office-group-tone) var(--ai-office-bg-strength), var(--background)) 22%, var(--card));
+  color: var(--ai-office-group-tone);
+  border-inline-start: 3px solid var(--ai-office-group-tone);
+}
+.ai-office-group-head [data-slot='badge'] {
+  color: inherit;
+  background: transparent;
+  font-weight: 700;
+}
+.ai-office-group-head:hover, .ai-office-task-group-row:hover > td {
+  background: color-mix(in srgb, color-mix(in srgb, var(--ai-office-group-tone) var(--ai-office-bg-strength), var(--background)) 28%, var(--card));
+}
+.ai-office-group-toggle { color: inherit; }
+.ai-office-group-head > .tabular-nums { color: inherit; }
+.ai-office-scroll-board {
+  max-block-size: max(16rem, calc(100dvh - 12rem));
+  align-items: stretch;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.ai-office-scroll-board > section > :is(header, button).ai-office-group-head {
+  position: relative;
+  inset-block-start: auto;
+  z-index: 1;
+}
+/* Real scroll container so sticky column headers are not defeated by a
+   horizontal-overflow-only wrapper. Short tables retain their natural height. */
+.crm-page-main [data-ai-office-sticky-table] {
+  max-block-size: max(15rem, calc(100dvh - 12rem));
+  overflow: auto;
+  scrollbar-gutter: stable;
+}
+.crm-page-main [data-slot='table-container'] > table > thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 4;
+  background: var(--card);
+  box-shadow: 0 1px 0 var(--border);
+}
+.ai-office-drag-handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 1.8rem;
+  block-size: 1.8rem;
+  flex-shrink: 0;
+  cursor: grab;
+  color: var(--primary);
+  border: 1px solid var(--input);
+  border-radius: var(--radius-md);
+  background: var(--card);
+}
+.ai-office-drag-handle:active { cursor: grabbing; }
+.ai-office-drag-handle:hover { color: var(--primary); }
+.ai-office-record-name { min-inline-size: 10.5rem; overflow-wrap: anywhere; }
+.ai-office-contacts-table .ai-office-record-name { min-inline-size: 8.5rem; }
+.ai-office-contacts-table .ai-office-contact-company {
+  min-inline-size: 11rem;
+  max-inline-size: 15rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.ai-office-contacts-table .ai-office-contact-job { width: 13rem; min-width: 10rem; max-width: 15rem; }
+.ai-office-contacts-table .ai-office-contact-email { width: 13rem; max-width: 13rem; }
+.ai-office-contacts-table .ai-office-contact-phone { min-width: 11rem; max-width: none; overflow: visible; text-overflow: clip; }
+.ai-office-contacts-table .ai-office-contact-phone > span { white-space: nowrap; overflow-wrap: normal; }
+[data-crm-inbox-tabs] [role='tab'] { padding-inline: calc(var(--spacing) * 2); gap: calc(var(--spacing) * 1.5); }
+[data-crm-inbox-tabs] [role='tab']:has(.ai-office-ai-icon)[aria-selected='true'] {
+  border-color: var(--ai-office-ai-accent);
+  color: var(--ai-office-ai-accent);
+  background: var(--ai-office-ai-surface);
+}
+[data-crm-inbox-tabs] [role='tab']:has(.ai-office-notice-icon)[aria-selected='true'] {
+  border-color: var(--status-info);
+  color: var(--status-info);
+  background: color-mix(in srgb, color-mix(in srgb, var(--status-info) var(--ai-office-bg-strength), var(--background)) 15%, var(--card));
+}
+.ai-office-notice-icon { color: var(--status-info); }
+.ai-office-action-count {
+  min-width: 1.5rem;
+  padding-inline: .35rem;
+  border-radius: var(--radius-md);
+  text-align: center;
+}
+.ai-office-ai-count { color: var(--ai-office-ai-accent); background: var(--ai-office-ai-surface); }
+.ai-office-notice-count { color: var(--status-info); background: color-mix(in srgb, color-mix(in srgb, var(--status-info) var(--ai-office-bg-strength), var(--background)) 17%, var(--card)); }
+[data-decision-item][aria-current='true'] { background: color-mix(in srgb, color-mix(in srgb, var(--ai-office-ai-accent) var(--ai-office-bg-strength), var(--background)) 24%, var(--card)); }
+[data-decision-item] > span:first-child { background-color: color-mix(in srgb, var(--ai-office-ai-accent) var(--ai-office-bg-strength), var(--background)); }
+
+/* Native mail, with compact search and readable folders on laptop/desktop.
+   Keep the participant validation and explanatory text in the DOM and visible. */
+@container mail (min-width: 56rem) {
+  .ai-office-mail-workspace [data-slot='mail-workspace'] > div:first-child {
+    padding-block: calc(var(--spacing) * 1.5);
+  }
+  .ai-office-mail-workspace [data-slot='mail-workspace'] > div:first-child [data-slot='field-group'] {
+    display: grid;
+    grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+    gap: calc(var(--spacing) * 3);
+    align-items: start;
+  }
+  .ai-office-mail-workspace [data-slot='mail-workspace'] > div:first-child [data-slot='field'] {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    align-items: center;
+    width: 100%;
+    gap: calc(var(--spacing) * 1);
+  }
+  .ai-office-mail-workspace [data-slot='mail-workspace'] > div:first-child [data-slot='field-label'] {
+    font-size: var(--text-xs);
+    white-space: nowrap;
+    width: auto;
+  }
+  .ai-office-mail-workspace [data-slot='mail-workspace'] > div:first-child [data-slot='field-description'],
+  .ai-office-mail-workspace [data-slot='mail-workspace'] > div:first-child [data-slot='field-error'] {
+    grid-column: 2;
+    margin: 0;
+    font-size: var(--text-xs);
+    line-height: 1.25;
+  }
+  .ai-office-mail-workspace [data-slot='mail-workspace'] > div:first-child input {
+    min-width: 0;
+    height: calc(var(--spacing) * 8);
+  }
+  .ai-office-mail-workspace [data-slot='mail-workspace'] > div:has(> [data-slot='mail-navigation-pane']) {
+    grid-template-columns: minmax(9rem, 13%) minmax(19rem, 32%) minmax(0, 1fr);
+  }
+}
+.ai-office-mail-workspace [data-slot='mail-navigation-pane'] aside nav button {
+  min-height: calc(var(--spacing) * 8);
+  height: auto;
+}
+.ai-office-mail-workspace [data-slot='mail-navigation-pane'] aside nav button span.truncate {
+  white-space: normal;
+  overflow: visible;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+}
+.ai-office-mail-workspace [data-slot='mail-list-pane'] section > .divide-y > button {
+  padding-block: calc(var(--spacing) * 1.5);
+}
+.ai-office-mail-workspace [data-slot='mail-list-pane'] section > .divide-y > button > p.line-clamp-2 {
+  -webkit-line-clamp: 1;
+  margin-top: calc(var(--spacing) * .5);
+}
+/* Mail composer is a native portaled dialog. Identify it by its own direct
+   multiple-file attachment input, not by translated text or a generic dialog.
+   The quote goes after the native attachment/schedule controls, no new upload
+   or send logic. Keep its header and footer fixed and its body scrollable. */
+@media (min-width: 640px) {
+  [data-slot='dialog-popup']:has(> div > div > input[type='file'][multiple]) {
+    inset: 1rem;
+    width: auto;
+    max-width: 75rem;
+    height: calc(100dvh - 2rem);
+    max-height: calc(100dvh - 2rem);
+    margin-inline: auto;
+    background: var(--ai-office-dialog);
+  }
+  [data-slot='dialog-popup']:has(> div > div > input[type='file'][multiple]) > div:has(> div > input[type='file'][multiple]) {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing) * 2);
+    padding: calc(var(--spacing) * 3);
+  }
+  [data-slot='dialog-popup']:has(> div > div > input[type='file'][multiple]) > div:has(> div > input[type='file'][multiple]) > * {
+    flex-shrink: 0;
+    margin-block: 0;
+  }
+  [data-slot='dialog-popup']:has(> div > div > input[type='file'][multiple]) > div:has(> div > input[type='file'][multiple]) > section.rounded-lg.border {
+    order: 2;
+    max-block-size: 11rem;
+    overflow: auto;
+  }
+  [data-slot='dialog-popup']:has(> div > div > input[type='file'][multiple]) [role='toolbar'] {
+    background: color-mix(in srgb, var(--background) 48%, var(--card));
+  }
+  [data-slot='dialog-popup']:has(> div > div > input[type='file'][multiple]) [class~='min-h-48'] {
+    min-height: clamp(9rem, 24dvh, 17rem);
+  }
+}
+[data-slot='dialog-popup']:has(> div > div > input[type='file'][multiple]) div:has(> input[type='file'][multiple]) > button {
+  border-color: var(--ring);
+  color: var(--primary);
+  background: color-mix(in srgb, color-mix(in srgb, var(--primary) var(--ai-office-bg-strength), var(--background)) 10%, var(--card));
+  font-weight: 600;
+}
+
+/* UI package 6 — native settings, actions and mail presentation.
+   No route, data, action, permission or plugin behavior is changed. */
+[data-ai-office-settings-category='systemSettings.settingsBusiness'],
+[data-ai-office-settings-category='settingsBusiness'] {
+  --ai-office-settings-tone: var(--primary);
+}
+:is([data-ai-office-settings-category='systemSettings.messages'],
+    [data-ai-office-settings-category='systemSettings.communication'],
+    [data-ai-office-settings-category='systemSettings.communications']) {
+  --ai-office-settings-tone: var(--status-info);
+}
+[data-ai-office-settings-category='systemSettings.system'] {
+  --ai-office-settings-tone: var(--muted-foreground);
+}
+/* Preserve icon-only mode and the existing native hover/active semantics. */
+[data-ai-office-settings-category]:not([data-collapsible='icon'] *) {
+  padding-block: .35rem;
+}
+[data-ai-office-settings-category]:not([data-collapsible='icon'] *) + [data-ai-office-settings-category] {
+  margin-block-start: .45rem;
+  padding-block-start: .65rem;
+  border-block-start: 1px solid var(--sidebar-border);
+}
+[data-ai-office-settings-category]:not([data-collapsible='icon'] *) > [data-slot='sidebar-group-label'] {
+  height: auto;
+  min-height: 1.85rem;
+  margin-block-end: .25rem;
+  padding: .3rem .4rem;
+  color: var(--ai-office-settings-tone);
+  background: color-mix(in srgb, color-mix(in srgb, var(--ai-office-settings-tone) var(--ai-office-bg-strength), var(--background)) 10%, var(--sidebar));
+  border-inline-start: 3px solid var(--ai-office-settings-tone);
+  font-size: .75rem;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+[data-ai-office-settings-category]:not([data-collapsible='icon'] *):has([aria-current='page']) > [data-slot='sidebar-group-label'] {
+  background: color-mix(in srgb, color-mix(in srgb, var(--ai-office-settings-tone) var(--ai-office-bg-strength), var(--background)) 16%, var(--sidebar));
+}
+[data-ai-office-settings-category]:not([data-collapsible='icon'] *) [data-slot='sidebar-menu-button'] {
+  height: auto;
+  min-height: 2rem;
+  padding-block: .3rem;
+}
+[data-ai-office-settings-category]:not([data-collapsible='icon'] *) [data-slot='sidebar-menu-button'] > span:last-child {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+  line-height: 1.3;
+}
+[data-ai-office-settings-category] [data-slot='sidebar-menu-button'][aria-current='page'] {
+  box-shadow: inset 2px 0 0 var(--ai-office-settings-tone);
+}
+[data-ai-office-settings-area] section > header:has(> div > h1) {
+  align-items: center;
+  gap: .5rem;
+}
+[data-ai-office-settings-area] section > header > div > h1 {
+  font-size: clamp(1.15rem, 2vw, 1.4rem);
+  line-height: 1.3;
+}
+[data-ai-office-settings-area] section > header > div > h1 + p {
+  margin-block-start: .2rem;
+  line-height: 1.4;
+}
+[data-ai-office-settings-area] [data-slot='tabs-list'][data-variant='line'] > [data-slot='tabs-trigger'] {
+  height: 2.25rem;
+}
+@media (min-width: 768px) and (pointer: fine) {
+  [data-ai-office-settings-area] section:has(> header > div > h1) {
+    padding-block: .75rem;
+  }
+}
+
+/* Mail boundaries are always visible, including the unselected state. The
+   rule follows theme foreground/card colors and never reaches mail bodies. */
+:is(.ai-office-mail-workspace, .ai-office-record-mail) {
+  --ai-office-mail-divider: color-mix(in srgb, var(--foreground) 33%, var(--card));
+}
+.ai-office-mail-workspace > section {
+  gap: .4rem;
+}
+.ai-office-mail-workspace > section > header {
+  align-items: center;
+  gap: .35rem .65rem;
+}
+.ai-office-mail-workspace > section > header h1 {
+  font-size: 1.25rem;
+  line-height: 1.3;
+}
+.ai-office-mail-workspace > section > header > div:last-child:has(:is(button, a)) {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  gap: .35rem;
+}
+.ai-office-mail-workspace [data-slot='mail-workspace'] > div:first-child {
+  gap: .35rem;
+  padding-block: .35rem;
+  padding-inline: .55rem;
+}
+.ai-office-mail-workspace [data-slot='mail-workspace'] > div:first-child [data-slot='field-description'] {
+  margin-block: 0;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 768px) and (pointer: fine) {
+  .ai-office-mail-workspace > section {
+    padding: .65rem .85rem;
+  }
+  .ai-office-mail-workspace > section > header > div:last-child :is(button, a) {
+    min-height: 2rem;
+    padding: .3rem .55rem;
+  }
+}
+@container mail (min-width: 42rem) {
+  .ai-office-mail-workspace [data-slot='mail-workspace'] > div:first-child [data-slot='field-group'] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: .3rem .65rem;
+    align-items: start;
+  }
+  .ai-office-mail-workspace [data-slot='mail-workspace'] > div:first-child [data-slot='field'] {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    align-items: center;
+    width: 100%;
+    gap: .2rem .4rem;
+  }
+  .ai-office-mail-workspace [data-slot='mail-workspace'] > div:first-child [data-slot='field-label'] {
+    font-size: .75rem;
+    line-height: 1.3;
+    white-space: normal;
+    width: auto;
+  }
+  .ai-office-mail-workspace [data-slot='mail-workspace'] > div:first-child :is([data-slot='field-description'], [data-slot='field-error']) {
+    grid-column: 1 / -1;
+    margin: 0;
+    font-size: .72rem;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+}
+.ai-office-mail-workspace [data-slot='mail-list-pane'] section > .divide-y > button {
+  border-block-start-width: 0;
+  border-block-end: 1px solid var(--ai-office-mail-divider);
+  padding-block: .45rem;
+  box-shadow: none;
+}
+.ai-office-record-mail ul.divide-y > li {
+  border-block-start-width: 0;
+  border-block-end: 1px solid var(--ai-office-mail-divider);
+}
+:is(.ai-office-mail-workspace, .ai-office-record-mail) section[class~='@container/conversation'] > div > article + article {
+  border-block-start: 1px solid var(--ai-office-mail-divider);
+  padding-block-start: .8rem;
+}
+
+/* Actions: quiet neutral rows, with colored markers and real status tags
+   instead of a large lavender fill. Selected/focused states stay explicit. */
+.ai-office-actions-workspace {
+  --ai-office-action-divider: color-mix(in srgb, var(--foreground) 20%, var(--card));
+}
+.ai-office-actions-workspace [data-decision-item]:not([aria-current='true']) {
+  background: var(--card);
+  border-color: var(--ai-office-action-divider);
+}
+.ai-office-actions-workspace [data-decision-item]:hover:not([aria-current='true']) {
+  background: var(--hover);
+}
+.ai-office-actions-workspace [data-decision-item][aria-current='true'] {
+  background: color-mix(in srgb, color-mix(in srgb, var(--ai-office-ai-accent) var(--ai-office-bg-strength), var(--background)) 9%, var(--card));
+  border-color: color-mix(in srgb, var(--ai-office-ai-accent) 42%, var(--border));
+}
+.ai-office-actions-workspace [data-decision-item][data-ai-office-decision-state='handled']:not([aria-current='true']) > span:first-child {
+  background: transparent;
+}
+.ai-office-actions-workspace :is([data-decision-item], [data-inbox-item]):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+.ai-office-actions-workspace [data-inbox-item] {
+  border-block-end: 1px solid var(--ai-office-action-divider);
+  padding-block: .5rem;
+}
+.ai-office-actions-workspace [data-crm-inbox-tabs] [role='tab'] {
+  gap: .35rem;
+  padding-inline: .5rem;
+}
+.ai-office-actions-workspace [data-crm-inbox-tabs] [role='tab']:has(.ai-office-ai-icon)[aria-selected='true'] {
+  background: color-mix(in srgb, color-mix(in srgb, var(--ai-office-ai-accent) var(--ai-office-bg-strength), var(--background)) 9%, var(--card));
+}
+.ai-office-actions-workspace [data-crm-inbox-tabs] [role='tab']:has(.ai-office-notice-icon)[aria-selected='true'] {
+  background: color-mix(in srgb, color-mix(in srgb, var(--status-info) var(--ai-office-bg-strength), var(--background)) 9%, var(--card));
+}
+/* Only a confirmed side-by-side structure can receive the list width.
+   The plugin's small-screen pane switching and its other layouts remain intact. */
+@media (min-width: 1024px) {
+  .ai-office-actions-workspace div:has(> div > [data-crm-inbox-tabs]):has(+ article) {
+    flex-basis: clamp(18rem, 34%, 28rem);
+    inline-size: clamp(18rem, 34%, 28rem);
+    min-inline-size: 0;
+  }
+  .ai-office-actions-workspace div:has(> div > [data-crm-inbox-tabs]) + article {
+    min-inline-size: 0;
+  }
+}
+
+/* UI package 7: consistent, dense and readable native AI result panels.
+   Existing values, actions, focus and decision forms are left intact. */
+.ai-office-ai-result {
+  background-color: var(--card);
+  border-color: color-mix(in srgb, var(--ai-office-ai-accent) 24%, var(--border));
+  border-inline-start: 3px solid var(--ai-office-ai-accent);
+  gap: .65rem;
+  padding: .8rem;
+}
+.ai-office-result-summary {
+  background: color-mix(in srgb, color-mix(in srgb, var(--ai-office-ai-accent) var(--ai-office-bg-strength), var(--background)) 7%, var(--card));
+  border-radius: var(--radius-md);
+  padding: .55rem .65rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.ai-office-result-facts {
+  grid-template-columns: minmax(7rem, 27%) minmax(0, 1fr);
+  column-gap: .75rem;
+  row-gap: .5rem;
+  min-width: 0;
+}
+.ai-office-result-facts > dt {
+  color: var(--foreground);
+  font-size: .78rem;
+  font-weight: 600;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.ai-office-result-facts > dd {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+.ai-office-result-facts > dt[data-ai-office-result-tone='risk'] {
+  color: var(--status-warning);
+}
+.ai-office-result-facts > dd[data-ai-office-result-tone='risk'] {
+  border-inline-start: 2px solid var(--status-warning);
+  padding-inline-start: .5rem;
+}
+@container (max-width: 30rem) {
+  .ai-office-result-facts {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: .25rem;
+  }
+  .ai-office-result-facts > :is(dt, dd) {
+    grid-column: 1;
+  }
+  .ai-office-result-facts > dt:not(:first-child) {
+    margin-block-start: .35rem;
+  }
+}
+/* Database explorer: show the available table identifiers and readable field
+   headers without changing search, metadata queries or the native scroll. */
+[data-ai-office-explorer] [data-table] {
+  border-inline-start: 2px solid transparent;
+}
+[data-ai-office-explorer] [data-table][aria-current='true'] {
+  border-inline-start-color: var(--primary);
+}
+[data-ai-office-explorer] table > thead > tr > th {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  height: auto;
+  padding-block: .55rem;
+  line-height: 1.3;
+}
+[data-ai-office-explorer] table > tbody > tr > td {
+  padding-block: .45rem;
+  overflow-wrap: anywhere;
+}
+[data-ai-office-explorer] table > tbody > tr:nth-child(even) {
+  background: color-mix(in srgb, var(--background) 18%, var(--card));
+}
+[data-ai-office-explorer] table > tbody > tr:hover {
+  background: var(--hover);
+}
+
+/* UI package 8: clear cluster and board typography instead of colored
+   brackets. Status colors remain on text; counts stay separate. */
+[data-ai-office-settings-category]:not([data-collapsible='icon'] *) > [data-slot='sidebar-group-label'],
+.ai-office-group-head,
+.ai-office-task-group-row > td {
+  border-inline-start: 0;
+  border-radius: var(--radius-md);
+  text-transform: uppercase;
+  letter-spacing: .045em;
+  font-weight: 700;
+}
+.ai-office-group-head,
+.ai-office-task-group-row > td {
+  background: color-mix(in srgb, var(--background) 32%, var(--card));
+}
+[data-ai-office-settings-category]:not([data-collapsible='icon'] *) > [data-slot='sidebar-group-label'],
+[data-ai-office-settings-category]:not([data-collapsible='icon'] *):has([aria-current='page']) > [data-slot='sidebar-group-label'] {
+  background: transparent;
+}
+[data-ai-office-settings-category] [data-slot='sidebar-menu-button'][aria-current='page'] {
+  box-shadow: none;
+}
+.ai-office-group-head [data-slot='badge'] {
+  font-size: inherit;
+  letter-spacing: inherit;
+  font-weight: inherit;
+  text-transform: inherit;
+  border: 0;
+  padding-inline: 0;
+}
+.ai-office-group-head > .tabular-nums {
+  font-size: .75rem;
+  color: var(--muted-foreground);
+  letter-spacing: 0;
+}
+.ai-office-group-head:hover, .ai-office-task-group-row:hover > td {
+  background: color-mix(in srgb, var(--background) 45%, var(--card));
+}
+[data-ai-office-drop-target='true'] {
+  outline: 1px dashed var(--ring);
+  outline-offset: -2px;
+  min-block-size: 7rem;
+}
+[data-ai-office-drop-target='true'] > .ai-office-group-head {
+  color: var(--primary);
+  background: color-mix(in srgb, color-mix(in srgb, var(--primary) var(--ai-office-bg-strength), var(--background)) 12%, var(--card));
+}
+[data-board-card][draggable='true'] { cursor: grab; }
+[data-board-card][draggable='true']:active { cursor: grabbing; }
+.ai-office-drag-handle { cursor: grab; }
+
+/* Unified workspace header: use the original controls, not copies.
+   Mobile and narrow desktop fall back to their native page toolbar. */
+.ai-office-workspace-tools,
+[data-ai-office-native-docked].ai-office-mail-workspace > section > header > div:last-child,
+[data-ai-office-native-docked].ai-office-actions-workspace > div > div:first-child > header > div:last-child {
+  display: flex;
+  align-items: center;
+  justify-content: safe flex-end;
+  gap: .45rem;
+  flex-wrap: nowrap;
+  min-inline-size: 0;
+  inline-size: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: .2rem;
+  scrollbar-width: thin;
+  white-space: nowrap;
+}
+.ai-office-workspace-tools > *,
+[data-ai-office-native-docked].ai-office-mail-workspace > section > header > div:last-child > * {
+  flex-shrink: 0;
+}
+[data-ai-office-docked-frame] {
+  padding-block-start: .65rem;
+  padding-inline: .85rem;
+}
+[data-ai-office-docked-frame] > header.sr-only {
+  margin: 0;
+}
+[data-ai-office-native-docked].ai-office-mail-workspace > section > header,
+[data-ai-office-native-docked].ai-office-actions-workspace > div > div:first-child > header {
+  display: contents;
+}
+[data-ai-office-native-docked].ai-office-mail-workspace > section > header > div:first-child,
+[data-ai-office-native-docked].ai-office-actions-workspace > div > div:first-child > header > div:first-child {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+[data-ai-office-native-docked].ai-office-mail-workspace > section > header > div:last-child,
+[data-ai-office-native-docked].ai-office-actions-workspace > div > div:first-child > header > div:last-child {
+  position: fixed;
+  inset: auto;
+  left: var(--ai-office-toolbar-left);
+  top: var(--ai-office-toolbar-top);
+  width: var(--ai-office-toolbar-width);
+  height: var(--ai-office-toolbar-height);
+  max-width: none;
+  z-index: 41;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  padding: .15rem 0;
+}
+[data-ai-office-native-docked].ai-office-mail-workspace > section > header > div:last-child > div {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: .45rem;
+}
+[data-ai-office-native-docked].ai-office-actions-workspace > div > div:first-child {
+  padding: 0;
+  border: 0;
+}
+[data-ai-office-native-docked].ai-office-actions-workspace > div > div:has(> header h1) + div {
+  margin-inline: .85rem;
+  margin-block-start: .65rem;
+}
+.ai-office-actions-workspace[data-ai-office-suggestions-view='true'] > div > div:first-child > header > div:last-child > button {
+  display: none;
+}
+.ai-office-actions-workspace [data-crm-inbox-tabs] [role='tab'] {
+  flex: 1 1 auto;
+  min-width: max-content;
+  font-size: .8rem;
+  gap: .25rem;
+}
+.ai-office-actions-workspace [data-crm-inbox-tabs] [role='tablist'] {
+  padding-inline: .5rem;
+}
+.ai-office-action-count {
+  background: transparent;
+  color: inherit;
+  border: 1px solid var(--border);
+  border-radius: .35rem;
+  min-width: 1.4rem;
+  font-variant-numeric: tabular-nums;
+}
+.ai-office-actions-workspace [data-decision-item] > span:first-child,
+.ai-office-ai-result {
+  border-inline-start-width: 1px;
+}
+.ai-office-actions-workspace [data-decision-item] > span:first-child {
+  display: none;
+}
+.ai-office-result-facts > dd[data-ai-office-result-tone='risk'] {
+  border-inline-start-width: 0;
+  padding-inline-start: 0;
+  color: var(--foreground);
+}
+[data-ai-office-explorer] [data-table] {
+  border-inline-start-width: 0;
+}
+.ai-office-explorer-group {
+  color: var(--muted-foreground);
+  background: var(--card);
+  border-block-end: 1px solid var(--border);
+}
+.ai-office-explorer-group:hover {
+  background: var(--hover);
+}
+/* Native mail search: keep the ordinary search label and the exact-filter
+   explanation visible before focus. Both native inputs and validation remain
+   intact. Do not make the user focus a field to discover its purpose. */
+@container mail (min-width: 56rem) {
+  .ai-office-mail-workspace [data-slot='mail-workspace'] > div:first-child {
+    display: flex;
+    align-items: start;
+    gap: .5rem;
+    padding: .45rem .65rem .6rem;
+  }
+  .ai-office-mail-workspace [data-slot='mail-workspace'] > div:first-child [data-slot='field-group'] {
+    flex: 1 1 0;
+    width: 100%;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: .25rem .8rem;
+    align-items: start;
+  }
+  .ai-office-mail-workspace [data-slot='mail-workspace'] > div:first-child [data-slot='field'] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-column: auto;
+    width: auto;
+    min-width: 0;
+    gap: .2rem;
+  }
+  .ai-office-mail-workspace [data-slot='mail-workspace'] > div:first-child [data-slot='field'] > [data-slot='field-label'] {
+    position: static;
+    width: auto;
+    height: auto;
+    padding: 0;
+    margin: 0;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+    font-weight: 600;
+  }
+  .ai-office-mail-workspace [data-slot='mail-workspace'] > div:first-child [data-slot='field'] input {
+    width: 100%;
+    min-width: 0;
+  }
+  .ai-office-mail-workspace [data-slot='mail-workspace'] > div:first-child [data-slot='field']:first-child input:not([aria-invalid='true']) {
+    border-color: var(--ring);
+  }
+  .ai-office-mail-workspace [data-slot='mail-workspace'] > div:first-child [data-slot='field']:first-child input:not([aria-invalid='true']):focus-visible {
+    border-color: var(--ring);
+  }
+  .ai-office-mail-workspace [data-slot='mail-workspace'] > div:first-child [data-slot='field']:last-child [data-slot='field-description'] {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    min-block-size: 1lh;
+  }
+  /* A native validation message takes the hint's reserved visual space.
+     Keep the description in the accessibility tree. */
+  .ai-office-mail-workspace [data-slot='mail-workspace'] > div:first-child [data-slot='field'][data-invalid='true']:has([data-slot='field-error']) [data-slot='field-description'] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    min-block-size: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .ai-office-mail-workspace [data-slot='mail-workspace'] > div:first-child [data-slot='field-error'] {
+    min-block-size: 1lh;
+  }
+}
+.ai-office-mail-workspace [data-slot='mail-navigation-pane'] aside {
+  padding: 0 .55rem .5rem;
+}
+.ai-office-mail-workspace [data-slot='mail-navigation-pane'] aside > label {
+  display: grid;
+  grid-template-rows: 1.9rem auto;
+  gap: .25rem;
+  padding: .35rem 0 .5rem;
+  border-bottom: 1px solid var(--border);
+  color: var(--foreground);
+  font-size: .85rem;
+  font-weight: 600;
+  align-items: center;
+}
+.ai-office-mail-workspace [data-slot='mail-list-pane'] > div:first-child,
+.ai-office-mail-workspace [data-slot='mail-conversation-pane'] section[class~='@container/conversation'] > header {
+  min-height: 2.65rem;
+  padding: .55rem .75rem;
+  align-items: center;
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+}
+.ai-office-mail-workspace [data-slot='mail-conversation-pane'] section[class~='@container/conversation'] > header > h2 {
+  font-size: .95rem;
+  line-height: 1.35;
+}
+.ai-office-mail-workspace [data-slot='mail-list-pane'] section > .divide-y > button > div:first-child > span[aria-label] {
+  font-weight: 700;
+}
+.ai-office-mail-workspace [data-slot='mail-list-pane'] section > .divide-y > button > div.mt-1.flex > span:first-child {
+  font-weight: 500;
+}
+/* Compact the native attachment action. On CSS-anchor-capable desktop
+   browsers place the actual button at the end of the editor toolbar, while
+   preserving its own upload input, list, disabled state and handler. */
+[data-slot='dialog-popup']:has(> div > div > input[type='file'][multiple]) div:has(> input[type='file'][multiple]) > button {
+  height: 2rem;
+  padding: .3rem .6rem;
+  font-size: .78rem;
+  border-color: var(--border);
+  background: var(--card);
+  color: var(--foreground);
+  font-weight: 500;
+}
+[data-slot='dialog-popup']:has(> div > div > input[type='file'][multiple]) [contenteditable][data-placeholder] {
+  background-color: var(--card);
+}
+@supports (anchor-name: --ai-office-mail-tools) and (top: anchor(top)) {
+  @media (min-width: 1000px) {
+    [data-slot='dialog-popup']:has(> div > div > input[type='file'][multiple]) {
+      anchor-scope: --ai-office-mail-tools;
+    }
+    [data-slot='dialog-popup']:has(> div > div > input[type='file'][multiple]) > div:has(> div > input[type='file'][multiple]) {
+      position: relative;
+    }
+    [data-slot='dialog-popup']:has(> div > div > input[type='file'][multiple]) [role='toolbar'] {
+      anchor-name: --ai-office-mail-tools;
+      padding-inline-end: 11rem;
+    }
+    [data-slot='dialog-popup']:has(> div > div > input[type='file'][multiple]) div:has(> input[type='file'][multiple]) > button {
+      position: absolute;
+      position-anchor: --ai-office-mail-tools;
+      top: anchor(top);
+      right: anchor(right);
+      margin: .25rem .4rem;
+      z-index: 1;
+    }
+    [data-slot='dialog-popup']:has(> div > div > input[type='file'][multiple]) div:has(> input[type='file'][multiple]):not(:has(> ul)) {
+      display: contents;
+    }
+  }
+}
+
+/* UI package 14: fine-grained interaction and reading polish.
+   Use actual application/plugin data slots; never touch embedded mail bodies,
+   document previews, native event handlers or layout geometry of route overlays. */
+:is([data-slot='dropdown-menu-content'], [data-slot='dropdown-menu-sub-content'], [data-slot='select-content'], [data-slot='popover-content']) {
+  border: 1px solid var(--border);
+  scrollbar-gutter: auto;
+}
+:is([data-slot='select-item'], [data-slot='dropdown-menu-item'], [data-slot='dropdown-menu-checkbox-item'], [data-slot='dropdown-menu-radio-item'], [data-slot='dropdown-menu-sub-trigger']) {
+  min-block-size: 1.8rem;
+  line-height: 1.4;
+}
+/* Shared Office choices keep the same hit area in a portal and on hybrid devices. */
+/* Portals are mounted outside the page's scoped layout and theme. */
+body [data-office-choice][data-slot='select-content'] {
+  box-sizing: border-box;
+  inline-size: min(max(12rem, var(--anchor-width)), var(--available-width));
+  max-block-size: var(--available-height);
+  overflow: auto;
+  overscroll-behavior: contain;
+  background-color: var(--popover, var(--card, var(--background)));
+  color: var(--popover-foreground, var(--foreground));
+  border-radius: var(--radius-lg, var(--radius));
+  padding: 0.25rem;
+  box-shadow: var(--shadow-lg);
+}
+[data-office-choice] [data-slot='select-item'] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-block-size: var(--office-touch-target, 2.75rem);
+  gap: 0.5rem;
+  padding-inline: 0.75rem 2rem;
+  overflow-wrap: anywhere;
+  border-radius: var(--radius-md, var(--radius));
+}
+[data-office-choice] [data-slot='select-item']:is([data-highlighted], [aria-selected='true']) {
+  background: var(--hover);
+  color: var(--foreground);
+}
+[data-office-choice] [data-slot='select-item'] svg {
+  inline-size: 1rem;
+  block-size: 1rem;
+}
+:is([data-slot='select-item'], [data-slot='dropdown-menu-item'], [data-slot='dropdown-menu-checkbox-item'], [data-slot='dropdown-menu-radio-item'], [data-slot='dropdown-menu-sub-trigger']):not([data-disabled], [aria-disabled='true']):is([data-highlighted], :focus-visible) {
+  outline: 1px solid var(--ring);
+  outline-offset: -1px;
+}
+[data-slot='select-item'] [data-slot='badge'] {
+  flex-shrink: 0;
+}
+:is([data-slot='input'], [data-slot='textarea'], [data-slot='select-trigger']):not([aria-invalid='true'], [data-disabled], :disabled):focus-visible {
+  border-color: var(--ring);
+  outline: 1px solid var(--ring);
+  outline-offset: 0;
+}
+:is([data-slot='button'], [data-slot='tabs-trigger'], [data-slot='sidebar-menu-button'], [data-slot='sidebar-menu-sub-button']):not(:disabled, [aria-disabled='true'], [data-disabled]):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+[data-slot='button'].text-destructive:focus-visible {
+  outline-color: var(--destructive);
+}
+[data-slot='command-item'][data-selected='true'] {
+  background: var(--hover);
+  outline: 1px solid var(--ring);
+  outline-offset: -1px;
+}
+[data-slot='command-list'] {
+  scrollbar-width: thin;
+  scrollbar-color: var(--input) transparent;
+}
+[data-slot='sidebar-group-label']:not([data-ai-office-settings-category] > *) {
+  font-weight: 650;
+  letter-spacing: .035em;
+}
+[data-ai-office-settings-category] .ai-office-settings-icon {
+  flex-shrink: 0;
+}
+[data-ai-office-settings-category]:not([data-collapsible='icon'] *) > [data-slot='sidebar-group-label'] {
+  color: var(--sidebar-foreground);
+}
+[data-ai-office-settings-category] .ai-office-settings-icon {
+  color: color-mix(in srgb, var(--ai-office-settings-tone) 72%, var(--muted-foreground));
+}
+@media (pointer: coarse) {
+  :is([data-slot='select-item'], [data-slot='dropdown-menu-item'], [data-slot='dropdown-menu-checkbox-item'], [data-slot='dropdown-menu-radio-item'], [data-slot='dropdown-menu-sub-trigger']) {
+    min-block-size: var(--office-touch-target);
+  }
+}
+@media (forced-colors: active) {
+  :is([data-slot='button'], [data-slot='tabs-trigger'], [data-slot='sidebar-menu-button'], [data-slot='sidebar-menu-sub-button'], [data-slot='input'], [data-slot='textarea'], [data-slot='select-trigger']):focus-visible {
+    outline-color: Highlight;
+  }
+}
+
+/* UI package 19: screenshot-grounded presentation refinements. */
+[data-ai-office-board-column] {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+  min-inline-size: min(15rem, 75vw);
+  gap: .45rem;
+  background: color-mix(in srgb, color-mix(in srgb, var(--ai-office-group-tone) var(--ai-office-bg-strength), var(--background)) 12%, var(--background));
+  border: 1px solid color-mix(in srgb, var(--ai-office-group-tone) 28%, var(--border));
+}
+[data-ai-office-board-column] > .ai-office-group-head {
+  flex-shrink: 0;
+  min-block-size: 2.45rem;
+  margin-block-end: 0;
+  gap: .4rem;
+  padding: .3rem .45rem;
+  font-size: .875rem;
+  line-height: 1.25;
+  letter-spacing: .025em;
+  color: color-mix(in srgb, var(--ai-office-group-tone) 65%, var(--foreground));
+  background: color-mix(in srgb, color-mix(in srgb, var(--ai-office-group-tone) var(--ai-office-bg-strength), var(--background)) 20%, var(--card));
+}
+[data-ai-office-board-column] > .ai-office-group-head:hover {
+  background: color-mix(in srgb, color-mix(in srgb, var(--ai-office-group-tone) var(--ai-office-bg-strength), var(--background)) 25%, var(--card));
+}
+[data-ai-office-board-column] > .ai-office-group-head > :first-child:not(svg),
+[data-ai-office-board-column] > .ai-office-group-head > span.flex-1 {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+[data-ai-office-board-column] > .ai-office-group-head > .tabular-nums { flex-shrink: 0; }
+[data-ai-office-board-column] > [data-ai-office-board-cards] {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-gutter: stable;
+  padding: .15rem .25rem .4rem;
+}
+.ai-office-record-board [data-ai-office-board-cards] { padding-block-end: 6rem; }
+[data-board-card] { position: relative; min-inline-size: 0; }
+[data-board-card][draggable='true'] .ai-office-drag-handle {
+  position: absolute;
+  inset-inline-end: .45rem;
+  inset-block-start: .45rem;
+  z-index: 1;
+}
+[data-board-card][draggable='true'] [data-ai-office-board-title] { padding-inline-end: 2rem; }
+[data-board-card] [data-slot='badge'] {
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+[data-board-card] [data-slot='badge'] svg { flex-shrink: 0; }
+[data-ai-office-board-column][data-ai-office-drop-target='true'] > .ai-office-group-head {
+  color: var(--foreground);
+  background: color-mix(in srgb, color-mix(in srgb, var(--primary) var(--ai-office-bg-strength), var(--background)) 25%, var(--card));
+}
+/* Suggestions: semantic kind labels, not a change to the authorized list or its ordering. */
+.ai-office-actions-workspace [data-decision-item] { --ai-office-kind-tone: var(--status-info); }
+.ai-office-actions-workspace [data-ai-office-decision-kind='tasks'] { --ai-office-kind-tone: var(--status-success); }
+.ai-office-actions-workspace [data-ai-office-decision-kind='approvals'] { --ai-office-kind-tone: var(--status-warning); }
+.ai-office-actions-workspace [data-ai-office-decision-kind='opportunities'] { --ai-office-kind-tone: var(--primary); }
+.ai-office-actions-workspace [data-ai-office-decision-kind='leads'] { --ai-office-kind-tone: var(--status-info); }
+.ai-office-decision-kind {
+  color: color-mix(in srgb, var(--ai-office-kind-tone) 72%, var(--foreground));
+  background: color-mix(in srgb, color-mix(in srgb, var(--ai-office-kind-tone) var(--ai-office-bg-strength), var(--background)) 12%, var(--card));
+  line-height: 1.3;
+}
+.ai-office-decision-kind-icon { color: var(--ai-office-kind-tone); }
+/* The original suggestion/record actions stay mounted; the existing outer
+   article remains the scroll owner. Avoid a second sticky tab bar covering them. */
+[data-ai-office-decision-pane] [data-ai-office-record-scroll] { overflow: visible; }
+[data-ai-office-decision-pane] [data-ai-office-record-header] {
+  position: sticky;
+  inset-block-start: calc(var(--spacing) * 11);
+  z-index: 15;
+  background: var(--card);
+  border-block-end: 1px solid var(--border);
+  padding-block: .4rem .5rem;
+}
+[data-ai-office-decision-pane] [data-ai-office-record-tabs] { position: relative; inset-block-start: auto; }
+[data-ai-office-decision-pane] [data-ai-office-record-actions] { gap: .35rem; }
+/* In a drawer or a split pane the available width, not the viewport,
+   determines whether a title and its actions fit on the same line. */
+[data-office-record-line] > [data-office-record-title] {
+  flex: 1 1 min(14rem, 75%);
+}
+[data-office-record-line] > [data-ai-office-record-actions] {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+@container (max-width: 32rem) {
+  [data-office-record-line] > [data-ai-office-record-actions]:not(:empty) {
+    order: 1;
+    flex-basis: 100%;
+  }
+  [data-office-record-line] > [data-ai-office-record-actions] > button,
+  [data-office-record-line] > .shrink-0 > button {
+    min-block-size: var(--office-touch-target);
+    min-inline-size: var(--office-touch-target);
+    block-size: auto;
+    max-inline-size: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+[data-ai-office-record-actions] [data-ai-office-prep-controls] { background: var(--card); border-color: var(--border); }
+[data-ai-office-prep-controls] .ai-office-ai-secondary { border-inline-start: 1px solid var(--border); min-block-size: 1.75rem; border-radius: 0 .4rem .4rem 0; }
+[data-ai-office-prep-controls] > span[aria-hidden] { display: none; }
+[data-ai-office-prep-controls] button[aria-disabled='true'] { color: var(--muted-foreground); opacity: .8; }
+[data-ai-office-task-action='complete'] { background: color-mix(in srgb, var(--status-success) var(--ai-office-bg-strength), var(--background)); color: var(--ai-office-action-ink); }
+[data-ai-office-task-action='complete']:hover { background: color-mix(in srgb, color-mix(in srgb, var(--status-success) var(--ai-office-bg-strength), var(--background)) 85%, color-mix(in srgb, var(--foreground) var(--ai-office-bg-strength), var(--background))); color: var(--ai-office-action-ink); }
+[data-ai-office-task-action='cancel'] { color: var(--destructive); border-color: color-mix(in srgb, var(--destructive) 55%, var(--border)); }
+[data-ai-office-task-action='cancel']:hover { color: var(--destructive); background: color-mix(in srgb, color-mix(in srgb, var(--destructive) var(--ai-office-bg-strength), var(--background)) 10%, var(--card)); }
+/* The account selector stays with the mailbox folders. The native popover
+   is portaled, so opening search never resizes the message panes. */
+.ai-office-mail-workspace [data-slot='mail-workspace'] > .office-mail-tools:first-child {
+  display:flex;
+  align-items:center;
+  gap:.5rem;
+  padding:.45rem .65rem;
+  flex-wrap:nowrap;
+}
+.office-mail-tools .office-keyword { min-width:0; flex:1; }
+.office-sort, .office-filter-toggle {
+  display:inline-flex;
+  align-items:center;
+  gap:.4rem;
+  border:1px solid var(--input);
+  background:var(--background);
+  height:2rem;
+  border-radius:var(--radius-md);
+  padding-inline:.65rem;
+  font-size:var(--text-sm);
+  white-space:nowrap;
+}
+.office-sort select { cursor:pointer; background:transparent; min-width:0; }
+.office-filter-toggle:hover, .office-filter-toggle[aria-expanded='true'] { background:var(--hover); }
+.office-filter-toggle span { background:var(--primary); color:var(--primary-foreground); padding-inline:.36rem; border-radius:var(--radius-md); }
+[data-slot='popover-content'].office-mail-filters {
+  width:min(38rem,calc(100vw - 1.5rem));
+  max-height:min(80dvh,var(--available-height,80dvh));
+  overflow:auto;
+  padding:1rem;
+  gap:.85rem;
+}
+.office-mail-criteria { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.65rem; }
+.office-mail-criteria label { display:grid; min-width:0; gap:.25rem; font-size:var(--text-xs); font-weight:500; }
+.office-mail-criteria .office-exact {grid-column:1/-1;display:grid;grid-template-columns:1fr 2fr;align-items:center;}
+.office-exact span { grid-column:2; font-weight:400; }
+.office-mail-criteria :is(input,select) { width:100%; min-width:0; height:2rem; font-size:var(--text-sm); font-weight:400; }
+.office-mail-criteria select {border:1px solid var(--input);border-radius:var(--radius-md);background:var(--background);padding-inline:.4rem;}
+.office-mail-save {display:flex;align-items:center;gap:.5rem;padding-top:.75rem;border-top:1px solid var(--border);}
+.office-mail-save input { min-width:0; flex:1; }
+@container mail (max-width: 39rem) {
+  .ai-office-mail-workspace [data-slot='mail-workspace'] > .office-mail-tools:first-child { flex-wrap:wrap; gap:.35rem; }
+  .office-mail-tools .office-keyword { flex-basis:calc(100% - 4rem); }
+  .office-sort { flex:1; justify-content:space-between; }
+}
+@media (max-width: 600px) {
+  .office-mail-criteria {grid-template-columns:repeat(2,minmax(0,1fr));}
+  .office-mail-criteria .office-exact {grid-template-columns:1fr;}
+  .office-exact span { grid-column:1; }
+  .office-mail-criteria label:nth-child(4) {grid-column:1/-1;}
+  [data-slot='popover-content'].office-mail-filters {padding:.75rem;}
+}
+/* Skill detail: the vendor header assumes a one-line description; its real
+   long SKILL.md description needs the full page width. Keep native controls. */
+[data-ai-office-skill-detail] header:has(> div > h1 > span > span.font-mono) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: .6rem;
+}
+[data-ai-office-skill-detail] header:has(> div > h1 > span > span.font-mono) > div:first-child { display: contents; }
+[data-ai-office-skill-detail] header:has(> div > h1 > span > span.font-mono) > div:first-child > p {
+  max-inline-size: none;
+  margin: 0;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+[data-ai-office-skill-detail] header:has(> div > h1 > span > span.font-mono) > div:last-child:has(button) {
+  flex-wrap: wrap;
+  min-inline-size: 0;
+  justify-content: flex-start;
+  gap: .4rem;
+}
+[data-ai-office-skill-detail] header:has(> div > h1 > span > span.font-mono) button:has(svg.lucide-trash-2) {
+  color: var(--destructive);
+  border-color: color-mix(in srgb, var(--destructive) 50%, var(--border));
+}
+@media (min-width: 1280px) {
+  [data-ai-office-skill-detail] header:has(> div > h1 > span > span.font-mono) { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+  [data-ai-office-skill-detail] header:has(> div > h1 > span > span.font-mono) > div:first-child > h1 { grid-column: 1; grid-row: 1; }
+  [data-ai-office-skill-detail] header:has(> div > h1 > span > span.font-mono) > div:first-child > p { grid-column: 1 / -1; grid-row: 2; }
+  [data-ai-office-skill-detail] header:has(> div > h1 > span > span.font-mono) > div:last-child:has(button) { grid-column: 2; grid-row: 1; justify-content: flex-end; }
+}
+
+/* Native decision buttons keep their own callbacks and visibility. The
+   existing footer sticks within its result card, not across unrelated entries. */
+@media (min-width: 1024px) and (min-height: 640px) {
+  [data-ai-office-decision-pane] .ai-office-ai-result > [data-ai-office-decision-controls] {
+    position: sticky;
+    inset-block-end: 0;
+    z-index: 8;
+    background: var(--card);
+    padding-block: .45rem;
+    gap: .45rem;
+    box-shadow: 0 -3px 8px -5px var(--ai-office-dialog-border);
+  }
+}
+
+/* UI package 20: a single content surface and a readable native mail hint. */
+.ai-office-mail-workspace [data-slot='mail-list-pane'],
+.ai-office-mail-workspace [data-slot='mail-conversation-pane'] {
+  background-color: var(--card);
+}
+.ai-office-mail-workspace [data-slot='mail-workspace'] > div:first-child :is([data-slot='field-description'], [data-slot='field-error']) {
+  margin-block: .12rem 0;
+  line-height: 1.4;
+  font-size: .75rem;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.ai-office-mail-workspace [data-slot='mail-workspace'] > div:first-child [data-slot='field-description'] {
+  color: var(--muted-foreground);
+}
+.ai-office-decision-list-tools {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .45rem;
+  padding: .4rem 0 .55rem;
+  border-block-end: 1px solid var(--border);
+}
+.ai-office-decision-list-tools label { display: grid; min-width: 0; gap: .2rem; }
+.ai-office-decision-list-tools select {
+  min-width: 0;
+  width: 100%;
+  min-height: 2rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--input);
+  background: var(--ai-office-field);
+  color: var(--foreground);
+  padding: .2rem .4rem;
+  font-size: .8125rem;
+}
+.ai-office-decision-list-tools select:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+@media (pointer: coarse) {
+  .ai-office-decision-list-tools select { min-height: 2.5rem; }
+}
+
+/* Let the selected filters yield space before the primary action does.
+   Keep the full label on hover and the remove button in reach. */
+.ai-office-workspace-tools > div:has(> [data-filter-dimension]) {
+  flex-shrink: 1;
+  flex-wrap: nowrap;
+  min-inline-size: 8rem;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.ai-office-workspace-tools [data-filter-dimension] {
+  flex-shrink: 0;
+}
+.ai-office-workspace-tools [data-filter-dimension='metric'] {
+  min-inline-size: 5rem;
+  flex-shrink: 1;
+}
+.ai-office-workspace-tools [data-filter-dimension='metric'] > span:first-child {
+  display: none;
+}
+.ai-office-workspace-tools [data-filter-dimension='metric'] > span[title] {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ai-office-workspace-tools [data-filter-dimension] > button {
+  flex-shrink: 0;
+}
+
+
+/* UI release 2026-12-24: quieter structural surfaces, readable semantic ink.
+   Status colors carry meaning, never a record's authority or a new state. */
+:root:not(.dark) {
+  --ai-office-contrast-ink: var(--foreground);
+}
+[data-office-section] {
+  --ai-office-bg-strength: var(--ai-office-surface-strength);
+}
+.dark [data-office-section] {
+  --ai-office-bg-strength: 100%;
+}
+.ai-office-workspace-tools > [data-ai-office-workspace-count] {
+  margin-inline-end: auto;
+}
+.ai-office-workspace-tools:has(> [data-ai-office-workspace-count]) {
+  justify-content: flex-start;
+}
+.ai-office-workspace-tools:has(> [data-ai-office-workspace-count]) > :nth-child(2) {
+  margin-inline-start: auto;
+}
+/* Stable, immediate report navigation. The only visible title on desktop is
+   in the shell; the section links stay below it from the first paint. */
+[data-ai-office-docked-frame] > nav.sticky {
+  margin-block-start: 0;
+  padding-block-start: 0;
+  border-bottom: 0;
+}
+.ai-office-chart-stage {
+  --stage-tone: var(--chart-1);
+  background: color-mix(in srgb, var(--stage-tone) 68%, var(--background));
+}
+.ai-office-chart-stage[data-ai-office-stage='contact'] { --stage-tone: var(--chart-2); }
+.ai-office-chart-stage[data-ai-office-stage='qualification'] { --stage-tone: var(--chart-3); }
+.ai-office-chart-stage[data-ai-office-stage='validation'] { --stage-tone: var(--chart-5); }
+.ai-office-chart-stage[data-ai-office-stage='proposal'] { --stage-tone: var(--chart-4); }
+.ai-office-chart-stage[data-ai-office-stage='negotiation'] { --stage-tone: var(--chart-3); }
+.ai-office-chart-stage[data-ai-office-stage='contract'] { --stage-tone: var(--chart-2); }
+.ai-office-chart-stage[data-ai-office-stage='won'] { --stage-tone: var(--status-success); }
+.ai-office-chart-stage[data-ai-office-stage='lost'] { --stage-tone: var(--destructive); }
+.ai-office-chart-stage[data-ai-office-stage='paused'] { --stage-tone: var(--status-warning); }
+
+/* Distinct fixed classifications and readable labels for all CRM record
+   surfaces, menu filters, tasks, approvals and native badge consumers. */
+:is([data-classification='new'],[data-classification='working'],[data-classification='open'],[data-classification='qualified'],[data-classification='prospect'],[data-classification='contact'],[data-classification='qualification'],[data-classification='planned']) { --classification-tone: var(--status-info); }
+:is([data-classification='validation'],[data-classification='proposal'],[data-classification='negotiation'],[data-classification='contract'],[data-classification-field='source']) { --classification-tone: var(--ai-office-ai-accent); }
+:is([data-classification='converted'],[data-classification='customer'],[data-classification='won'],[data-classification='completed'],[data-classification='approved'],[data-classification='active']) { --classification-tone: var(--status-success); }
+:is([data-classification='pending'],[data-classification='paused'],[data-classification='nurturing'],[data-classification='inactive'],[data-classification='high']) { --classification-tone: var(--status-warning); }
+:is([data-classification='invalid'],[data-classification='churned'],[data-classification='lost'],[data-classification='cancelled'],[data-classification='rejected'],[data-classification='noShow'],[data-classification='blocked']) { --classification-tone: var(--destructive); }
+:is([data-classification='low'],[data-classification='other'],[data-classification='draft'],[data-classification='withdrawn']) { --classification-tone: var(--muted-foreground); }
+[data-classification-field='industry'] { --classification-tone: var(--chart-5); }
+[data-classification-field='employees'] { --classification-tone: var(--chart-2); }
+[data-classification='website'],[data-classification='search'] { --classification-tone: var(--status-info); }
+[data-classification='partner'],[data-classification='customerReferral'],[data-classification='employeeReferral'] { --classification-tone: var(--status-success); }
+[data-classification='exhibition'],[data-classification='marketing'],[data-classification='outbound'] { --classification-tone: var(--primary); }
+:is([data-classification], [data-filter-dimension='topic'], [data-filter-dimension='source'], [data-filter-dimension='status']) {
+  background-color: color-mix(in srgb, var(--classification-tone) 17%, var(--card));
+  color: var(--classification-tone);
+}
+[data-slot='badge'][data-variant='success'] { background: color-mix(in srgb, var(--status-success) 18%, var(--card)); color: var(--status-success); }
+[data-slot='badge'][data-variant='warning'] { background: color-mix(in srgb, var(--status-warning) 18%, var(--card)); color: var(--status-warning); }
+[data-slot='badge'][data-variant='info'] { background: color-mix(in srgb, var(--status-info) 18%, var(--card)); color: var(--status-info); }
+[data-slot='badge'][data-variant='destructive'] { background: color-mix(in srgb, var(--destructive) 18%, var(--card)); color: var(--destructive); }
+
+/* Native mail workspace: use the measured shell coordinates already present.
+   On narrower workspaces the original inline search remains usable. */
+[data-ai-office-native-roomy].ai-office-mail-workspace > section > header > div:last-child {
+  left: calc(var(--ai-office-toolbar-left) + 12.5rem);
+  width: calc(var(--ai-office-toolbar-width) - 12.5rem);
+}
+[data-ai-office-native-roomy].ai-office-mail-workspace .office-mail-tools .office-keyword {
+  position: fixed;
+  inset: auto;
+  left: calc(var(--ai-office-toolbar-left) + .25rem);
+  top: calc(var(--ai-office-toolbar-top) + (var(--ai-office-toolbar-height) - 2rem) / 2);
+  width: 12rem;
+  height: 2rem;
+  z-index: 42;
+  margin: 0;
+}
+.ai-office-mail-workspace [data-slot='mail-workspace'] > .office-mail-tools:first-child {
+  justify-content: flex-start;
+  align-items: center;
+  gap: .35rem;
+}
+.office-mail-tools .office-keyword {
+  flex: 0 1 13rem;
+  max-width: 13rem;
+}
+.office-mail-tools .office-sort {
+  flex: none;
+  justify-content: flex-start;
+}
+.office-mail-tools .office-filter-toggle {
+  flex: none;
+}
+.office-mail-tools :is(.office-sort,.office-filter-toggle) {
+  background: var(--card);
+  border-color: var(--border);
+}
+.office-mail-tools :is(.office-sort,.office-filter-toggle):hover {
+  background: var(--hover);
+  border-color: var(--input);
+}
+
+/* Column filters are adjacent to (not nested in) the native sort button. */
+.ai-office-column-filter {
+  display:inline-flex;
+  flex:none;
+  align-items:center;
+  justify-content:center;
+  width:1.55rem;
+  height:1.55rem;
+  border-radius:var(--radius-sm);
+  color:var(--muted-foreground);
+}
+.ai-office-column-filter:is(:hover,[aria-expanded='true'],[data-active='true']) {
+  color:var(--primary);
+  background:color-mix(in srgb,var(--primary) 12%,var(--card));
+}
+.ai-office-column-filter:focus-visible {
+  outline:2px solid var(--ring);
+  outline-offset:1px;
+}
+[data-status-tone='info'] { background:color-mix(in srgb,var(--status-info) 16%,var(--card)); color:var(--status-info); }
+[data-status-tone='success'] { background:color-mix(in srgb,var(--status-success) 18%,var(--card)); color:var(--status-success); }
+[data-status-tone='warning'] { background:color-mix(in srgb,var(--status-warning) 18%,var(--card)); color:var(--status-warning); }
+[data-status-tone='muted'] { background:color-mix(in srgb,var(--chart-3) 14%,var(--card)); color:var(--muted-foreground); }
+.ai-office-mail-workspace [data-slot='mail-list-pane'] section > .divide-y > button[class~='bg-muted/30'] {
+  border-inline-start-color:var(--status-info);
+  background:color-mix(in srgb,var(--status-info) 6%,var(--card));
+}
+.office-filter-toggle span {
+  color:var(--status-info);
+  background:color-mix(in srgb,var(--status-info) 18%,var(--card));
+}
+
+
+[data-ai-office-docked-frame]:has(> nav.sticky) {
+  padding-block-start: 0;
+}
+[data-ai-office-docked-frame] > nav.sticky + section {
+  border-top: 0;
+}
+
+/* Action colors stay independent of the shared light background roles. */
+:root:not(.dark) {
+  --ai-office-action-fill: var(--primary);
+  --ai-office-action-hover: color-mix(in srgb,var(--primary) 85%,var(--foreground));
+  --ai-office-action-text: var(--primary-foreground);
+}
+:root:not(.dark) :is(button, a)[data-slot='button']:is([class~='bg-foreground'],[class~='bg-primary']):not(.text-destructive) {
+  background-color: var(--ai-office-action-fill);
+  color: var(--ai-office-action-text);
+  border: 1px solid color-mix(in srgb, var(--primary) 24%, var(--border));
+}
+:root:not(.dark) :is(button, a)[data-slot='button']:is([class~='bg-foreground'],[class~='bg-primary']):not(:disabled,[aria-disabled='true'],.text-destructive):is(:hover,:focus-visible) {
+  background-color: var(--ai-office-action-hover);
+  color: var(--ai-office-action-text);
+}
+
+
+/* The board header is one even, semantic surface. A separate pill on its
+   status text used to leave a large rectangle behind a wrapped label, and
+   the counts could be squeezed against the column edge. */
+[data-ai-office-board-column] > .ai-office-group-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  min-block-size: 3rem;
+  padding: .38rem .55rem;
+  gap: .45rem;
+  border: 0;
+  border-radius: var(--radius-md);
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: .79rem;
+  line-height: 1.3;
+  color: var(--ai-office-group-tone);
+  background: color-mix(in srgb, var(--ai-office-group-tone) 10%, var(--card));
+}
+[data-ai-office-board-column] > .ai-office-group-head:hover {
+  background: color-mix(in srgb, var(--ai-office-group-tone) 15%, var(--card));
+}
+[data-ai-office-board-column] > .ai-office-group-head > [data-slot='badge'] {
+  display: block;
+  width: auto;
+  min-width: 0;
+  min-height: 0;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  color: inherit;
+  font-weight: 650;
+  white-space: normal;
+  overflow-wrap: normal;
+  word-break: normal;
+  text-overflow: clip;
+}
+[data-ai-office-board-column] > .ai-office-group-head > .tabular-nums {
+  display: inline-flex;
+  min-width: 1.35rem;
+  height: 1.35rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  padding-inline: .2rem;
+  background: color-mix(in srgb, var(--ai-office-group-tone) 9%, var(--card));
+  color: inherit;
+  font-size: .72rem;
+}
+/* Five approval states must fit an ordinary desktop workspace where space
+   permits. Wider boards keep horizontal scrolling and practical card widths. */
+.ai-office-record-board { scrollbar-gutter: auto; }
+@media (min-width: 1024px) {
+  .ai-office-record-board:has(> [data-ai-office-board-column]:nth-child(5)):not(:has(> [data-ai-office-board-column]:nth-child(6))) > [data-ai-office-board-column] {
+    min-inline-size: 11.5rem;
+    flex: 1 1 0;
+  }
+}
+.ai-office-workspace-tools [data-slot='tabs-list']:not([data-variant='line']) {
+  background: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.ai-office-workspace-tools [data-slot='tabs-list']:not([data-variant='line']) > [data-slot='tabs-trigger']:is([data-active],[aria-selected='true']) {
+  background: var(--card);
+  color: var(--primary);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 25%, transparent);
+}
+
+
+/* Lean board surfaces – one visual language across CRM, approvals and tasks.
+   The column describes the state; labels describe independent classifications.
+   Use the existing semantic tokens, not arbitrary colors for individual cards. */
+[data-ai-office-board-column], .acq-lane {
+  --board-tone: var(--ai-office-group-tone, var(--status-info));
+  background: color-mix(in srgb, var(--board-tone) 7%, var(--background));
+  border-color: color-mix(in srgb, var(--board-tone) 24%, var(--border));
+  gap: .3rem;
+}
+[data-ai-office-board-column] > .ai-office-group-head {
+  min-block-size: 2rem;
+  padding: .3rem .4rem;
+  background: color-mix(in srgb, var(--board-tone) 12%, var(--card));
+  font-size: .79rem;
+  line-height: 1.25;
+}
+[data-ai-office-board-column] > .ai-office-group-head:hover {
+  background: color-mix(in srgb, var(--board-tone) 16%, var(--card));
+}
+[data-ai-office-board-column] > [data-ai-office-board-cards] {
+  padding-inline: .12rem;
+  scrollbar-gutter: auto;
+  scrollbar-width: thin;
+}
+[data-board-card] {
+  background: color-mix(in srgb, var(--board-tone, var(--status-info)) 5%, var(--card));
+  border: 1px solid color-mix(in srgb, var(--board-tone, var(--status-info)) 15%, var(--border));
+  border-inline-start: 2px solid color-mix(in srgb, var(--board-tone, var(--status-info)) 52%, var(--border));
+  border-radius: .65rem;
+  overflow: hidden;
+  translate: none;
+  box-shadow: none;
+  transition: background-color .15s, border-color .15s, opacity .15s;
+}
+[data-board-card]:hover {
+  background: color-mix(in srgb, var(--board-tone, var(--status-info)) 9%, var(--card));
+  translate: none;
+  box-shadow: none;
+}
+[data-board-card] [data-slot='card-content'] { padding-inline: .55rem; }
+[data-board-card] [data-ai-office-board-title] {
+  font-size: .83rem;
+  line-height: 1.35;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+[data-board-card][draggable='true'] [data-ai-office-board-title] { padding-inline-end: 1.1rem; }
+[data-board-card][draggable='true'] .ai-office-drag-handle {
+  inset-inline-end: .25rem;
+  inset-block-start: .25rem;
+  width: 1.15rem;
+  height: 1.25rem;
+  border: 0;
+  background: transparent;
+  color: var(--muted-foreground);
+}
+[data-board-card][draggable='true'] .ai-office-drag-handle svg { width: .9rem; height: .9rem; }
+.ai-office-board-summary { display: grid; gap: .25rem; min-width: 0; }
+.ai-office-board-chips { display: flex; flex-wrap: wrap; align-items: flex-start; gap: .2rem; }
+.ai-office-board-chips > span { min-width: 0; max-width: 100%; }
+[data-board-card] .ai-office-board-chips [data-slot='badge'], [data-board-card] .ai-office-board-label {
+  display: inline-flex; min-height: 1.1rem; max-width: 100%;
+  padding: .08rem .32rem; font-size: .69rem; line-height: 1.2;
+  overflow-wrap: normal; word-break: normal; white-space: normal;
+  border-radius: .3rem;
+}
+.ai-office-board-meta, .ai-office-board-owner {
+  display: flex; align-items: center; gap: .3rem; min-width: 0;
+  font-size: .72rem; color: var(--muted-foreground); line-height: 1.3;
+}
+.ai-office-board-meta svg, .ai-office-board-owner svg { width: .78rem; height: .78rem; flex-shrink: 0; }
+.ai-office-board-meta .break-words, .ai-office-board-meta .whitespace-pre-wrap { white-space: nowrap; overflow-wrap: normal; }
+.ai-office-board-amount { color: var(--foreground); font-size: .92rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.ai-office-board-owner { padding-top: .2rem; border-top: 1px solid color-mix(in srgb, var(--border) 65%, transparent); }
+[data-classification='p1'] { --classification-tone: var(--destructive); }
+[data-classification='p2'] { --classification-tone: var(--status-warning); }
+[data-classification='p3'] { --classification-tone: var(--status-info); }
+[data-classification='revisit'] { --classification-tone: var(--ai-office-ai-accent); }
+[data-classification='regularTask'] { --classification-tone: var(--muted-foreground); }
+.ai-office-task-card [data-ai-office-board-title] a { font-size: .82rem; }
+.ai-office-task-card .flex-wrap { column-gap: .35rem; row-gap: .2rem; }
+[data-board-card].acq-deal { padding: .5rem; gap: .25rem; }
+.acq-deal strong { font-size: .82rem; font-weight: 600; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.acq-deal small { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: .72rem; }
+
+/* Common selection states and keyboard focus across CRM and settings. */
+:where([data-slot='popover-content'],[data-slot='dropdown-menu-content'],[data-slot='combobox-content'],[data-slot='select-content']){
+  background:var(--popover);color:var(--popover-foreground);box-shadow:var(--shadow-lg);border:1px solid var(--border)
+}
+:is([data-slot='select-item'],[data-slot='combobox-item'],[data-slot='dropdown-menu-item']):is([data-highlighted],[aria-selected=true]){
+  background:var(--accent);color:var(--accent-foreground)
+}
+.workspace-choice{display:grid;min-width:0;gap:.32rem;font-size:.78rem;color:var(--muted-foreground)}
+.workspace-choice [data-slot=input-group]{min-width:0;background:var(--ai-office-field);color:var(--foreground);border:1px solid var(--border);border-radius:var(--radius-md)}
+.workspace-choice [data-slot=input-group]:focus-within{border-color:var(--ring);box-shadow:0 0 0 3px var(--accent)}
+.workspace-choice input{min-width:0;text-overflow:ellipsis}
+@supports (appearance:base-select){
+  select:not([multiple],[size]),select:not([multiple],[size])::picker(select){appearance:base-select}
+  select:not([multiple],[size])::picker(select){background:var(--popover);color:var(--popover-foreground);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-lg);padding:.35rem;max-height: min(23rem,55vh);max-width:92vw;margin-block:.28rem}
+  select:not([multiple],[size]) option{padding:.52rem .7rem;border-radius:var(--radius-sm);white-space:normal;overflow-wrap:anywhere}
+  select:not([multiple],[size]) option:checked{background:var(--accent);color:var(--accent-foreground);font-weight:600}
+  select:not([multiple],[size]) option:is(:hover,:focus-visible){background:var(--hover);outline:1px solid var(--ring);outline-offset:-1px}
+  select::picker-icon{color:var(--muted-foreground);font-size:.77em}
+}
+
+.desk-linked,.desk-overview{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr));align-items:start;gap:1rem;max-width:78rem;margin-inline:auto;min-width:0}
+.desk-overview>*{min-width:0}
+.desk-linked:not(:empty){padding:.8rem;background:var(--muted);border-radius:var(--radius-md);margin-block:.65rem}
+.desk-table{background:var(--card);font-size:.85rem}
+.desk-table thead th{color:var(--muted-foreground);background:var(--muted);font-weight:550}
+.desk-table :is(th,td){padding:.68rem .8rem;vertical-align:top}
+.desk-table tbody tr:hover{background:var(--hover)}
+.desk-table td:first-child a{font-weight:550}
+.desk-chronology{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1rem;box-shadow:var(--shadow-xs)}
+.desk-chronology>li+li{border-top:1px solid var(--border);padding-top:1rem}
+.desk-chronology time{color:var(--muted-foreground);font-variant-numeric:tabular-nums}
+.desk-company-data{display:grid;gap:1rem;padding:.8rem}
+.desk-company-data .demometal-info+.demometal-info{padding-top:.85rem;border-top:1px solid var(--border)}
+.desk-person-link{font-weight:550;color:var(--foreground)}
+.desk-person-link:hover{color:var(--primary);text-decoration:underline}
+.desk-table .demometal-company-cell:has(.demometal-reach){min-width:18rem}
+.desk-table .demometal-reach{line-height:1.55}
+.desk-table td:has(.demometal-reach){min-width:18rem}
+.desk-table td:first-child{min-width:12rem}
+.desk-overview .demometal-reach{padding-block:.3rem}
+.desk-overview .demometal-reach small{color:var(--muted-foreground)}
+[data-ai-office-board-column],.acq-lane{background:color-mix(in srgb,var(--card) 54%,var(--background));border-color:transparent;box-shadow:var(--shadow-xs)}
+[data-ai-office-board-column]>.ai-office-group-head{background:color-mix(in srgb,var(--board-tone) 10%,var(--card));min-height:2.5rem;padding:.5rem .7rem}
+[data-ai-office-board-column] [data-board-card]{background:var(--card);border-color:transparent;box-shadow:var(--shadow-xs)}
+[data-ai-office-board-column] [data-board-card]:hover{border-color:var(--border);box-shadow:var(--shadow-sm)}
+:where([role=tablist]) [role=tab]{transition-property:background-color,border-color,color}
+:where([data-slot=dialog-content],[data-slot=sheet-content]){box-shadow:var(--shadow-xl)}
+
+/* Shared navigation tray for CRM records, workspaces and acquisition. */
+.desk-tabs,.desk-sections,.acq-workspace .acq-toolbar .acq-nav {
+  container-type:inline-size;
+  background:color-mix(in srgb,var(--foreground) 10%,var(--background));
+  border-radius:var(--radius);
+}
+.desk-tabs > [role=tablist],.desk-sections,.acq-workspace .acq-toolbar .acq-nav {
+  align-items:center;
+  gap:.2rem;
+  padding:.22rem;
+  scrollbar-width:none;
+}
+:is(.desk-tabs,.acq-workspace .acq-toolbar .acq-nav) [role=tab],.desk-sections > a {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:.36rem;
+  min-height:2rem;
+  height:auto;
+  padding:.34rem .68rem;
+  font-size:.845rem;
+  font-weight:590;
+  line-height:1.35;
+  border:none;
+  border-radius:var(--radius-md);
+  color:var(--foreground);
+  background:transparent;
+}
+:is(.desk-tabs,.acq-workspace .acq-toolbar .acq-nav) [role=tab]:hover,.desk-sections > a:hover{background:var(--card)}
+:is(.desk-tabs,.acq-workspace .acq-toolbar .acq-nav) [role=tab][aria-selected=true],.desk-sections > a[aria-current=true]{
+  background:var(--primary);
+  color:var(--primary-foreground);
+  box-shadow:var(--shadow-sm);
+}
+:is(.desk-tabs,.acq-workspace .acq-toolbar .acq-nav) [role=tab]:focus-visible,.desk-sections > a:focus-visible{
+  outline:2px solid var(--ring);
+  outline-offset:-3px;
+}
+.desk-tabs [role=tab] .tabular-nums{
+  background:var(--card);
+  border-radius:2rem;
+  padding:.08rem .32rem;
+  min-width:1.15rem;
+  font-weight:650;
+  color:var(--foreground);
+}
+.desk-tabs [role=tab][aria-selected=true] .tabular-nums{background:var(--primary-foreground);color:var(--primary)}
+@container(max-width:76rem){
+  :is(.desk-tabs,.acq-workspace .acq-toolbar .acq-nav) [role=tab]{padding-inline:.5rem;font-size:.81rem}
+  .desk-tabs [role=tab] > svg{display:none}
+}
+[data-slot=badge][data-variant=success]:not([data-classification]){--classification-tone:var(--status-success)}
+[data-slot=badge][data-variant=warning]:not([data-classification]){--classification-tone:var(--status-warning)}
+[data-slot=badge][data-variant=info]:not([data-classification]){--classification-tone:var(--status-info)}
+[data-slot=badge][data-variant=destructive]:not([data-classification]){--classification-tone:var(--destructive)}
+body :is([data-classification],[data-slot=badge]:is([data-variant=success],[data-variant=info],[data-variant=warning],[data-variant=destructive]),[data-filter-dimension]:is([data-filter-dimension=topic],[data-filter-dimension=status],[data-filter-dimension=source])){
+  background-color:color-mix(in oklch,var(--classification-tone) 32%,var(--card));
+  color:color-mix(in srgb,var(--classification-tone) 30%,var(--foreground));
+  font-weight:620;
+  border-color:transparent;
+}
+@supports (color:oklch(from red l c h)){
+  body :is([data-classification],[data-slot=badge]:is([data-variant=success],[data-variant=info],[data-variant=warning],[data-variant=destructive]),[data-filter-dimension=topic],[data-filter-dimension=status],[data-filter-dimension=source]),body .act-stream .act-event .act-tag{
+    --chip-tone:var(--classification-tone,var(--label-accent));
+    background-color:var(--office-chip-background);
+    color:var(--office-chip-ink);
+  }
+}
+
+/* Shared directory figures, column hierarchy and semantic labels. */
+.desk-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:.5rem;margin-block:.5rem}
+.desk-stats>div{display:flex;align-items:center;justify-content:space-between;gap:.45rem;background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow-xs);padding:.55rem .72rem}
+.desk-stats dt,.desk-change{display:flex;align-items:center;gap:.45rem;font-size:.82rem;font-weight:550}
+.desk-stats dt svg,.desk-change svg{color:var(--primary);flex-shrink:0}
+.desk-stats dd{font-size:1.04rem;line-height:1.3;font-weight:680;font-variant-numeric:tabular-nums}
+.desk-change{flex:1;flex-wrap:wrap;padding:.45rem}
+.desk-change time{margin-left:auto}
+.desk-change:hover{color:var(--primary)}
+[data-ai-office-docked-frame]>.desk-tabs{margin-bottom:.55rem}
+.desk-stats+.desk-table{margin-top:0}
+[data-classification-field=industry]{--classification-tone:var(--chart-3)}
+[data-classification-field=employees]{--classification-tone:var(--chart-4)}
+[data-ai-office-group=validation],[data-ai-office-group=proposal]{--ai-office-group-tone:var(--chart-3)}
+[data-ai-office-group=contract],[data-ai-office-group=negotiation]{--ai-office-group-tone:var(--status-warning)}
+body .act-stream .act-event .act-tag[data-label-tone],body .act-tag[data-label-tone]{background-color:color-mix(in oklch,var(--label-accent) 31%,var(--card));border-color:transparent;font-weight:600;color:var(--foreground)}
+body [data-ai-office-board-column],.acq-workspace .acq-lane{
+  background:color-mix(in srgb,var(--foreground) 7%,var(--background));
+  border:1px solid color-mix(in srgb,var(--border) 60%,transparent);
+  box-shadow:none;
+}
+body [data-ai-office-board-column]>.ai-office-group-head{
+  color:color-mix(in srgb,var(--board-tone) 68%,var(--foreground));
+  background:color-mix(in oklch,var(--board-tone) 24%,var(--card));
+}
+body [data-ai-office-board-column]>.ai-office-group-head [data-slot=badge]{color:inherit;background:transparent}
+body [data-ai-office-board-column]>.ai-office-group-head .tabular-nums{background:var(--card);padding:.12rem .45rem;border-radius:var(--radius-md);color:inherit}
+body [data-ai-office-board-column] [data-board-card],.acq-workspace .acq-deal,.act-stream .act-event,.acq-workspace .acq-kpi[data-kpi-tone]{
+  background:var(--card);border:1px solid color-mix(in srgb,var(--border) 62%,transparent);box-shadow:var(--shadow-xs)
+}
+.act-stream .act-event :is(.act-company,.act-people){border-inline-start-width:1px}
+.desk-card-error{display:flex;align-items:center;gap:.15rem;margin:.35rem .45rem 0;background:color-mix(in srgb,var(--destructive) 12%,var(--card));border-radius:var(--radius-sm);color:var(--destructive)}
+.desk-card-error [role=alert]{padding:.35rem .45rem;background:transparent;border:0;box-shadow:none}
+.desk-card-error [role=alert] *{font-size:.77rem;line-height:1.4;color:inherit}
+.desk-card-error button{margin-left:auto;flex:none}
+@media(hover:hover){
+  :is([data-board-card],[data-slot=card],.acq-deal,.acq-kpi,.act-event,.acq-control,.act-button,.desk-stats>div,[data-slot=sidebar-menu-button],[role=tab],.workspace-choice [data-slot=input-group],.desk-table tbody tr,.acq-table tbody tr){
+    transition:background-color .16s ease,color .16s ease,box-shadow .16s ease,border-color .16s ease;
+  }
+  body [data-ai-office-board-column] [data-board-card]:hover,.acq-workspace .acq-kpi[data-kpi-tone]:hover,.acq-workspace .acq-deal:hover,.act-stream .act-event:hover,.desk-stats>div:hover,[data-slot=card]:has(a,button):hover{
+    background-color:color-mix(in srgb,var(--primary) 6%,var(--card));
+    border-color:color-mix(in srgb,var(--primary) 34%,var(--border));
+    box-shadow:var(--shadow-md)
+  }
+  .workspace-choice [data-slot=input-group]:hover,.act-button:not([aria-pressed=true]):hover,.acq-control:hover{background:var(--hover);border-color:var(--primary)}
+  body [data-ai-office-board-column]:hover{background-color:color-mix(in srgb,var(--foreground) 10%,var(--background))}
+  .desk-table tbody tr:hover,.acq-workspace .acq-table tbody tr:hover{background-color:color-mix(in srgb,var(--primary) 9%,var(--card))}
+}
+@media(prefers-reduced-motion:reduce){
+  :is([data-board-card],[data-slot=card],.acq-deal,.acq-kpi,.act-event,.acq-control,.act-button,.desk-stats>div,[data-slot=sidebar-menu-button],[role=tab],.workspace-choice [data-slot=input-group],.desk-table tbody tr,.acq-table tbody tr){transition:none}
+}
+.desk-nav-row{display:flex;align-items:center;gap:.45rem;flex:none;margin-bottom:.5rem}
+.desk-nav-row>.desk-tabs{flex:1}
+.desk-nav-row>[data-slot=button]{height:2.44rem;background:var(--card);border:1px solid var(--border);font-weight:550}
+.desk-nav-row>[data-slot=button]:hover{background:var(--hover);color:var(--primary)}
+.desk-nav-row .desk-tabs [role=tab]{box-shadow:none;background-image:none}
+.desk-chronology .desk-row{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
+.desk-chronology .desk-change{min-width:0;overflow-wrap:anywhere}
+@media(min-width:640px) and (max-width:1023px){
+  .desk-stats{grid-template-columns:repeat(auto-fit,minmax(7.5rem,1fr))}
+  .desk-stats>div{flex-wrap:wrap;gap:.2rem}
+}
+@media(max-width:639px){
+  .desk-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .desk-stats>div{padding:.35rem .5rem;flex-wrap:wrap}
+  .desk-stats>div:first-child:nth-last-child(odd){grid-column:1/-1}
+  .desk-stats dt svg{display:none}
+}
+
+/* Shared facets use the native menu surface and the shell's toolbar slots. */
+.desk-values,.desk-research-details{width:min(21rem,calc(100vw - 2rem));max-height:min(78dvh,var(--available-height,78dvh));overflow:auto;gap:.55rem;padding:.75rem}
+.desk-value-search{position:relative}
+.desk-value-search svg{position:absolute;inset-inline-start:.6rem;top:50%;transform:translateY(-50%);color:var(--muted-foreground);pointer-events:none}
+.desk-value-search input{padding-inline-start:2rem}
+.desk-value-options{display:grid;max-height:min(20rem,42dvh);overflow:auto;gap:.15rem;overscroll-behavior:contain}
+.desk-value-options button{height:auto;min-height:2.1rem;justify-content:flex-start;padding:.4rem .55rem;white-space:normal;text-align:start;overflow-wrap:anywhere}
+.desk-value-options button[aria-pressed=true],.desk-filter-trigger[aria-expanded=true]{background:var(--primary);color:var(--primary-foreground)}
+.desk-value-options b,.desk-filter-trigger strong{margin-inline-start:auto;border-radius:1rem;padding:.05rem .45rem;font-size:.75rem;font-variant-numeric:tabular-nums;background:color-mix(in srgb,currentColor 12%,transparent)}
+.desk-filter-trigger{background:var(--card);box-shadow:var(--shadow-xs)}
+.desk-research{display:flex;align-items:center;flex-wrap:wrap;gap:.35rem}
+.desk-research-trigger{font-weight:600;color:var(--primary);padding:.15rem .4rem;border-radius:var(--radius);cursor:pointer}
+.desk-research-trigger:hover{background:var(--accent)}
+.desk-research-details{width:min(31rem,calc(100vw - 2rem));overflow-wrap:anywhere;line-height:1.55}
+.desk-research-details .act-tag{white-space:normal;margin:.1rem}
+.desk-chip span{max-width:min(18rem,60vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.desk-stats>div{position:relative}
+.desk-stats dt button{height:auto;padding:0;font:inherit;color:inherit;background:transparent}
+.desk-stats dt button:after{content:'';position:absolute;inset:0;cursor:pointer}
+.desk-totals-loading{min-height:2.6rem}
+[data-slot=collapsible]:not([data-open]) .demometal-preview{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.acq-workspace .acq-table th .ai-office-column-filter{display:inline-flex;vertical-align:middle;margin-inline-start:.2rem}
+.acq-workspace .acq-table-scroll{scrollbar-gutter:auto}
+.acq-tools.ai-office-workspace-tools .desk-count{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600}
+@media(max-width:1023px){.acq-toolbar .acq-tools{display:flex;flex-wrap:wrap;gap:.35rem;max-width:100%}.acq-toolbar .acq-tools .acq-search{min-width:6rem;flex:1 1 7rem}}
+
+/* The selection stays local until confirmation, so the list can change pages safely. */
+.desk-values{display:flex;flex-direction:column}
+.desk-values>*:not(.desk-value-options){flex:none}
+.desk-values .desk-value-options{min-height:4rem;grid-auto-rows:max-content}
+.desk-check{display:grid;place-items:center;flex:none;width:1rem;height:1rem;border:1px solid currentColor;border-radius:.28rem}
+.desk-check svg{width:.82rem;height:.82rem}
+.desk-alphabet{display:flex;flex-wrap:wrap;gap:.12rem}
+.desk-alphabet button{padding:0;width:1.55rem;height:1.55rem;font-size:.75rem}
+.desk-alphabet button[aria-pressed=true]{background:var(--primary);color:var(--primary-foreground)}
+.ai-office-column-filter:has(b),.act-controls .ai-office-column-filter{width:auto;padding-inline:.35rem;gap:.2rem}
+.act-controls .ai-office-column-filter{height:2rem;background:var(--card)}
+.act-controls .ai-office-column-filter:before{content:attr(aria-label);font-size:.77rem}
+.desk-excerpt{flex-basis:100%;padding:.4rem .6rem;background:var(--muted);font-weight:400;line-height:1.5}
+body .act-tag[data-label-tone=positive]{--label-accent:var(--office-positive,var(--status-success))}
+body .act-tag[data-label-tone=negative]{--label-accent:var(--destructive)}
+.desk-value-options .act-tag{white-space:normal}
+.ai-office-workspace-tools:has(.desk-filter-trigger),.ai-office-workspace-tools>div:has(>[data-filter-dimension]){scrollbar-width:none}
+.ai-office-workspace-tools>div:has(>[data-filter-dimension])>.desk-filter-trigger{position:sticky;left:0;z-index:1}
+@media(min-width:950px) and (min-height:540px){
+.acq-content>.desk-stats{position:sticky;top:0;z-index:6;background:var(--background);padding-block:.25rem;margin:0}
+.acq-content>.desk-stats~.acq-segments{position:sticky;top:3.1rem;z-index:5;background:var(--background);padding-block:.25rem}
+}
+/* Multiple conditions remain accessible in the menu without pushing actions out of the header. */
+.ai-office-workspace-tools>div[data-filter-count]:not([data-filter-count="1"]):has(.desk-filter-trigger){min-inline-size:max-content;overflow:visible}
+.ai-office-workspace-tools>div[data-filter-count]:not([data-filter-count="1"])>span{display:none}
+.ai-office-workspace-tools>div[data-filter-count="1"]>[data-filter-dimension]{min-width:0;flex-shrink:1;max-width:12rem}
+.ai-office-workspace-tools>div[data-filter-count="1"]>[data-filter-dimension]>span[title]{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ai-office-workspace-tools>div[data-filter-count="1"]>[data-filter-dimension^="set-"]{display:none}
+
+/* Shared workspaces use the same tone for the lane, its title and count. */
+body :is([data-ai-office-group=tomorrow],[data-ai-office-group=working],[data-ai-office-group=qualification]){--ai-office-group-tone:var(--status-info)}
+body [data-ai-office-group=thisWeek]{--ai-office-group-tone:var(--chart-3)}
+body :is([data-ai-office-group=won],[data-ai-office-group=closed],[data-ai-office-group=completed],[data-ai-office-group=approved],[data-ai-office-group=customer],[data-ai-office-group=converted]){--ai-office-group-tone:var(--office-positive,var(--status-success))}
+body [data-ai-office-board-column][data-ai-office-group],body .acq-workspace .acq-lane[data-ai-office-group]{
+ --board-tone:var(--ai-office-group-tone,var(--status-info));
+ background:color-mix(in oklch,var(--board-tone) 10%,var(--card));
+ padding:.45rem;gap:.45rem;border-radius:var(--radius-xl);
+}
+body [data-ai-office-board-column]>button.ai-office-group-head{grid-template-columns:1rem minmax(0,1fr) auto;text-align:start}
+body [data-ai-office-board-column]>.ai-office-group-head,body .acq-workspace .acq-lane[data-ai-office-group]>h3{
+ background:color-mix(in oklch,var(--board-tone) 27%,var(--card));border-radius:var(--radius-lg);padding:.55rem;min-height:2.6rem;line-height:1.2;color:color-mix(in srgb,var(--board-tone) 45%,var(--foreground))
+}
+body [data-ai-office-board-column]>.ai-office-group-head .tabular-nums{width:fit-content;justify-self:end;min-width:1.5rem;text-align:center}
+body [data-ai-office-board-column] [data-board-card],body .acq-workspace .acq-deal{transition:background .16s,box-shadow .16s;border-radius:var(--radius-lg);padding:.65rem}
+body [data-ai-office-board-column] [data-board-card]:hover,body .acq-workspace .acq-deal:hover,body [data-ai-office-board-column][data-ai-office-drop-target=true]{background:color-mix(in srgb,var(--board-tone) 16%,var(--card));box-shadow:var(--shadow-md)}
+.desk-modes,.desk-modes>div,.desk-report-nav,.desk-reach-tags{display:flex;align-items:center;gap:.25rem;flex-wrap:wrap}
+.desk-modes{justify-content:space-between}
+.desk-modes>div,.desk-report-nav{background:color-mix(in srgb,var(--foreground) 9%,var(--background));border-radius:var(--radius-lg);padding:.2rem}
+.desk-modes button{font-size:.77rem;padding-inline:.48rem;height:1.8rem}
+.desk-report-nav{gap:.25rem;padding:.375rem;min-inline-size:0}
+:is(.desk-report-nav,.desk-profile-chart) button{min-block-size:var(--office-region-close);block-size:auto;max-inline-size:100%;overflow-wrap:anywhere;white-space:normal}
+@media (max-width:40rem){.desk-report-nav button{flex:1 1 8rem}}
+.desk-profile-groups{scroll-padding-block:var(--office-region-gap);overscroll-behavior:contain}
+.desk-reach-tags{min-width:9rem;max-width:17rem;line-height:1.25}
+body .desk-reach-tags>.act-tag{display:inline-flex;font-size:.73rem;border-radius:var(--radius-md);padding:.17rem .4rem;white-space:normal}
+
+.desk-age{min-width:8rem;display:grid;gap:.35rem;font-size:.76rem;font-variant-numeric:tabular-nums}
+.desk-age [data-age]>div{margin-top:.18rem;background:var(--muted);border-radius:1rem;height:.32rem}
+.desk-age i{display:block;height:100%;border-radius:inherit;background:var(--status-info)}
+.desk-age [data-age=late] i{background:var(--destructive)}
+.desk-age [data-age=recent] i{background:var(--status-warning)}
+@media(min-width:64rem){.acq-content:has(>.desk-stats) .act-controls{position:sticky;top:6rem;z-index:4;background:var(--card)}}
+.desk-board-filters{display:flex;flex-wrap:wrap;gap:.25rem;align-items:center}
+.desk-board-filters .ai-office-column-filter{width:auto;height:2rem;padding-inline:.5rem;gap:.25rem;background:var(--card)}
+.desk-board-filters .ai-office-column-filter:before{content:attr(title);font-size:.77rem}
+.desk-nav-row:has(.desk-board-filters){flex-wrap:wrap}
+
+.desk-stats:has(.desk-insight-action){grid-template-columns:repeat(auto-fit,minmax(min(100%,8.6rem),1fr))}
+.desk-stats>.desk-insight-slot{padding:0;overflow:hidden;background:color-mix(in srgb,var(--status-info) 15%,var(--card))}
+.desk-insight-slot dt,.desk-insight-action button,.desk-stats dt .desk-open-insights{width:100%;height:100%;min-height:2.5rem;display:flex;align-items:center;justify-content:center;gap:.45rem;padding:.25rem .4rem;white-space:normal;line-height:1.15;cursor:pointer}
+.desk-insight-action button:hover{background:color-mix(in srgb,var(--status-info) 14%,transparent)}
+.desk-stats .desk-insight-action svg{width:1rem;height:1rem;color:var(--status-info)}
+.desk-insights{width:min(27rem,94vw);display:flex;flex-direction:column;max-height:min(80dvh,var(--available-height,80dvh));gap:.6rem;padding:.8rem}
+.desk-insights header{display:flex;align-items:center;justify-content:space-between;font-size:.95rem;gap:.5rem}
+.desk-insights header span,.desk-insights small{font-size:.77rem;color:var(--muted-foreground);line-height:1.3}
+.desk-insight-items{overflow-y:auto;overscroll-behavior:contain}
+.desk-insights button{--reason:var(--status-info);display:grid;grid-template-columns:minmax(0,1fr) auto 1rem;width:100%;gap:.85rem;height:auto;padding:.6rem .45rem;text-align:start;white-space:normal}
+.desk-insights button:is([data-reason=focusReply],[data-reason=focusFailure]){--reason:var(--status-warning)}
+.desk-insights button[data-reason=focusHold]{--reason:var(--destructive)}
+.desk-insights button:is([data-reason=focusFormer],[data-reason=focusRecent]){--reason:var(--muted-foreground)}
+.desk-insights button:is([data-reason=focusContact],[data-reason=focusDetails]){--reason:var(--chart-3)}
+.desk-insights button>span{display:grid;gap:.18rem}
+.desk-insights button b{font-size:1.1rem;font-variant-numeric:tabular-nums}
+.desk-insight-bar{background:var(--muted);height:.28rem;margin-top:.18rem;border-radius:1rem}
+.desk-insight-bar i{display:block;height:100%;min-width:2px;background:var(--reason);border-radius:inherit}
+.desk-insights button:hover{background:color-mix(in srgb,var(--reason) 11%,var(--card))}
+@media(max-width:850px){.desk-stats:has(.desk-insight-action){grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.desk-insight-action{display:flex;align-items:center;min-width:0;height:100%}
+.desk-insight-action button{font-weight:600;background:color-mix(in srgb,var(--status-info) 14%,var(--card));border-radius:var(--radius);transition:background .15s}
+.desk-insight-action button:hover{background:color-mix(in srgb,var(--status-info) 24%,var(--card))}
+.desk-insight-action svg{width:1rem;height:1rem;color:var(--status-info)}
+.desk-insight-action:not(.desk-insight-slot *) button{min-height:1.9rem;height:auto;padding:.35rem .55rem;font-size:.81rem}
+.desk-insight-action:not(.desk-insight-slot *) button svg:last-child:not(:first-child){display:none}
+.desk-insights button:is([data-reason=workUrgent],[data-reason=eventBounce],[data-reason=eventStop]){--reason:var(--destructive)}
+.desk-insights button:is([data-reason=eventInterest],[data-reason=workWon]){--reason:var(--chart-3)}
+.act-count{flex-wrap:wrap}
+
+/* Common breakdowns for a selection and the reports workspace. */
+.desk-profile{display:inline-grid;justify-items:center;vertical-align:middle;line-height:1.12;gap:.18rem;font-size:1.12rem;color:var(--status-info)}
+.desk-profile small{font-size:.73rem;font-weight:500;white-space:normal;text-align:center;color:var(--foreground);max-width:9rem}
+.desk-profile[data-profile=Geschäftsführung],.desk-profile[data-profile=Leitung]{color:var(--primary)}
+td .desk-unassigned{display:none}
+.desk-stats .desk-insight-slot dt{display:flex;gap:0;padding:0 .25rem}
+.desk-insight-slot .desk-insight-action{flex:1;min-width:0}
+.desk-insight-slot .desk-open-insights svg:last-child{display:none}
+.desk-stats .desk-profile-trigger{display:grid;place-items:center;flex:none;width:2rem;height:2rem;border-radius:var(--radius);cursor:pointer;color:var(--status-info)}
+.desk-profile-trigger:is(:hover,:focus-visible,[aria-expanded=true]){background:var(--card)}
+.desk-profile-popover{width:min(25rem,94vw);max-height:var(--radix-popover-content-available-height,85vh);overflow:auto}
+.desk-profile-chart{display:grid;gap:.75rem;min-width:0;font-size:.84rem;font-variant-numeric:tabular-nums}
+.desk-coverage,.desk-coverage b{display:grid;place-items:center;border-radius:50%}
+.desk-coverage{width:3.5rem;height:3.5rem}
+.desk-coverage b{width:2.8rem;height:2.8rem;background:var(--card)}
+.desk-profile-groups{display:grid;gap:.18rem;max-height:42vh;overflow:auto}
+.desk-profile-groups button{display:grid;grid-template-columns:minmax(6rem,42%) 1fr 2rem;align-items:center;text-align:right;white-space:normal;height:auto;padding:.45rem}
+.desk-profile-track{height:.42rem;border-radius:1rem;background:var(--muted)}
+.desk-profile-track i{display:block;height:100%;border-radius:inherit;background:var(--status-info);min-width:2px}
+.desk-profile-track i[data-missing=true]{background:var(--status-warning)}
+button[data-attention]{--attention:var(--status-success);padding:.85rem;box-shadow:none;background:linear-gradient(115deg,color-mix(in srgb,var(--attention) 6%,var(--card)),var(--card))}
+button[data-attention=pending]{--attention:var(--status-warning)}
+button[data-attention]>span:first-child{color:var(--attention);background:color-mix(in srgb,var(--attention) 12%,var(--card))}
+button[data-attention]:hover{border-color:color-mix(in srgb,var(--attention) 48%,var(--border))}
+.desk-insight-items :is([data-reason=eventBounce],[data-reason=eventStop],[data-reason=focusFailure]) .desk-insight-bar i{background:var(--destructive)}
+.desk-insight-items :is([data-reason=eventInterest],[data-reason=focusRecent]) .desk-insight-bar i{background:var(--status-success)}
+
+/* Office actions inherit their table, card or toolbar density. */
+@layer utilities {
+  button[data-office-action] {height:auto;white-space:normal;overflow-wrap:anywhere;min-width:0}
+  button[data-office-action]:not([class*="px-"]):not([class*="p-"]){padding-inline:.25rem}
+  button[data-office-action]:not([class*="gap-"]){gap:.25rem}
+}
+[data-slot=collapsible-trigger]{cursor:pointer;text-align:start;overflow-wrap:anywhere}
+[data-slot=collapsible-trigger]:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+[data-slot=collapsible-trigger]:hover{color:var(--primary)}
+[data-office-disclosure] > [data-slot=collapsible-content][hidden]{display:none!important}
+[data-office-disclosure] > [data-slot=collapsible-content]:not([hidden]){display:contents}
+[data-slot=native-select-wrapper]{min-width:0;max-width:100%}
+.office-settings [data-slot=native-select-wrapper],.office-surface [data-slot=native-select-wrapper]{width:100%;position:relative}
+.office-surface [data-slot=native-select-wrapper]>svg{display:none}
+.office-surface [data-slot=native-select]{appearance:auto}
+.office-surface [data-slot=switch],.office-surface [data-slot=checkbox]{display:inline-flex!important;align-items:center;justify-content:center;cursor:pointer;box-sizing:border-box;padding:0!important;min-height:0!important;border:1px solid var(--border);background:var(--muted)}
+.office-surface [data-slot=checkbox]{width:1.15rem;height:1.15rem;border-radius:var(--radius-sm)}
+.office-surface [data-slot=switch]{width:2.25rem;height:1.3rem;justify-content:start;padding:2px!important;border-radius:2rem}
+.office-surface [data-slot=switch-thumb]{display:block;background:var(--card);border-radius:100%;width:.9rem;height:.9rem}
+.office-surface [data-slot=switch][aria-checked=true]{justify-content:end}
+.office-surface :is([data-slot=switch],[data-slot=checkbox])[aria-checked=true]{background:var(--primary);color:var(--primary-foreground)}
+/* Centre the complete mark, including its caption, in variable-height rows. */
+body table tbody tr td:has(> .desk-profile),body .acq-workspace .acq-table tbody tr td:has(> .desk-profile){text-align:center;vertical-align:middle}
+body table tbody td>.desk-profile{display:grid;place-items:center;align-content:center;justify-content:center;margin-inline:auto;min-width:0;width:100%;text-align:center}
+body table tbody td>.desk-profile small{margin:0;text-align:center;line-height:1.2}
+/* The portal positioner forms its own stacking context. Keep it one
+   layer above the Office dialog, including nested field editors. */
+:root { --office-dialog-layer: 61; }
+body:has(.office-popup [data-slot='popover-trigger'][aria-expanded='true']) :has(> [data-slot='popover-content'] [data-slot='calendar']),
+body :has(> [data-office-choice][data-slot='select-content']) {
+  z-index: calc(var(--office-dialog-layer) + 1);
+}
+body .office-popup{position:fixed;inset:0;margin:auto;z-index:var(--office-dialog-layer);width:min(34rem,94vw);height:fit-content;max-height:92dvh;overflow:auto;overscroll-behavior:contain}
+body .office-popup>.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+body .office-surface [data-slot=dialog-overlay]{position:fixed;inset:0;z-index:60;background:color-mix(in srgb,var(--foreground) 15%,transparent)}
+
+.desk-value-options button>span:has(>.desk-profile){flex:1;display:grid;place-items:center}
+.desk-profile-groups .desk-profile,.desk-value-options .desk-profile{place-self:center;align-content:center;justify-items:center;text-align:center}
+.desk-value-options button[aria-pressed=true] .desk-profile,.desk-value-options button[aria-pressed=true] .desk-profile small{color:inherit}
+/* Stable industry colours use taxonomy IDs, never a row or series index. */
+[data-industry=BR01],[data-bar-industry=BR01]{--industry-accent:var(--office-industry-01)}
+[data-industry=BR02],[data-bar-industry=BR02]{--industry-accent:var(--office-industry-02)}
+[data-industry=BR04],[data-bar-industry=BR04]{--industry-accent:var(--office-industry-04)}
+[data-industry=BR05],[data-bar-industry=BR05]{--industry-accent:var(--office-industry-05)}
+[data-industry=BR06],[data-bar-industry=BR06]{--industry-accent:var(--office-industry-06)}
+[data-industry=BR07],[data-bar-industry=BR07]{--industry-accent:var(--office-industry-07)}
+[data-industry=BR08],[data-bar-industry=BR08]{--industry-accent:var(--office-industry-08)}
+[data-industry=BR09],[data-bar-industry=BR09]{--industry-accent:var(--office-industry-09)}
+[data-industry=BR10],[data-bar-industry=BR10]{--industry-accent:var(--office-industry-10)}
+[data-industry=BR11],[data-bar-industry=BR11]{--industry-accent:var(--office-industry-11)}
+[data-industry=BR12],[data-bar-industry=BR12]{--industry-accent:var(--office-industry-12)}
+[data-industry=BR13],[data-bar-industry=BR13]{--industry-accent:var(--office-industry-13)}
+[data-industry=BR14],[data-bar-industry=BR14]{--industry-accent:var(--office-industry-14)}
+[data-industry=BR15],[data-bar-industry=BR15]{--industry-accent:var(--office-industry-15)}
+[data-industry=BR16],[data-bar-industry=BR16]{--industry-accent:var(--office-industry-16)}
+[data-industry=BR17],[data-bar-industry=BR17]{--industry-accent:var(--office-industry-17)}
+[data-industry=BR20],[data-bar-industry=BR20]{--industry-accent:var(--muted-foreground)}
+
+body [data-classification][data-classification-field][data-industry],body .act-tag[data-industry]{
+ background-color:color-mix(in oklab,var(--industry-accent,var(--muted-foreground)) 38%,var(--card));
+ color:var(--foreground);border-color:transparent;font-weight:600;
+}
+body .acq-report-bar[data-bar-industry] .acq-report-track i{background:var(--industry-accent,var(--muted-foreground))}
+
+body [data-classification]{--chip-tone:var(--classification-tone,var(--muted-foreground))}
+
+/* DEMOMETAL inbox, scoped to native message rows. Keep status and label colors. */
+.ai-office-mail-workspace:has(>style) [data-slot='mail-list-pane'] section > .divide-y > button {
+  border-inline-start: 3px solid var(--office-mail-edge, transparent);
+  background: var(--office-mail-tint, var(--muted));
+  color: var(--office-mail-tone, var(--muted-foreground));
+}
+.ai-office-mail-workspace [data-slot='mail-list-pane'] section > .divide-y > button:is(:hover,:focus-visible,[aria-current='true']) {
+  color: var(--foreground);
+  background: var(--accent);
+  border-inline-start-color: var(--primary);
+}
+.ai-office-mail-workspace [data-slot='mail-list-pane'] button > div.mt-1 > span.truncate {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}
+.ai-office-mail-workspace [data-slot='mail-list-pane'] button > p.line-clamp-2 {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.ai-office-mail-workspace [data-slot='mail-list-pane'] button > .flex-wrap > * {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.office-company-link {display:inline-block;max-width:100%;min-width:0;vertical-align:middle;}
+.office-company-name {
+  --mark-size: 1.75rem;
+  display:inline-grid;
+  max-width:100%;
+  min-width:0;
+  grid-template-columns:var(--mark-size) minmax(0,1fr);
+  column-gap:.55rem;
+  align-items:start;
+  vertical-align:middle;
+  text-align:start;
+}
+.office-company-icon {
+  display:grid;
+  place-items:center;
+  width:var(--mark-size);
+  height:var(--mark-size);
+}
+.office-company-icon > :is(img,svg) {
+  width:100%;
+  height:100%;
+  margin:0;
+  object-fit:contain;
+}
+.office-company-icon > svg {padding:.18rem;}
+.office-company-caption {
+  min-width:0;
+  align-self:center;
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+.office-company-name[data-compact] .office-company-caption {
+  overflow:hidden;
+  white-space:nowrap;
+  text-overflow:ellipsis;
+}
+.ai-office-mail-workspace .office-campaign {
+  display:grid;
+  width:100%;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:start;
+  gap:.4rem;
+  margin-block:.3rem;
+  font-size:.78rem;
+  line-height:1.4;
+  color:var(--foreground);
+}
+.ai-office-mail-workspace .office-company-name {
+  --mark-size:1.125rem;
+  column-gap:.35rem;
+}
+.office-mail-links {display:flex;align-items:center;min-width:0;gap:.25rem .55rem;flex-wrap:wrap;}
+.office-mail-links>a {min-width:0;max-width:100%;}
+.office-mail-tags {display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:.18rem;max-width:100%;}
+[data-slot='mail-list-pane'] .office-mail-tags {flex-direction:column;align-items:flex-end;}
+.ai-office-mail-workspace [data-slot='mail-list-pane'] .office-company-caption {
+  display:-webkit-box;
+  -webkit-line-clamp:2;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
+}
+.ai-office-mail-workspace .office-campaign:has(.office-mail-links:empty) {grid-template-columns:0 1fr;}
+.ai-office-mail-workspace .office-campaign:has(.office-mail-links:empty) .office-mail-tags {flex-direction:row;}
+.ai-office-mail-workspace [data-kind='campaign'] { --mail-hue:var(--status-info); }
+.ai-office-mail-workspace [data-kind='bounce'] { --mail-hue:var(--destructive); }
+.ai-office-mail-workspace [data-kind='away'] { --mail-hue:var(--status-warning); }
+.ai-office-mail-workspace .office-campaign strong,
+.ai-office-mail-workspace .office-quick button {
+  color:var(--mail-hue);
+  background:color-mix(in srgb,var(--mail-hue) 8%,var(--background));
+  border:1px solid color-mix(in srgb,var(--mail-hue) 20%,transparent);
+  padding:0 .32rem;
+  font-size:.6875rem;
+  line-height:1rem;
+  border-radius:var(--radius-sm);
+  font-weight:550;
+  white-space:nowrap;
+}
+.ai-office-mail-workspace .office-quick {
+  display:flex;
+  align-items:center;
+  gap:.35rem;
+  flex-wrap:wrap;
+  order:3;
+  padding-inline-start:.35rem;
+}
+.ai-office-mail-workspace .office-quick button {
+  font-size:.78rem;
+  height:1.85rem;
+  padding:0 .65rem;
+}
+.ai-office-mail-workspace .office-quick button::before {
+  content:'';
+  width:.4rem;
+  height:.4rem;
+  background:currentColor;
+  border-radius:50%;
+}
+.ai-office-mail-workspace .office-quick button:is(:hover,[aria-pressed='true']) {
+  border-color:currentColor;
+  background:color-mix(in srgb,var(--mail-hue) 14%,var(--background));
+}
+.ai-office-mail-workspace .office-quick button[aria-pressed='true']::after { content:'×';font-size:1rem; }
+.ai-office-mail-workspace [data-slot='mail-workspace'] > .office-mail-tools:first-child { flex-wrap:wrap; }
+.office-mail-criteria .office-campaign-choice {order:1;}
+[data-slot='popover-content'].office-mail-filters {width:min(43rem,calc(100vw - 1.5rem));gap:.6rem;padding:.85rem;}
+.office-mail-criteria {gap:.5rem .75rem;}
+.office-mail-criteria .office-campaign-choice select {border-color:var(--status-info);}
+.ai-office-mail-workspace .office-campaign a {
+  text-decoration:underline;
+  text-underline-offset:.2em;
+  overflow-wrap:anywhere;
+}
+.ai-office-mail-workspace [data-slot='mail-list-pane'] section > .divide-y > button > div:first-child > span[title] {
+  display:block;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  font-weight:600;
+}
+.ai-office-mail-workspace [data-slot='mail-conversation-pane'] :is(header,article) {
+  overflow-wrap:anywhere;
+  min-width:0;
+}
+.ai-office-mail-workspace [data-slot='mail-list-pane'] button:has(.office-campaign) {
+  --office-mail-tone:var(--foreground);
+  --office-mail-tint:var(--background);
+  --office-mail-edge:var(--primary);
+}
+
+
+/* Opaque light states stay distinct on bright displays in both densities.
+   Leave colored groups, semantic row states and the dark palettes intact. */
+:root:not(.dark) [data-slot='table-header'] {
+  background-color: var(--ai-office-surface-heading);
+}
+:root:not(.dark) [data-slot='table-body'] > [data-slot='table-row']:nth-child(even):where(:not(:hover, [data-ai-office-group], [data-state='selected'], [aria-selected='true'], [class*=' bg-'], [class^='bg-'], [data-status-tone])),
+:root:not(.dark) [data-ai-office-explorer] table > tbody > tr:nth-child(even):not(:hover) {
+  background-color: var(--ai-office-surface-stripe);
+}
+:root:not(.dark) [data-slot='table-body'] > [data-slot='table-row']:is([data-state='selected'], [aria-selected='true']) {
+  background-color: var(--accent);
+  box-shadow: inset 3px 0 var(--primary);
+}
+
+/* Read state belongs to the message, independent of CRM badges and domains. */
+:root:not(.dark) .ai-office-mail-workspace [data-slot='mail-list-pane'] section > .divide-y > button[data-read] {
+  background-color: var(--ai-office-surface-panel);
+  color: var(--foreground);
+}
+:root:not(.dark) .ai-office-mail-workspace [data-slot='mail-list-pane'] section > .divide-y > button[data-read='false'] {
+  background-color: var(--ai-office-surface-unread);
+  border-inline-start-color: var(--status-info);
+}
+:root:not(.dark) .ai-office-mail-workspace [data-slot='mail-list-pane'] section > .divide-y > button[data-read]:is(:hover, :focus-visible) {
+  background-color: var(--hover);
+}
+:root:not(.dark) .ai-office-mail-workspace [data-slot='mail-list-pane'] section > .divide-y > button[data-read][aria-current='true'] {
+  background-color: var(--accent);
+  border-inline-start-color: var(--primary);
+  box-shadow: none;
+}
+
+/* The native toolbar, panes and scroll position stay in place on failure. */
+.ai-office-mail-workspace [data-slot='mail-workspace'] > [data-slot='mail-request-error'] {
+  position: absolute;
+  z-index: 20;
+  inset-inline-end: .75rem;
+  inset-block-end: .75rem;
+  max-inline-size: min(34rem, calc(100% - 1.5rem));
+  max-block-size: min(12rem, 40%);
+  overflow: auto;
+  overflow-wrap: anywhere;
+  flex-wrap: wrap;
+  border-color: var(--destructive);
+  background: var(--popover);
+}
+.ai-office-mail-workspace [data-slot='mail-request-error'] > span {
+  flex: 1 1 12rem;
+  min-inline-size: 0;
+}
+.ai-office-mail-workspace [data-slot='mail-workspace'][data-single='true'] > div:has(> [data-slot='mail-navigation-pane']) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.ai-office-mail-workspace [data-single='true'] :is([data-slot='mail-navigation-pane'], [data-slot='mail-list-pane']) {
+  display: none;
+}
+.ai-office-mail-workspace [data-single='true'] [data-slot='mail-conversation-pane'] {
+  display: flex;
+  grid-column: 1 / -1;
+}
+.ai-office-mail-workspace [data-single='true'] [data-slot='mail-conversation-pane'] > button:first-child {
+  display: inline-flex;
+}
+
+:root:not(.dark) .ai-office-mail-workspace [data-slot='mail-navigation-pane'] aside nav button[aria-current='page'] {
+  background: var(--accent);
+}
+:root:not(.dark) .ai-office-mail-workspace [data-slot='mail-workspace'] > .office-mail-tools:first-child {
+  background-color: var(--ai-office-surface-toolbar);
+}
+:root:not(.dark) .ai-office-mail-workspace :is([data-slot='mail-list-pane'] > div:first-child, [data-slot='mail-conversation-pane'] section > header) {
+  background-color: var(--ai-office-surface-heading);
+}
+:root:not(.dark) .ai-office-mail-workspace :is([data-slot='mail-navigation-pane'] aside, [data-slot='mail-list-pane'], [data-slot='mail-conversation-pane'], [data-slot='mail-conversation-pane'] > section) {
+  background-color: var(--ai-office-surface-panel);
+}
+
+/* Shared panel controls and message chronology. Colors follow area roles. */
+:root:not(.dark) :is([data-slot='button'].border-border.bg-background, .office-filter-toggle, .office-mail-order):not(:hover,:active,[aria-pressed='true'],[aria-expanded='true']) {
+  background-color: var(--ai-office-surface-control);
+}
+.ai-office-mail-workspace .mail-person-heading {
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.mail-person-heading h2 {
+  font-size: 1rem;
+  font-weight: 650;
+}
+.mail-person-heading > div {
+  color: var(--muted-foreground);
+  font-size: .79rem;
+  line-height: 1.45;
+}
+.mail-topic-switch {
+  display: flex;
+  gap: .3rem;
+  padding: .5rem .75rem;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--border);
+}
+.mail-topic-switch button {
+  min-height: 1.85rem;
+  height: auto;
+  padding: .28rem .65rem;
+  font-size: .8rem;
+  color: var(--muted-foreground);
+}
+.mail-topic-switch button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--accent-foreground);
+  font-weight: 600;
+}
+.ai-office-mail-workspace [data-person-history='true'] {
+  padding: 0 .8rem;
+}
+.ai-office-mail-workspace [data-history-row='true'] {
+  border-color: var(--border);
+  padding-block: .35rem;
+}
+.ai-office-mail-workspace [data-history-row='true']:not(:has(.mail-history-summary)) {
+  padding: 1rem .5rem;
+}
+.ai-office-mail-workspace .mail-history-summary {
+  display: flex;
+  gap: .65rem;
+  width: 100%;
+  height: auto;
+  text-align: start;
+  justify-content: flex-start;
+  align-items: flex-start;
+  padding: .6rem .45rem;
+  color: var(--foreground);
+  font-weight: 400;
+  white-space: normal;
+}
+.mail-history-summary > svg {
+  color: var(--muted-foreground);
+  margin-top: .13rem;
+  width: .92rem;
+  height: .92rem;
+}
+.mail-history-summary:hover { background-color: var(--hover); }
+[data-anchor='true'] .mail-history-summary { background: var(--muted); }
+.mail-history-direction {
+  display: grid;
+  place-items: center;
+  width: 1.72rem;
+  height: 1.72rem;
+  border-radius: 50%;
+  flex: none;
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--status-info);
+}
+.mail-history-direction svg { width: 1rem; height: 1rem; }
+[data-outgoing='true'] .mail-history-direction { color: var(--primary); }
+.mail-history-lines { min-width: 0; flex: 1; display: grid; gap: .18rem; }
+.mail-history-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .1rem .5rem;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.mail-history-meta strong { font-weight: 600; }
+.mail-history-meta time, .mail-history-preview {
+  color: var(--muted-foreground);
+  font-size: .79rem;
+}
+.mail-history-meta time { font-variant-numeric: tabular-nums; }
+.mail-history-subject { font-weight: 500; line-height: 1.4; }
+.mail-history-preview, .mail-history-meta strong, .mail-history-subject {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@container conversation (max-width: 26rem) {
+  .mail-history-direction { display: none; }
+  .mail-history-meta time { font-size: .72rem; }
+}
+
+/* Selection, keyboard navigation and pointer feedback use one palette.
+   Keep the focus ring and existing button geometry, including inside overlays. */
+:is([data-slot='select-item'], [data-slot='combobox-item']):is(
+    [data-highlighted],
+    :focus-visible
+  ):not([data-disabled]),
+[data-slot='select-trigger'][aria-expanded='true']:not(
+    :disabled,
+    [aria-invalid='true']
+  ) {
+  background-image: linear-gradient(
+    110deg,
+    color-mix(
+      in srgb,
+      var(--primary) var(--office-interaction-start),
+      transparent
+    ),
+    color-mix(
+      in srgb,
+      var(--primary) var(--office-interaction-end),
+      transparent
+    )
+  );
+  color: var(--foreground);
+}
+@media (hover: hover) and (pointer: fine) {
+  :is(
+      [data-slot='select-trigger'],
+      [data-slot='input'],
+      [data-slot='button'].border-border.bg-background
+    ):not(
+      :disabled,
+      [readonly],
+      [data-disabled],
+      [aria-disabled='true'],
+      [aria-invalid='true'],
+      :focus-visible
+    ):hover {
+    border-color: var(--ring);
+    box-shadow: var(--office-step-hover-lift);
+    background-image: linear-gradient(
+      110deg,
+      color-mix(
+        in srgb,
+        var(--primary) var(--office-interaction-start),
+        transparent
+      ),
+      color-mix(
+        in srgb,
+        var(--primary) var(--office-interaction-end),
+        transparent
+      )
+    );
+  }
+  [data-slot='table-row']:has([data-office-record]):hover {
+    background-color: color-mix(
+      in srgb,
+      var(--primary) var(--office-interaction-start),
+      var(--card)
+    );
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(
+    [data-slot='select-trigger'],
+    [data-slot='input'],
+    [data-slot='select-item'],
+    [data-slot='combobox-item'],
+    [data-slot='table-row']:has([data-office-record])
+  ) {
+    transition:
+      border-color var(--office-interaction-time),
+      background-color var(--office-interaction-time),
+      box-shadow var(--office-interaction-time);
+  }
+  [data-slot='select-trigger'] > svg,
+  [data-office-record] > svg {
+    transition: transform var(--office-interaction-time) ease-out;
+  }
+  [data-slot='select-trigger'][aria-expanded='true'] > svg {
+    transform: rotate(180deg);
+  }
+  [data-office-record]:focus-visible > svg {
+    transform: translate(2px, -2px);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    [data-office-record]:hover > svg {
+      transform: translate(2px, -2px);
+    }
+  }
+}

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>AI OFFICE</title>
+  <style>
+    .ground { fill: #93482f; }
+    .initials { fill: #fffdfa; }
+    @media (prefers-color-scheme: dark) {
+      .ground { fill: #e8ac83; }
+      .initials { fill: #382217; }
+    }
+  </style>
+  <rect class="ground" width="64" height="64" rx="15" />
+  <path class="initials" transform="translate(7 10) scale(.5)" d="M4 78 28 10H40L17 78ZM28 10H40L65 78H51ZM17 51H51L56 64H13ZM74 10H89V78H74Z" />
+</svg>

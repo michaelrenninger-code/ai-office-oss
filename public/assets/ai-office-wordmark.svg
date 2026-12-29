@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176 34" role="img" aria-labelledby="title">
+  <title id="title">AI OFFICE</title>
+  <style>
+    .initials { fill: #93482f; }
+    .name { fill: #342a24; }
+    @media (prefers-color-scheme: dark) {
+      .initials { fill: #e8ac83; }
+      .name { fill: #f7efe4; }
+    }
+  </style>
+  <path class="initials" transform="translate(0 3) scale(.3)" d="M4 78 28 10H40L17 78ZM28 10H40L65 78H51ZM17 51H51L56 64H13ZM74 10H89V78H74Z" />
+  <text class="name" x="43" y="26" font-family="ui-sans-serif, system-ui, sans-serif" font-size="26" font-weight="600" letter-spacing="2.1">OFFICE</text>
+</svg>

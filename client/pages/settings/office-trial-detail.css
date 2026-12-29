@@ -1,0 +1,172 @@
+.trial-detail,
+.trial-route-detail {
+  --trial-field: var(--desk-field, var(--card));
+  --trial-ink: var(--desk-accent, var(--office-brown, var(--primary)));
+  --trial-violet: var(--desk-violet, var(--purple, var(--primary)));
+  --trial-line: var(--desk-line, var(--border));
+  --trial-muted: var(--sub, var(--muted-foreground));
+  container-type: inline-size;
+}
+.trial-detail-body,
+.trial-detail-body > fieldset,
+.trial-route-detail .r-trial > [data-slot='collapsible-content']:not([hidden]) {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.trial-detail-body {
+  padding-block-start: 10px;
+}
+.trial-detail-body > fieldset {
+  margin: 0;
+  align-items: stretch;
+}
+.trial-detail-body .trial-context,
+.trial-route-detail .r-trial > [data-slot='collapsible-content'] > p {
+  margin: 0;
+  max-width: 78ch;
+  font-size: 0.82rem;
+  color: var(--trial-muted);
+}
+.r-trial .trial-section {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--trial-line);
+  border-radius: 15px;
+  padding: clamp(12px, 2.4%, 19px);
+  background: linear-gradient(
+    118deg,
+    color-mix(in srgb, var(--trial-ink) 4%, var(--trial-field)),
+    var(--trial-field) 62%
+  );
+  color: var(--foreground);
+}
+.trial-section[data-communication] {
+  --trial-ink: var(--trial-violet);
+}
+.trial-section h5 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 0.94rem;
+  font-weight: 680;
+  margin: 0 0 12px;
+}
+.trial-section h5 svg {
+  background: color-mix(in srgb, var(--trial-ink) 10%, var(--trial-field));
+  color: var(--trial-ink);
+  height: 30px;
+  width: 30px;
+  padding: 6px;
+  border-radius: 9px;
+  flex: none;
+}
+.trial-fields {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.r-trial .trial-fields > label {
+  margin: 0;
+}
+.trial-fields > button {
+  justify-self: start;
+}
+.trial-run,
+.trial-path-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.trial-run small {
+  color: var(--trial-muted);
+}
+.trial-detail button:focus-visible,
+.trial-route-detail :is(button, .trial-path li):focus-visible {
+  outline: 2px solid var(--trial-ink);
+  outline-offset: 3px;
+}
+.trial-detail-body .r-advice {
+  margin: 0;
+}
+.trial-output {
+  padding-block: 9px 0;
+  border-top: 1px solid var(--trial-line);
+  margin-top: 10px;
+}
+.trial-output p {
+  margin-bottom: 0;
+  white-space: pre-wrap;
+}
+.trial-fields [data-history] small {
+  overflow-wrap: anywhere;
+}
+.trial-path {
+  display: grid;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.trial-path li {
+  --step-tone: var(--trial-ink);
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px;
+  border-inline-start: 2px solid var(--trial-line);
+}
+.trial-path li[data-communication] {
+  --step-tone: var(--trial-violet);
+}
+.trial-path li[aria-current] {
+  border-inline-start-color: var(--step-tone);
+  background: color-mix(in srgb, var(--step-tone) 7%, var(--trial-field));
+  border-radius: 0 9px 9px 0;
+}
+.trial-path li svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--step-tone);
+  margin-top: 3px;
+}
+.r-trial .trial-path p {
+  margin: 2px 0 0;
+}
+@container (min-width: 640px) {
+  .trial-detail .trial-fields:has(> label + label) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+  .trial-fields > :is(label:has(textarea), :not(label)) {
+    grid-column: 1/-1;
+  }
+}
+@media (hover: hover) {
+  .trial-run button:enabled:hover,
+  .trial-path-controls button:enabled:hover,
+  .trial-fields > button:enabled:hover {
+    background-image: radial-gradient(
+      circle at var(--mx, 50%) var(--my, 50%),
+      color-mix(in srgb, var(--trial-ink) 15%, transparent),
+      transparent 85%
+    );
+  }
+}
+
+.trial-path-controls > button {
+  max-width: 100%;
+  height: auto;
+  min-height: 2rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@media (pointer: coarse) {
+  .trial-path-controls > button,
+  .trial-run > button {
+    min-height: 44px;
+  }
+}

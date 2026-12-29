@@ -1,0 +1,1184 @@
+/* Shared profile artwork, nodes and interaction tokens in the existing editor. */
+.guide-modes {
+  display: inline-flex;
+  gap: 3px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  background: var(--card);
+  box-shadow: 0 3px 14px color-mix(in srgb, var(--foreground) 6%, transparent);
+  margin: 12px auto;
+}
+.guide-modes button {
+  min-height: 36px;
+  border-radius: 11px;
+  border: 0;
+  box-shadow: none;
+  padding-inline: 17px;
+  color: var(--muted-foreground);
+  background: transparent;
+}
+.office-surface .guide-modes button:first-child[aria-pressed='true'] {
+  background: linear-gradient(110deg, var(--active), var(--soft));
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.guide-modes button:last-child[aria-pressed='true'] {
+  background: linear-gradient(
+    112deg,
+    var(--ai-office-surface-assistant-hover),
+    var(--ai-office-surface-assistant-action)
+  );
+  color: var(--primary-foreground);
+}
+.guided-office {
+  width: min(1180px, calc(100% - 44px));
+  display: grid;
+  min-height: 0;
+  grid-template-columns: minmax(0, 1.88fr) minmax(320px, 1fr);
+  align-items: start;
+  gap: 20px;
+  margin-block: 6px 0;
+  overflow-y: auto;
+  padding: 1px 2px 24px;
+  scrollbar-width: thin;
+}
+.guide-main,
+.guide-timeline {
+  min-width: 0;
+  border-radius: 22px;
+  background: var(--desk-paper);
+  border: 1px solid var(--desk-line);
+  box-shadow: var(--desk-shadow);
+  overflow: hidden;
+}
+.guide-hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-content: center;
+  padding: 24px 36% 24px 26px;
+  min-height: 138px;
+  overflow: hidden;
+  background: linear-gradient(
+    112deg,
+    var(--desk-field) 5%,
+    color-mix(in srgb, var(--desk-choice) 62%, var(--desk-field)) 65%,
+    var(--desk-choice)
+  );
+  border-bottom: 1px solid var(--desk-line);
+}
+.guide-hero .desk-art {
+  position: absolute;
+  inset: auto 0 0 auto;
+  width: 39%;
+  max-width: 320px;
+  aspect-ratio: 220/108;
+  z-index: -1;
+}
+.guide-hero .desk-art svg.office-scene {
+  top: auto;
+  bottom: 0;
+  mask-image: linear-gradient(90deg, transparent 1%, black 36%);
+}
+.guide-kicker {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--desk-violet);
+  overflow-wrap: anywhere;
+}
+.guide-kicker svg,
+.guide-note svg,
+.guide-heading svg,
+.guide-audit > svg,
+.guide-difference svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+.guide-hero h2 {
+  margin-top: 12px;
+  font-size: clamp(22px, 2.1vw, 30px);
+  letter-spacing: -0.043em;
+  font-weight: 710;
+  line-height: 1.13;
+  text-wrap: balance;
+}
+.guide-body {
+  padding: 24px 26px;
+  overflow-wrap: anywhere;
+}
+.guide-body > button {
+  margin: 6px 8px 0 0;
+  min-height: 40px;
+  height: auto;
+  white-space: normal;
+}
+.guide-body > .guide-command {
+  display: flex;
+  width: 100%;
+  padding: 16px;
+  justify-content: flex-start;
+  background: var(--desk-lilac);
+  color: var(--desk-violet);
+  text-align: left;
+  border-color: color-mix(in srgb, var(--desk-violet) 22%, var(--desk-line));
+}
+.guide-command svg:last-child {
+  margin-left: auto;
+}
+.guide-difference {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 32px minmax(0, 1.35fr);
+  gap: 10px;
+  align-items: stretch;
+  overflow-wrap: anywhere;
+}
+.guide-difference dt {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  grid-column: 1/-1;
+  font-weight: 650;
+  font-size: 16px;
+  letter-spacing: -0.02em;
+}
+.guide-difference dt svg {
+  color: var(--primary);
+}
+.guide-difference dd {
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  display: grid;
+  gap: 9px;
+  align-content: center;
+  padding: 17px;
+}
+.guide-difference dd[aria-hidden] {
+  background: none;
+  border: 0;
+  padding: 0;
+  place-content: center;
+  color: var(--primary);
+}
+.guide-difference dd[aria-hidden] svg {
+  width: 24px;
+  height: 24px;
+}
+.guide-difference dd:last-child {
+  background: var(--desk-lilac, var(--muted));
+  border-color: color-mix(
+    in srgb,
+    var(--desk-violet, var(--primary)) 24%,
+    var(--border)
+  );
+  color: var(--desk-violet, var(--foreground));
+}
+.guide-difference small {
+  font-size: 11px;
+  letter-spacing: 0.085em;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+.guide-difference strong {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 15px;
+  font-weight: 620;
+  white-space: pre-wrap;
+}
+.guide-difference strong span {
+  background: var(--desk-field);
+  padding: 4px 9px;
+  border-radius: 9px;
+  box-shadow: var(--desk-shadow);
+}
+.guide-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--desk-soft);
+  font-size: 13px;
+  margin: 15px 0 18px;
+}
+.guide-timeline {
+  padding: 20px;
+}
+.guide-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.guide-heading h2 {
+  font-size: 19px;
+  font-weight: 680;
+  letter-spacing: -0.035em;
+}
+.guide-heading > svg {
+  color: var(--desk-rust);
+}
+.guide-heading span {
+  margin-left: auto;
+  border-radius: 30px;
+  padding: 4px 10px;
+  font-size: 12px;
+  color: var(--desk-soft);
+  background: var(--muted);
+}
+.guide-timeline li {
+  position: relative;
+}
+.guide-timeline li:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 26px;
+  top: 50%;
+  height: 100%;
+  border-left: 2px solid var(--desk-line);
+}
+.guide-timeline button.desk-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) 16px;
+  gap: 12px;
+  padding: 8px;
+  align-items: center;
+  width: 100%;
+  height: auto;
+  min-height: 60px;
+  text-align: left;
+  border: 1px solid transparent;
+  white-space: normal;
+  border-radius: 14px;
+  overflow: hidden;
+}
+.guide-timeline .desk-row[aria-current='step'] {
+  background: linear-gradient(108deg, var(--desk-lilac), var(--desk-field));
+  border-color: color-mix(in srgb, var(--desk-violet) 18%, var(--desk-line));
+}
+.guide-timeline .desk-node {
+  width: 36px;
+  position: relative;
+}
+.guide-timeline small {
+  display: block;
+  color: var(--desk-soft);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.guide-timeline .desk-row b {
+  font-size: 14px;
+  font-weight: 640;
+}
+.guide-audit {
+  margin-top: 12px;
+  padding: 13px;
+  border-radius: 15px;
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  gap: 8px;
+  background: var(--desk-choice);
+  color: var(--desk-rust);
+}
+.guide-audit p {
+  font-size: 13px;
+  color: var(--desk-soft);
+  margin-top: 3px;
+}
+.guide-audit button {
+  grid-column: 2;
+  justify-self: start;
+  padding: 0;
+  color: inherit;
+}
+.guide-review {
+  display: grid;
+  gap: 14px;
+}
+.guide-review h4 {
+  font-size: 17px;
+  letter-spacing: -0.02em;
+  font-weight: 650;
+}
+.guide-review [role='status'] {
+  background: var(--desk-lilac);
+  padding: 10px 14px;
+  color: var(--desk-violet);
+  border-radius: 12px;
+  font-weight: 600;
+}
+.guide-review button {
+  min-height: 40px;
+}
+.guide-results dd {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) 18px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--desk-line);
+  font-size: 13px;
+}
+.guide-results dd > span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.guide-results svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  color: var(--desk-rust);
+}
+.guide-results [data-included='true'] svg {
+  color: var(--desk-violet);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .guide-hero:hover .office-scene {
+    transform: translateX(-4px) scale(1.05);
+  }
+  .guide-body .guide-command:hover,
+  .guide-modes button:not([aria-pressed='true']):hover {
+    background: linear-gradient(110deg, var(--accent), var(--card));
+  }
+}
+@media (max-width: 850px) {
+  .guided-office {
+    width: calc(100% - 20px);
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    margin-top: 0;
+  }
+  .guide-body,
+  .guide-timeline {
+    padding: 16px;
+  }
+  .guide-hero {
+    min-height: 114px;
+    padding: 18px 30% 18px 16px;
+  }
+  .guide-hero .desk-art {
+    width: 35%;
+  }
+  .guide-hero h2 {
+    margin-top: 7px;
+  }
+  .guide-kicker {
+    font-size: 12px;
+  }
+  .guide-difference {
+    grid-template-columns: minmax(0, 1fr) 20px minmax(0, 1.3fr);
+    gap: 5px;
+  }
+  .guide-difference dd {
+    padding: 10px;
+    gap: 6px;
+  }
+  .guide-difference strong {
+    font-size: 13px;
+  }
+  .guide-difference strong span {
+    padding: 3px 6px;
+  }
+  .guide-difference dd[aria-hidden] svg {
+    width: 18px;
+  }
+  .guide-body > button {
+    margin-right: 3px;
+    padding-inline: 9px;
+  }
+  .guide-results dd {
+    grid-template-columns: 1fr 16px 1fr;
+  }
+  .guide-results dd > b {
+    grid-column: 1/-1;
+  }
+  .guide-modes {
+    margin: 7px auto;
+  }
+}
+.guided-office {
+  grid-auto-rows: max-content;
+  align-content: start;
+  grid-template-columns: minmax(0, 1.58fr) minmax(330px, 1fr);
+  margin-inline: auto;
+}
+.guide-hero {
+  background: linear-gradient(112deg, var(--desk-lilac), var(--desk-field));
+  color: var(--desk-violet);
+}
+.guide-hero .desk-art svg.office-scene {
+  --scene-deep: color-mix(in srgb, var(--desk-violet) 72%, var(--desk-field));
+  --scene-red: var(--scene-deep);
+  --scene-mid: color-mix(in srgb, var(--desk-violet) 42%, var(--desk-field));
+  --scene-mist: var(--desk-lilac);
+  --scene-gold: color-mix(in srgb, var(--desk-accent) 45%, var(--desk-choice));
+}
+.guide-body > .guide-command,
+.guide-option {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) 20px;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid
+    color-mix(in srgb, var(--desk-violet) 26%, var(--desk-field));
+  border-radius: 16px;
+  background: var(--desk-field);
+  color: var(--desk-ink);
+  font-size: 15px;
+  line-height: 1.35;
+  box-shadow: none;
+}
+.guide-command small,
+.guide-option span span {
+  display: block;
+  color: var(--desk-soft);
+  font-weight: 450;
+  font-size: 13px;
+  margin-top: 3px;
+}
+.guide-command > svg,
+.guide-option > svg {
+  color: var(--desk-violet);
+}
+.guide-command > svg:first-child,
+.guide-option > svg:first-child {
+  width: 32px;
+  height: 32px;
+  padding: 6px;
+  border-radius: 12px;
+  background: var(--desk-lilac);
+}
+.guide-command:hover,
+.guide-option:hover,
+.guide-option:focus-visible {
+  background: var(--desk-lilac);
+  border-color: var(--desk-violet);
+}
+.guide-command:hover svg:last-child,
+.guide-option:hover svg:last-child {
+  transform: translateX(3px);
+}
+.guide-timeline .desk-row[aria-current='step'] {
+  background: linear-gradient(110deg, var(--desk-choice), var(--desk-field));
+  color: var(--desk-rust);
+  border-color: color-mix(in srgb, var(--desk-rust) 45%, var(--desk-field));
+}
+.guide-timeline .desk-node[data-current='true'] {
+  background: linear-gradient(110deg, var(--desk-accent), var(--desk-rust));
+  color: var(--desk-field);
+}
+.guide-review button {
+  white-space: normal;
+  height: auto;
+}
+.guide-review > div:first-child > p {
+  font-weight: 550;
+}
+.guide-review > div:first-child > p + p {
+  color: var(--desk-violet);
+}
+.guide-review > div,
+.guide-review > div > div {
+  min-width: 0;
+}
+@media (max-width: 850px) {
+  .guided-office {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.guide-start .guide-hero,
+.guide-question {
+  border-radius: 16px;
+  border: 1px solid var(--desk-line);
+}
+.guide-start button[aria-pressed='true'] {
+  background: var(--desk-lilac);
+  color: var(--desk-violet);
+}
+.guide-start label {
+  flex: 1 1 175px;
+  min-width: 0;
+}
+.guide-question {
+  background: linear-gradient(115deg, var(--desk-lilac), var(--desk-field) 55%);
+  padding: 16px;
+}
+.guide-question h3 {
+  font-size: 20px;
+  letter-spacing: -0.03em;
+  color: var(--desk-violet);
+}
+.guide-question label:has([aria-checked='true']) {
+  border-color: var(--desk-violet);
+  background: var(--desk-lilac);
+}
+.guide-question {
+  background: var(--desk-paper);
+  padding: 10px;
+}
+.guide-question .guide-hero {
+  min-height: 110px;
+  padding-block: 14px;
+  border: 1px solid var(--desk-line);
+  border-radius: 16px 16px 16px 5px;
+}
+.guide-question .guide-kicker {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.095em;
+}
+.guide-question h3 {
+  margin-block: 5px;
+  line-height: 1.2;
+}
+.guide-question .guide-hero p {
+  color: var(--desk-ink);
+  font-size: 13px;
+}
+.guide-question > p {
+  color: var(--desk-soft);
+  padding-inline: 6px;
+}
+.guide-question .guide-option {
+  width: 100%;
+  white-space: normal;
+  text-align: left;
+}
+@media (max-width: 480px) {
+  .guide-question .guide-hero {
+    padding: 14px;
+  }
+  .guide-question .desk-art {
+    opacity: 0.22;
+  }
+  .guide-question .guide-option {
+    grid-template-columns: 30px minmax(0, 1fr) 16px;
+    gap: 8px;
+    padding: 10px;
+  }
+}
+.guide-question h3:focus {
+  outline: none;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  text-decoration-color: color-mix(
+    in srgb,
+    var(--desk-violet) 25%,
+    transparent
+  );
+}
+.guide-start > div:nth-child(2) label > div {
+  width: 100%;
+}
+.guide-start > div:nth-child(2) button {
+  min-height: 40px;
+}
+@media (max-width: 480px) {
+  .guide-start > div:nth-child(2) label {
+    flex-basis: 100%;
+  }
+  .guide-start > div:nth-child(2) button {
+    flex-grow: 1;
+  }
+}
+.guide-detail {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.guide-conversation .guide-body {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.guide-conversation :is(form, .guide-library, .guide-proof, .guide-proof dl) {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.guide-conversation .guide-composer > div,
+.guide-reference {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+fieldset.guide-reference {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+fieldset.guide-reference > [data-slot='native-select-wrapper'] {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-width: 0;
+}
+.guide-conversation .guide-composer > div {
+  background: var(--desk-field);
+  padding: 5px;
+  border: 1px solid color-mix(in srgb, var(--desk-violet) 45%, var(--desk-line));
+  border-radius: 18px;
+}
+.guide-conversation .guide-composer > div input {
+  box-shadow: none;
+  background: none;
+  border: 0;
+}
+.guide-conversation .guide-composer label {
+  font-weight: 620;
+  color: var(--desk-violet);
+}
+.guide-conversation .guide-composer button[type='submit'],
+.guide-conversation .guide-answer button[type='submit'],
+.guide-conversation .guide-proof > button {
+  background: linear-gradient(
+    115deg,
+    var(--ai-office-surface-assistant-hover),
+    var(--ai-office-surface-assistant-action)
+  );
+  color: var(--primary-foreground);
+  border-radius: 13px;
+  min-height: 40px;
+}
+.guide-conversation .guide-groups,
+.guide-conversation footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.guide-conversation .guide-groups button,
+.guide-conversation .guide-command {
+  background: var(--desk-field);
+  border: 1px solid var(--desk-line);
+  color: var(--desk-rust);
+  height: auto;
+  min-height: 40px;
+  white-space: normal;
+  border-radius: 12px;
+}
+.guide-conversation .guide-command {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) 18px;
+  gap: 10px;
+  text-align: left;
+  width: 100%;
+  padding: 11px 12px;
+}
+.guide-conversation .guide-command > svg {
+  color: var(--desk-rust);
+}
+.guide-conversation .guide-command > svg:first-child {
+  background: var(--desk-choice);
+}
+.guide-conversation .guide-command small {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.guide-conversation
+  :is(.guide-command, .guide-groups button):is(
+    [aria-pressed='true'],
+    :hover,
+    :focus-visible
+  ) {
+  background: linear-gradient(110deg, var(--desk-choice), var(--desk-field));
+  border-color: var(--desk-accent);
+}
+.guide-conversation footer {
+  border-top: 1px solid var(--desk-line);
+  padding-top: 10px;
+  color: var(--desk-violet);
+}
+.guide-conversation footer button {
+  min-height: 40px;
+}
+.guide-conversation textarea {
+  min-height: 106px;
+  resize: vertical;
+  border-radius: 14px;
+  background: var(--desk-field);
+}
+.guide-conversation .guide-hero h2:focus {
+  outline: none;
+}
+.guide-conversation [role='alert'],
+.guide-proof p {
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--desk-choice);
+  color: var(--desk-rust);
+}
+.guide-proof p {
+  display: flex;
+  gap: 8px;
+}
+.guide-proof p svg {
+  flex-shrink: 0;
+  width: 19px;
+}
+
+/* Keep conversation and configuration legible as separate work areas. */
+.guided-office .guide-main,
+.office-agent-workspace .office-agent-conversation {
+  border-color: color-mix(in srgb, var(--desk-violet) 26%, var(--desk-field));
+  background: linear-gradient(
+    130deg,
+    var(--desk-field),
+    color-mix(in srgb, var(--desk-lilac) 37%, var(--desk-field))
+  );
+}
+.guide-thread {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 16px;
+  color: var(--desk-violet);
+  border-bottom: 1px solid
+    color-mix(in srgb, var(--desk-violet) 24%, var(--desk-field));
+}
+.guide-thread svg {
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+}
+.guide-thread span {
+  margin-inline-start: auto;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--desk-soft);
+  font-size: 13px;
+}
+.guided-office .guide-main > .guide-hero,
+.office-agent-workspace .office-agent-hero {
+  margin: 10px 10px 0;
+  min-height: 104px;
+  padding-block: 16px;
+  padding-left: 16px;
+  border: 1px solid
+    color-mix(in srgb, var(--desk-violet) 25%, var(--desk-field));
+  border-radius: 17px 17px 17px 5px;
+  box-shadow: var(--desk-shadow);
+}
+.guide-main > .guide-hero .guide-kicker,
+.office-agent-hero .guide-kicker {
+  text-transform: uppercase;
+  letter-spacing: 0.11em;
+  font-weight: 710;
+  font-size: 11px;
+}
+.guide-main > .guide-hero h2,
+.office-agent-workspace .guide-hero h3 {
+  margin-top: 5px;
+  font-size: clamp(20px, 1.9vw, 26px);
+}
+.guided-office .guide-body {
+  padding: clamp(10px, 1.25vw, 17px);
+}
+.guide-timeline .guide-flow-name {
+  margin: 0 0 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--desk-line);
+  font-size: 18px;
+  font-weight: 720;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.guide-timeline .guide-heading {
+  margin-bottom: 6px;
+}
+.guide-timeline .desk-row b {
+  font-size: 16px;
+  font-weight: 710;
+  letter-spacing: -0.025em;
+}
+.guide-timeline li[data-next='true']:not(:last-child)::before {
+  border-left-style: dashed;
+}
+.guide-timeline li[data-next='false']:not(:last-child)::before {
+  border-color: var(--desk-rust);
+}
+.guide-timeline .desk-node {
+  box-shadow: 0 0 0 4px var(--desk-paper);
+}
+.guide-timeline .desk-node[data-current='true'] {
+  box-shadow: 0 0 0 5px var(--desk-choice);
+}
+.guide-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 5px;
+  max-height: 62px;
+  overflow: hidden;
+}
+.guide-steps > span {
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  background: var(--desk-field);
+  border: 1px solid var(--desk-line);
+  color: var(--desk-soft);
+  font-size: 12px;
+  border-radius: 8px;
+  padding: 3px 7px;
+}
+.guide-steps strong {
+  color: var(--desk-rust);
+  margin-right: 5px;
+}
+.profile-desk
+  :is(
+    .guide-command,
+    .guide-option,
+    .office-agent-field,
+    .office-single-select,
+    .guide-groups button,
+    .guide-timeline .desk-row
+  ) {
+  --office-hover-ink: var(--desk-rust);
+  --office-hover-bg: var(--desk-choice);
+  position: relative;
+  isolation: isolate;
+}
+.profile-desk :is(.guide-main > .guide-body > .guide-command, .guide-option) {
+  --office-hover-ink: var(--desk-violet);
+  --office-hover-bg: var(--desk-lilac);
+}
+.profile-desk
+  :is(
+    .guide-command,
+    .guide-option,
+    .office-agent-field,
+    .office-single-select,
+    .guide-groups button,
+    .guide-timeline .desk-row
+  ):is(:focus-visible, :enabled:hover) {
+  background: linear-gradient(
+    110deg,
+    var(--office-hover-bg),
+    var(--desk-field) 94%
+  );
+  border-color: var(--office-hover-ink);
+  color: var(--office-hover-ink);
+}
+.profile-desk
+  :is(
+    .guide-command,
+    .guide-option,
+    .office-agent-field,
+    .office-single-select,
+    .guide-groups button,
+    .guide-timeline .desk-row
+  ):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .profile-desk
+    :is(
+      .guide-command,
+      .guide-option,
+      .office-agent-field,
+      .office-single-select,
+      .guide-groups button,
+      .guide-timeline .desk-row
+    ) {
+    transition:
+      box-shadow 0.22s,
+      border-color 0.22s,
+      transform 0.22s;
+  }
+  .profile-desk
+    :is(
+      .guide-command,
+      .guide-option,
+      .office-agent-field,
+      .office-single-select,
+      .guide-groups button,
+      .guide-timeline .desk-row
+    )::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    z-index: -1;
+    background: radial-gradient(
+      ellipse 195px 145px at var(--mx, 50%) var(--my, 50%),
+      color-mix(in srgb, var(--office-hover-ink) 14%, transparent),
+      transparent
+    );
+    opacity: 0;
+    transition: opacity 0.26s;
+  }
+  .profile-desk
+    :is(
+      .guide-command,
+      .guide-option,
+      .office-agent-field,
+      .office-single-select,
+      .guide-groups button
+    ):enabled:hover::before {
+    opacity: 1;
+  }
+  .profile-desk
+    :is(
+      .guide-command,
+      .guide-option,
+      .office-agent-field,
+      .office-single-select,
+      .guide-groups button,
+      .guide-timeline .desk-row
+    ):enabled:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 5px 13px
+      color-mix(in srgb, var(--office-hover-ink) 10%, transparent);
+  }
+  .profile-desk
+    :is(.office-agent-field, .guide-timeline .desk-row)
+    > svg:last-child {
+    transition: transform 0.2s;
+  }
+  .profile-desk
+    :is(.office-agent-field, .guide-timeline .desk-row):enabled:hover
+    > svg:last-child {
+    transform: translateX(2px);
+  }
+}
+@media (max-width: 410px) {
+  .guide-conversation .guide-difference {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .guide-conversation .guide-difference dd[aria-hidden] {
+    height: 16px;
+  }
+  .guide-conversation .guide-difference dd[aria-hidden] svg {
+    transform: rotate(90deg);
+  }
+  .guide-thread {
+    padding: 8px 10px;
+  }
+  .guided-office .guide-main > .guide-hero,
+  .office-agent-workspace .office-agent-hero {
+    padding-block: 12px;
+    padding-left: 10px;
+    margin: 6px 6px 0;
+  }
+  .guide-main > .guide-hero .guide-kicker,
+  .office-agent-hero .guide-kicker {
+    font-size: 10px;
+    letter-spacing: 0.06em;
+  }
+}
+.guide-thread b {
+  flex: none;
+  white-space: nowrap;
+}
+.guide-main > .guide-hero .desk-art,
+.office-agent-workspace .guide-hero .desk-art {
+  max-width: 205px;
+}
+.guide-answer-card {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  min-width: 0;
+}
+.guide-answer-card .guide-hero {
+  border-radius: 16px 16px 16px 5px;
+}
+.guide-answer-card label:has([role='radio']) {
+  background: linear-gradient(110deg, var(--desk-field), var(--desk-paper));
+  border: 1px solid var(--desk-line);
+  border-radius: 14px;
+  cursor: pointer;
+}
+.guide-answer-card
+  label:has([role='radio']):is(
+    :hover,
+    :focus-within,
+    :has([aria-checked='true'])
+  ) {
+  background: linear-gradient(110deg, var(--desk-choice), var(--desk-field));
+  border-color: var(--desk-rust);
+}
+.guide-answer-card textarea:focus {
+  border-color: var(--desk-violet);
+}
+.guide-answer-card .guide-result {
+  display: grid;
+  gap: 6px;
+  border: 1px solid var(--desk-line);
+  border-radius: 15px;
+  padding: 14px;
+  background: var(--desk-field);
+}
+.guide-result h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--desk-rust);
+  font-weight: 680;
+}
+.guide-result svg {
+  width: 18px;
+  height: 18px;
+}
+.profile-desk.guide-answer-card {
+  width: min(calc(100% - 20px), 760px);
+  margin: 14px auto;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+}
+.guide-answer-card .guide-question {
+  width: 100%;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+.guide-answer-card .guide-hero .desk-art {
+  max-width: 210px;
+}
+.guide-answer-card .guide-result h3 {
+  font-size: 16px;
+  color: var(--desk-rust);
+}
+.guide-answer-card .guide-result p {
+  color: var(--desk-ink);
+}
+.guide-answer-card .guide-result + .guide-result {
+  margin-top: 10px;
+}
+
+/* The review stays scrollable on small screens. Pin the heading only when a
+   keyboard, zoom or landscape orientation leaves room for the details. */
+[data-office-control] {
+  scrollbar-gutter: stable;
+  scroll-padding-block-start: 5rem;
+}
+[data-office-control] dt {
+  color: var(--muted-foreground);
+  font-weight: 600;
+}
+[data-office-control] dd {
+  overflow-wrap: anywhere;
+}
+[data-office-control] dd + dt {
+  margin-block-start: 0.5rem;
+}
+@media (min-height: 36rem) and (min-width: 40rem) {
+  [data-office-control] > header {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
+    background: var(--background);
+    padding-block: 0.5rem;
+  }
+}
+[data-office-cluster='assistant'] :is(button, [role='button']) {
+  max-inline-size: 100%;
+  white-space: normal;
+  block-size: auto;
+  overflow-wrap: anywhere;
+}
+[data-office-cluster='control']:focus-visible,
+[data-office-cluster='assistant'] button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  [data-office-cluster='control']:enabled:hover {
+    background: radial-gradient(
+      ellipse at var(--mx, 50%) var(--my, 50%),
+      var(--accent),
+      var(--card)
+    );
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-office-cluster='control'] > svg {
+    transition: transform 160ms ease;
+  }
+}
+[data-office-cluster='control'][aria-expanded='true'] > svg {
+  transform: rotate(180deg);
+}
+/* The native picker adds a second arrow beside the shared select icon. */
+@supports (appearance: base-select) {
+  [data-slot='native-select-wrapper']:has(> [data-slot='native-select-icon'])
+    > select[data-slot='native-select']::picker-icon {
+    display: none;
+  }
+}
+
+/* Shared workspaces use the existing surface aliases and density scale.
+   Keep the reading order intact when a side panel stacks above its list. */
+[data-office-desk] {
+  overflow-wrap: anywhere;
+}
+[data-office-desk] [data-office-cluster='toolbar'] {
+  background-color: var(--ai-office-surface-toolbar);
+  border-block-end: 1px solid var(--border);
+}
+[data-office-desk] [data-office-cluster='panel'] {
+  background-color: var(--ai-office-surface-panel);
+}
+[data-office-desk] [data-office-cluster='heading'] {
+  font-size: var(--text-lg);
+  font-weight: 600;
+  line-height: 1.35;
+}
+[data-office-desk] [data-office-cluster='muted'] {
+  color: var(--muted-foreground);
+  font-size: calc((var(--text-sm) + var(--text-xs)) / 2);
+}
+[data-office-desk] time {
+  font-variant-numeric: tabular-nums;
+}
+[data-office-desk]
+  :is(
+    [data-office-cluster='selected'],
+    [data-office-item][data-selected='true']
+  ) {
+  background-color: color-mix(
+    in srgb,
+    var(--ai-office-surface-selected) 50%,
+    var(--popover)
+  );
+  box-shadow: inset 3px 0 var(--primary);
+}
+[data-office-desk] [data-office-cluster='control'] {
+  max-inline-size: 100%;
+  white-space: normal;
+  block-size: auto;
+  min-block-size: calc(8 * var(--spacing));
+}
+@media (pointer: coarse) {
+  [data-office-desk] :is(button, input, select) {
+    min-block-size: 2.25rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-office-desk][data-slot='dialog-content'],
+  [data-office-desk] :is(button, input, select) {
+    transition-duration: 0s;
+    animation-duration: 0s;
+  }
+}

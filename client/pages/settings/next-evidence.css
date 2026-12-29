@@ -1,0 +1,270 @@
+.next-record {
+  container-type: inline-size;
+  min-width: 0;
+  background: var(--card);
+  color: var(--foreground);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.next-heading,
+.next-actions,
+.next-actions form {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.next-heading {
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+.next-heading strong {
+  letter-spacing: 0.06em;
+}
+.next-heading span {
+  background: color-mix(in srgb, var(--destructive) 9%, var(--card));
+  color: var(--destructive);
+  font-weight: 600;
+  padding: 0.24rem 0.6rem;
+  border-radius: 0.5rem;
+}
+.next-person {
+  border-inline-start: 3px solid var(--primary);
+  padding: 0.75rem;
+  background: var(--muted);
+  margin-top: 0.7rem;
+  border-radius: 0.35rem;
+}
+.next-actions {
+  margin-block: 0.65rem;
+}
+.next-actions form input {
+  flex: 1;
+  min-width: 7rem;
+  width: 10rem;
+}
+.next-actions label {
+  max-width: 100%;
+  display: grid;
+  gap: 0.25rem;
+}
+.next-actions select {
+  max-width: 100%;
+  min-width: 0;
+  border: 1px solid var(--border);
+  padding: 0.45rem;
+  background: var(--card);
+  border-radius: 0.5rem;
+}
+.next-record article,
+.next-record dl > div {
+  border-top: 1px solid var(--border);
+}
+.next-record [data-slot=collapsible-trigger] {
+  padding: 0.75rem 0;
+  cursor: pointer;
+  font-weight: 500;
+  min-height: 44px;
+}
+.next-record [data-slot=collapsible-trigger] span,
+.next-record a {
+  color: var(--primary);
+  font-weight: 600;
+}
+.next-record a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.next-record dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 1rem;
+  padding: 0.55rem 0;
+}
+.next-record dt,
+.next-record small {
+  color: var(--muted-foreground);
+}
+.next-record dd {
+  white-space: pre-wrap;
+}
+.next-record [data-slot=collapsible][data-open] {
+  padding-bottom: 0.8rem;
+}
+.next-record [data-slot=collapsible-trigger]:focus-visible,
+.acq-workspace button:focus-visible,
+.sx-desk button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+@container (max-width:32rem) {
+  .next-record dl > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.15rem;
+  }
+  .next-actions form {
+    width: 100%;
+  }
+}
+.acq-content > [data-slot=collapsible],
+.acq-content > .acq-panel {
+  flex-shrink: 0;
+}
+@media (max-width: 640px) {
+  .acq-workspace .acq-toolbar {
+    flex-wrap: wrap;
+    padding: 0.6rem;
+    gap: 0.5rem;
+  }
+  .acq-workspace .acq-nav {
+    flex-basis: 100%;
+  }
+  .acq-workspace .acq-filters label,
+  .acq-workspace .acq-filters select {
+    width: 100%;
+    max-width: 100%;
+  }
+  .acq-workspace .acq-content {
+    padding: 0.65rem;
+  }
+  .acq-workspace .acq-control,
+  .acq-nav button {
+    min-height: 42px;
+  }
+}
+.next-edit form,
+.next-edit fieldset,
+.next-field label,
+.next-edit form > label {
+  display: grid;
+  min-width: 0;
+  gap: 0.65rem;
+}
+.next-edit fieldset {
+  border: 0;
+  max-height: min(55dvh, 42rem);
+  overflow: auto;
+  padding: 0.45rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+.next-field label,
+.next-edit form > label {
+  font-weight: 550;
+  gap: 0.35rem;
+}
+.next-edit textarea,
+.next-edit input,
+.next-edit select {
+  background: var(--card);
+  color: var(--foreground);
+  font-weight: 400;
+  line-height: 1.55;
+  min-width: 0;
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  padding: 0.5rem;
+  max-height: 14rem;
+}
+.next-edit textarea {
+  resize: vertical;
+  min-height: 4.5rem;
+}
+.next-edit .next-history,
+.next-edit form {
+  padding: 1rem;
+  background: var(--muted);
+  border-radius: var(--radius);
+}
+.next-edit .next-save {
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+}
+.next-edit [role='alert'] {
+  color: var(--destructive);
+}
+.next-edit dd [data-slot=collapsible] [data-slot=collapsible-trigger] {
+  font-size: 0.8rem;
+  color: var(--primary);
+  padding: 0.25rem 0;
+  min-height: 44px;
+}
+@container (max-width:42rem) {
+  .next-edit fieldset {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .next-edit form {
+    padding: 0.75rem;
+  }
+}
+.next-archive-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 0.65rem;
+}
+.next-archive-grid button {
+  display: grid;
+  text-align: left;
+  padding: 0.8rem;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  min-width: 0;
+  white-space: normal;
+}
+.next-archive-grid button:is(:hover, :focus-visible) {
+  border-color: var(--primary);
+}
+.next-archive-grid small {
+  color: var(--muted-foreground);
+  align-self: end;
+}
+
+.next-record {
+  display: grid;
+  gap: var(--office-region-gap, 0.75rem);
+}
+
+.next-record .next-heading,
+.next-record .next-actions {
+  margin-block: 0;
+}
+
+.next-record :is(.next-actions, .next-history) button,
+.next-record .next-actions a,
+.next-edit dd [data-slot='collapsible-trigger'] {
+  min-block-size: 44px;
+  min-inline-size: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.next-record article {
+  display: grid;
+  min-inline-size: 0;
+  gap: 0.5rem;
+  padding-block-start: 0.75rem;
+}
+
+.next-record article > button {
+  justify-self: start;
+  min-block-size: 44px;
+  max-inline-size: 100%;
+  white-space: normal;
+}
+
+.next-record .next-edit fieldset {
+  scroll-padding: 0.75rem;
+}
+
+.next-record .next-field {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}

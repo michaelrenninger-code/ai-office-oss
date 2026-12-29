@@ -1,0 +1,146 @@
+:root[data-theme='compact'],
+.theme-preview[data-theme='compact'] {
+  --app-content-max-width: 1800px;
+  --font-sans:
+    ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
+    'Microsoft YaHei', sans-serif;
+  --font-serif:
+    ui-serif, Georgia, Cambria, 'Times New Roman', 'Songti SC', SimSun, serif;
+  --font-mono:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono',
+    'Courier New', monospace;
+  --font-heading: var(--font-sans);
+  --spacing: 0.225rem;
+  --text-xs: 0.75rem;
+  --text-xs--line-height: calc(1 / 0.75);
+  --text-sm: 0.875rem;
+  --text-sm--line-height: calc(1.2 / 0.875);
+  --text-base: 1rem;
+  --text-base--line-height: calc(1.4 / 1);
+  --text-lg: 1.125rem;
+  --text-lg--line-height: calc(1.6 / 1.125);
+  --text-xl: 1.25rem;
+  --text-xl--line-height: calc(1.6 / 1.25);
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: calc(1.8 / 1.5);
+  --text-3xl: 1.875rem;
+  --text-3xl--line-height: calc(2.1 / 1.875);
+  --text-4xl: 2.25rem;
+  --text-4xl--line-height: calc(2.3 / 2.25);
+  --text-5xl: 3rem;
+  --text-5xl--line-height: 1;
+  --text-6xl: 3.75rem;
+  --text-6xl--line-height: 1;
+  --text-7xl: 4.5rem;
+  --text-7xl--line-height: 1;
+  --text-8xl: 6rem;
+  --text-8xl--line-height: 1;
+  --text-9xl: 8rem;
+  --text-9xl--line-height: 1;
+  /* AI Office keeps NocoCRM's semantic theme contract. Sand and stone surfaces,
+     espresso text, copper actions and caramel accents form one warm palette. */
+  --shadow-2xs: 0 1px 2px rgb(56 38 24 / 0.04);
+  --shadow-xs: 0 2px 6px -2px rgb(56 38 24 / 0.1);
+  --shadow-sm:
+    0 2px 5px -2px rgb(56 38 24 / 0.08), 0 10px 24px -16px rgb(56 38 24 / 0.18);
+  --shadow-md:
+    0 4px 10px -4px rgb(56 38 24 / 0.1), 0 16px 32px -18px rgb(56 38 24 / 0.2);
+  --shadow-lg:
+    0 8px 18px -8px rgb(56 38 24 / 0.12), 0 24px 48px -24px rgb(56 38 24 / 0.24);
+  --shadow-xl:
+    0 12px 28px -10px rgb(56 38 24 / 0.14),
+    0 32px 64px -28px rgb(56 38 24 / 0.26);
+  --shadow-2xl: 0 32px 72px -24px rgb(56 38 24 / 0.28);
+  --radius: 0.65rem;
+}
+
+:root.dark[data-theme='compact'],
+:root.dark .theme-preview[data-theme='compact'] {
+  --shadow-2xs: 0 1px 2px rgb(16 9 4 / 0.14);
+  --shadow-xs: 0 2px 6px -2px rgb(16 9 4 / 0.26);
+  --shadow-sm:
+    0 2px 5px -2px rgb(16 9 4 / 0.24), 0 10px 24px -16px rgb(16 9 4 / 0.4);
+  --shadow-md:
+    0 4px 10px -4px rgb(16 9 4 / 0.28), 0 16px 32px -18px rgb(16 9 4 / 0.44);
+  --shadow-lg:
+    0 8px 18px -8px rgb(16 9 4 / 0.32), 0 24px 48px -24px rgb(16 9 4 / 0.48);
+  --shadow-xl:
+    0 12px 28px -10px rgb(16 9 4 / 0.36), 0 32px 64px -28px rgb(16 9 4 / 0.5);
+  --shadow-2xl: 0 32px 72px -24px rgb(16 9 4 / 0.52);
+  --background: #241c17;
+  --ai-office-bg-strength: 50%;
+  --ai-office-action-ink: var(--card);
+  --ai-office-contrast-ink: var(--background);
+  --foreground: #f7efe4;
+  --card: color-mix(in srgb, #30261f 85%, #241c17);
+  --card-foreground: #f7efe4;
+  --popover: color-mix(in srgb, #3b2e25 85%, #241c17);
+  --ai-office-dialog: color-mix(in srgb, #43342a 85%, #241c17);
+  --ai-office-drawer: color-mix(in srgb, #392c23 85%, #241c17);
+  --ai-office-field: color-mix(in srgb, #2b211b 50%, #241c17);
+  --ai-office-header: var(--sidebar);
+  --ai-office-dialog-border: var(--border);
+  --ai-office-modal-overlay: rgb(12 8 5 / 0.48);
+  --popover-foreground: #f7efe4;
+  --primary: #e8ac83;
+  --primary-foreground: #382217;
+  --auth-brand-background: #32251d;
+  --auth-brand-highlight: #eac6a2;
+  --auth-brand-muted: #ccb39c;
+  --auth-brand-glow: #93482f;
+  --status-success: #b6d2a8;
+  --status-success-background: #2e422e;
+  --status-warning: #e9bb72;
+  --status-warning-background: #49351d;
+  --status-info: #aec8db;
+  --secondary: color-mix(in srgb, #493626 50%, #241c17);
+  --secondary-foreground: #e5c69c;
+  --muted: color-mix(in srgb, #3b3028 50%, #241c17);
+  --muted-foreground: #c4b5a5;
+  --accent: color-mix(in srgb, var(--primary) 13%, var(--card));
+  --accent-foreground: var(--primary);
+  --destructive: #f0a785;
+  --border: #6a5747;
+  --input: #a28b77;
+  --ring: var(--status-info);
+  --chart-1: #e8ac83;
+  --chart-2: #d1a66f;
+  --chart-3: #b8a590;
+  --chart-4: #ead1a8;
+  --chart-5: #b7825b;
+  --hover: color-mix(in srgb, #493a2e 50%, #241c17);
+  --sidebar: color-mix(in srgb, #2b211b 85%, #241c17);
+  --sidebar-foreground: var(--card-foreground);
+  --sidebar-primary: color-mix(in srgb, var(--primary) 12%, var(--sidebar));
+  --sidebar-primary-foreground: var(--primary);
+  --sidebar-accent: var(--background);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+}
+
+/* The Switch track is fixed in pixels while its thumb follows `--spacing`, so this preset's
+   smaller spacing leaves the checked knob short of the end. The literal values equal 4.6/8
+   (sm 3.5/6) times the default spacing; deriving the track from the token restores the
+   geometry. A descendant selector, so the token comparison only sees the declarations above. */
+:root[data-theme='compact'] [data-slot='switch'][data-size='default'],
+.theme-preview[data-theme='compact'] [data-slot='switch'][data-size='default'] {
+  width: calc(var(--spacing) * 8);
+  height: calc(var(--spacing) * 4.6);
+}
+
+:root[data-theme='compact'] [data-slot='switch'][data-size='sm'],
+.theme-preview[data-theme='compact'] [data-slot='switch'][data-size='sm'] {
+  width: calc(var(--spacing) * 6);
+  height: calc(var(--spacing) * 3.5);
+}
+
+/* Recharts draws a pie from fixed-pixel radii (`innerRadius={50}`) while the chart box height
+   follows `--spacing`, so this preset leaves the ring visibly thinner. Rendering the pie's
+   subtree at the spacious density restores the ring and the legend it sits beside; `:has`
+   limits the override to pie charts, leaving the h-72 trend chart scaled. */
+:root[data-theme='compact'] [data-slot='chart']:has(.recharts-pie),
+.theme-preview[data-theme='compact'] [data-slot='chart']:has(.recharts-pie) {
+  --spacing: 0.25rem;
+}
+

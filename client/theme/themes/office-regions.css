@@ -1,0 +1,643 @@
+/* One rhythm for the page, its overlays and portal content. Dimension
+   tokens live outside the page tree because portals may mount under body. */
+:root,
+.theme-preview {
+  --office-region-inset: 1rem;
+  --office-region-space: 1rem;
+  --office-region-gap: max(12px, 0.75rem);
+  --office-region-close: max(var(--office-touch-target, 44px), 2.75rem);
+}
+@media (min-width: 62rem) {
+  :root,
+  .theme-preview {
+    --office-region-inset: 1.75rem;
+    --office-region-space: 1.25rem;
+  }
+}
+:where(
+  [data-slot='app-content'],
+  [data-slot='route-child-page'],
+  [data-slot='route-overlay-body'],
+  .office-popup,
+  [role='dialog'],
+  [role='alertdialog'],
+  [data-slot='sheet-content'],
+  .office-entry
+) {
+  min-inline-size: 0;
+  scroll-padding-block: var(--office-region-space);
+}
+:where(
+    [data-slot='app-content'],
+    [data-slot='route-child-page'],
+    [role='dialog'],
+    [role='alertdialog'],
+    .office-entry
+  )
+  :is(
+    h1,
+    h2,
+    h3,
+    h4,
+    [data-slot='field-label'],
+    [data-slot='field-description'],
+    [data-slot='field-error'],
+    [data-slot='dialog-description'],
+    [role='alert']
+  ) {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+:where(
+    [data-slot='app-content'],
+    [data-slot='route-child-page'],
+    .office-popup,
+    [role='dialog'],
+    [role='alertdialog'],
+    .office-entry
+  )
+  :where(button, input, textarea, select, [tabindex], a[href]) {
+  scroll-margin-block: var(--office-region-gap);
+}
+[data-office-region='heading'] {
+  column-gap: var(--office-region-space);
+  row-gap: var(--office-region-gap);
+}
+[data-office-region='heading'] > div:first-child {
+  max-inline-size: 100%;
+}
+[data-office-region='actions'] {
+  gap: 0.5rem;
+  min-inline-size: 0;
+}
+:is(
+    [data-office-region='actions'],
+    [data-slot='dialog-footer'],
+    [data-slot='alert-dialog-footer'],
+    [data-slot='sheet-footer'],
+    .office-entry form
+  )
+  > :is(button, [data-slot='button']) {
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  block-size: auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+:is(
+  [data-slot='dialog-footer'],
+  [data-slot='alert-dialog-footer'],
+  [data-slot='sheet-footer']
+) {
+  flex-wrap: wrap;
+  gap: var(--office-region-gap);
+  padding-block-end: max(1rem, env(safe-area-inset-bottom));
+}
+[data-slot='route-overlay-content']
+  > :is([data-slot='route-overlay-header'], [data-slot='route-overlay-body']),
+[data-slot='route-overlay-footer'] > [data-slot='dialog-footer'] {
+  min-inline-size: 0;
+  padding-inline: var(--office-region-inset);
+  padding-block: var(--office-region-space);
+}
+[data-slot='route-overlay-content'] > [data-slot='route-overlay-header'] {
+  padding-inline-end: calc(
+    var(--office-region-inset) + var(--office-region-close)
+  );
+  max-block-size: 30dvh;
+  overflow: auto;
+}
+[data-slot='route-overlay-content'] > [data-slot='route-overlay-footer'] {
+  min-inline-size: 0;
+  max-block-size: 35dvh;
+  overflow: auto;
+  padding-block-end: env(safe-area-inset-bottom);
+}
+[data-slot='route-overlay-body'] {
+  overscroll-behavior: contain;
+}
+[role='dialog'] > [data-slot='sheet-close'],
+[data-slot='route-overlay-content'] > [data-slot='dialog-close'],
+[data-slot='dialog-content'] > [data-slot='dialog-close'] {
+  inset-block-start: 0.5rem;
+  inset-inline-end: 0.5rem;
+  width: var(--office-region-close);
+  height: var(--office-region-close);
+}
+/* Plugins may name the outer slot themselves. Reserve space by the
+   actual close control and header, independently of the plugin name. */
+[role='dialog']:has(> [data-slot='sheet-close']) > [data-slot='sheet-header'] {
+  padding-inline-end: calc(var(--office-region-close) + 1rem);
+  max-block-size: 32dvh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 40rem) {
+  [role='dialog'][data-side='right']:has(> [data-slot='sheet-header']) {
+    inline-size: 100%;
+    max-inline-size: 100%;
+  }
+  [role='dialog']:has(> [data-slot='sheet-header'])
+    :is(
+      [data-slot='input'],
+      [data-slot='select-trigger'],
+      [data-slot='button']
+    ) {
+    min-block-size: var(--office-region-close);
+    max-inline-size: 100%;
+  }
+}
+
+[data-slot='dialog-content']:has(> [data-slot='dialog-close'])
+  > [data-slot='dialog-header'],
+[data-slot='dialog-content']:has(> [data-slot='dialog-close'])
+  > form
+  > [data-slot='dialog-header'] {
+  padding-inline-end: var(--office-region-close);
+}
+:where(
+    [data-slot='dialog-content'],
+    [data-slot='alert-dialog-content'],
+    [data-slot='sheet-content'],
+    .office-popup
+  )
+  > :where(header, section, footer, form, div:not(.sr-only)) {
+  min-inline-size: 0;
+}
+:where(
+    [data-slot='dialog-content'],
+    [data-slot='alert-dialog-content'],
+    [data-slot='sheet-content'],
+    .office-popup
+  )
+  :where([data-slot='table-container'], [role='listbox'], [role='tabpanel']) {
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  scroll-padding-block: var(--office-region-gap);
+}
+/* Size containment must not collapse an auto-width selector inside a
+   toolbar. A portal in the fixed shell has only one line available. */
+[data-office-select] {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+[data-ai-office-workspace-toolbar-host] .desk-tools {
+  max-inline-size: 100%;
+  max-block-size: 100%;
+}
+[data-ai-office-workspace-toolbar-host]
+  .desk-tools
+  > :has(> [data-office-select]) {
+  flex: 1 1 14rem;
+  min-inline-size: 9rem;
+  max-inline-size: 18rem;
+}
+[data-ai-office-workspace-toolbar-host] .desk-tools button {
+  white-space: nowrap;
+}
+[data-ai-office-workspace-toolbar-host]
+  .desk-tools
+  [data-slot='select-value']
+  > span {
+  display: block;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:where([role='dialog'], [data-office-region='page'], .office-surface)
+  [data-office-select] {
+  container: office-choice-field / inline-size;
+  contain-intrinsic-inline-size: 12rem;
+}
+@container office-choice-field (max-width: 24rem) {
+  [data-office-select] [data-slot='select-trigger'][data-size] {
+    block-size: auto;
+    min-block-size: var(--office-region-close);
+    white-space: normal;
+  }
+  [data-office-select] [data-slot='select-value'] > span {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    overflow: visible;
+  }
+}
+[data-office-choice] [data-slot='select-item'] {
+  padding-block: 0.625rem;
+}
+:where(
+  [data-slot='select-content'],
+  [data-slot='dropdown-menu-content'],
+  [data-slot='combobox-content'],
+  [data-slot='popover-content']
+) {
+  scroll-padding-block: 0.5rem;
+  overscroll-behavior: contain;
+  max-inline-size: min(var(--available-width, 100vw), calc(100vw - 1rem));
+}
+[data-profile-choice] {
+  min-block-size: var(--office-region-close);
+  align-items: flex-start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.office-entry > div:first-child,
+.office-entry main {
+  min-inline-size: 0;
+}
+@media (max-width: 40rem) {
+  .office-entry > div:first-child {
+    padding: var(--office-region-inset);
+    gap: var(--office-region-space);
+  }
+  .office-entry main > div {
+    padding: var(--office-region-inset);
+    min-inline-size: 0;
+  }
+  .office-entry main header {
+    margin-block-end: var(--office-region-space);
+  }
+  :is(
+      [data-office-region='actions'],
+      [data-slot='dialog-footer'],
+      [data-slot='alert-dialog-footer'],
+      [data-slot='sheet-footer'],
+      .office-entry form
+    )
+    > :is(button, [data-slot='button']) {
+    min-block-size: var(--office-region-close);
+  }
+  [data-slot='dialog-content']:has(> [data-slot='dialog-header']):has(
+      > [data-slot='dialog-footer']
+    ) {
+    padding: var(--office-region-inset);
+    row-gap: var(--office-region-space);
+  }
+  [data-slot='dialog-content']:has(> [data-slot='dialog-header'])
+    > [data-slot='dialog-footer'] {
+    margin-inline: calc(-1 * var(--office-region-inset));
+    margin-block-end: calc(-1 * var(--office-region-inset));
+    padding-inline: var(--office-region-inset);
+  }
+}
+/* Reading regions use a surface cue, never a frame. Keep keyboard focus on
+   interactive controls independent, including inside nested portals. */
+:is(
+  .office-single-body,
+  [role='region'][tabindex],
+  [data-slot='route-overlay-body'][tabindex],
+  [data-office-region='personal-body'][tabindex]
+):focus {
+  outline: none;
+  box-shadow: none;
+}
+:is(
+  .office-single-body,
+  [role='region'][tabindex],
+  [data-slot='route-overlay-body'][tabindex],
+  [data-office-region='personal-body'][tabindex]
+):focus-visible {
+  background-color: color-mix(in srgb, var(--ring) 6%, var(--ai-office-dialog));
+}
+.office-single-header:has(+ .office-single-body:focus-visible) {
+  color: var(--ring);
+}
+@media (forced-colors: active) {
+  :is(
+    .office-single-body,
+    [role='region'][tabindex],
+    [data-slot='route-overlay-body'][tabindex],
+    [data-office-region='personal-body'][tabindex]
+  ):focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
+[data-office-region='page'] {
+  scroll-padding-block: var(--office-region-space);
+}
+[data-office-region='page']
+  > :where(form, section, article, fieldset, div:not(.sr-only)) {
+  min-inline-size: 0;
+}
+[data-office-region='page']
+  > [data-office-region='heading']:has([data-office-region='actions']) {
+  padding-block-end: var(--office-region-gap);
+  border-block-end: 1px solid var(--border);
+}
+[data-office-list] {
+  min-inline-size: 0;
+  scroll-padding-block: var(--office-region-gap);
+}
+[data-office-list] > [role='option'] {
+  min-inline-size: 0;
+  min-block-size: var(--office-region-close);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* The close action stays clear of both the personal navigation label
+   on phones and the active page on wide dialogs. */
+.r-personal [data-office-region='navigation'] [data-slot='dialog-title'] {
+  padding-inline-end: var(--office-region-close);
+  overflow-wrap: anywhere;
+}
+.r-personal [data-office-region='personal-body'] {
+  padding-block-start: var(--office-region-gap);
+  scroll-padding-block: var(--office-region-space);
+  overscroll-behavior: contain;
+}
+@media (min-width: 40rem) {
+  .r-personal [data-office-region='personal-body'] {
+    padding-block-start: calc(var(--office-region-close) + 0.5rem);
+  }
+  .r-personal [data-office-region='navigation'] [data-slot='dialog-title'] {
+    padding-inline-end: 0.5rem;
+  }
+}
+[data-ai-office-settings-area] section > header:has(> div > h1) > div {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+[data-ai-office-settings-area]
+  section
+  > header:has(> div > h1)
+  > div:has(button) {
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+@media (max-width: 40rem) {
+  .office-entry
+    main
+    :is(
+      [data-slot='input'],
+      [data-slot='input-group'],
+      [data-slot='button'][type='submit']
+    ),
+  [data-ai-office-settings-area]
+    section
+    > header:has(> div > h1)
+    :is(button, [data-slot='button']) {
+    min-block-size: var(--office-region-close);
+    max-inline-size: 100%;
+  }
+  .office-entry main [data-slot='button'][type='submit'],
+  [data-ai-office-settings-area]
+    section
+    > header:has(> div > h1)
+    [data-slot='button'] {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    block-size: auto;
+  }
+}
+
+.r-trail,
+.r-related {
+  min-inline-size: 0;
+  scroll-padding-inline: var(--office-region-gap);
+}
+.r-trail a,
+.r-related a {
+  overflow-wrap: anywhere;
+  scroll-margin-inline: 0.25rem;
+}
+.r-related a:focus-visible,
+.r-trail a:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+@media (max-width: 53.125rem) {
+  .r-trail a,
+  .r-related a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: var(--office-region-close);
+  }
+  .r-trail a:nth-child(-n + 2) {
+    flex-shrink: 0;
+    min-inline-size: var(--office-region-close);
+  }
+}
+
+/* One disclosure rhythm for results, evidence, and editable nested records. */
+[data-office-disclosure] > [data-slot='collapsible-trigger'] {
+  min-block-size: var(--office-region-close);
+  min-inline-size: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  scroll-margin-block: var(--office-region-gap);
+}
+[data-office-disclosure]
+  > [data-slot='collapsible-trigger'][aria-expanded='true']:not(
+    .office-review-switch
+  ) {
+  background: var(--desk-choice, var(--muted));
+  color: var(--desk-rust, var(--primary));
+  overflow-wrap: anywhere;
+}
+
+[data-office-disclosure] > [data-slot='collapsible-trigger'] {
+  max-inline-size: 100%;
+  block-size: auto;
+  padding-block: 0.625rem;
+}
+[data-office-disclosure] > [data-slot='collapsible-trigger'] > svg {
+  flex-shrink: 0;
+}
+[data-office-disclosure]
+  > [data-slot='collapsible-content']:not([hidden])
+  > :where(div, section, dl, ol, ul, p) {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  scroll-margin-block: var(--office-region-gap);
+}
+
+/* The trail and account actions share one line. The navigation below
+   can use the full remaining width beside contextual help. */
+@media (max-width: 53.125rem) {
+  [data-office-section='module'] > header:has(.r-trail) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    row-gap: 0.5rem;
+  }
+  [data-office-section='module'] > header > div:first-child:has(.r-trail) {
+    display: contents;
+  }
+  [data-office-section='module'] .r-trail {
+    grid-area: 1 / 1;
+    gap: 0.125rem;
+  }
+  [data-office-section='module'] .r-trail > svg {
+    display: none;
+  }
+  [data-office-section='module'] .r-trail a:last-child {
+    min-inline-size: 0;
+    line-height: 1.25;
+    text-wrap: balance;
+    hyphens: auto;
+  }
+  [data-office-section='module'] .r-related {
+    grid-area: 2 / 1 / 3 / -1;
+    inline-size: 100%;
+    margin-inline: 0;
+  }
+  [data-office-section='module'] .r-related:empty {
+    display: none;
+  }
+  [data-office-section='module']
+    .r-related:not(:has(a:nth-child(5))):has(a:nth-child(2)) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  [data-office-section='module'] .r-related:not(:has(a:nth-child(5))) a {
+    padding: 0.25rem;
+    line-height: 1.2;
+    text-align: center;
+    font-size: 0.8125rem;
+    hyphens: auto;
+  }
+  [data-office-section='module'] .r-related a:nth-child(3):last-child {
+    grid-column: 1 / -1;
+  }
+  [data-office-section='module'] .r-related:has(~ [data-office-context-help]) {
+    inline-size: calc(100% - var(--office-region-close) - 0.5rem);
+    justify-self: start;
+  }
+  [data-office-section='module'] header [data-office-context-help] {
+    grid-area: 2 / 2;
+    justify-self: end;
+    width: var(--office-region-close);
+    height: var(--office-region-close);
+  }
+  [data-office-section='module'] header [data-office-context-help] span {
+    display: none;
+  }
+}
+
+/* When an embedded form has no dedicated footer slot, keep its submit
+   bar in document flow. A floating bar would obscure the last options. */
+[data-ai-office-settings-area] .sticky.bottom-3:has(> button[type='submit']) {
+  position: static;
+  margin-block-start: var(--office-region-space);
+  gap: var(--office-region-gap);
+  box-shadow: none;
+}
+@media (max-width: 40rem) {
+  [data-office-region='heading']:has(
+      > [data-office-region='actions'] > a:only-child
+    )
+    > div:first-child {
+    flex-basis: 100%;
+    min-inline-size: 0;
+  }
+  [data-office-region='actions'] > a:only-child,
+  [data-ai-office-settings-area]
+    .sticky.bottom-3:has(> button[type='submit'])
+    > button {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--office-region-close);
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* A record mark needs room for a readable name beside it. Leave
+   overflow to the table's own horizontal scroll container. */
+[data-slot='table-container'] td:has(.office-company-name:not([data-compact])) {
+  min-inline-size: 11rem;
+}
+
+/* Saved and effective settings use the same label/value rhythm.
+   Keep the comparison table's before/after columns intact. */
+/* Restore a layout box for spaced sections. The default disclosure
+   uses display: contents and would otherwise drop its declared insets. */
+[data-office-control]
+  [data-office-disclosure]
+  > [data-slot='collapsible-content']:not([hidden]) {
+  display: block;
+  padding-inline: var(--office-region-gap);
+  padding-block-start: var(--office-region-gap);
+}
+[data-office-control]
+  [data-slot='collapsible-content']
+  > dl.grid:not(.divide-y) {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--office-region-gap);
+  align-items: start;
+}
+[data-office-control]
+  [data-slot='collapsible-content']
+  > dl.grid
+  > div:has(> dt + dd) {
+  min-inline-size: 0;
+  display: grid;
+  gap: 0.25rem;
+  padding-block-start: 0.625rem;
+  border-block-start: 1px solid var(--border);
+}
+[data-office-control] [data-slot='collapsible-content'] > dl.grid > div > dt {
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+[data-office-control] [data-slot='collapsible-content'] > dl.grid > div > dd {
+  line-height: 1.5;
+}
+[data-office-control] [data-control-return='profile-details'] {
+  padding-inline: var(--office-region-gap);
+}
+[data-office-control]
+  [data-flow-control]
+  [data-slot='collapsible-content']
+  > p {
+  background: var(--muted);
+  padding: var(--office-region-gap);
+  border-radius: var(--radius);
+}
+
+/* Mark the chosen option through its fill and radio dot. Its outer
+   edge stays neutral even in plugin forms. Preserve keyboard focus. */
+:is(button, label, [role='option'], [data-slot='card']):is(
+    .border-primary,
+    [class*='border-primary/'],
+    [aria-pressed='true'][class*='aria-pressed:border-primary'],
+    [aria-checked='true'][class*='aria-checked:border-primary']
+  ):not([aria-invalid='true'], :focus-visible) {
+  border-color: var(--border);
+}
+:is(button, [role='option'], [data-slot='card']):is(
+  .ring-primary,
+  [class*='ring-primary/'],
+  [aria-pressed='true'][class*='aria-pressed:ring-primary']
+) {
+  --tw-ring-color: var(--ring);
+}
+@media (max-width: 40rem) {
+  /* In two-column reports the company and the record share the viewport.
+     Wider comparisons keep their local scroll area. */
+  .office-crm-list-table
+    .desk-table:has(td:nth-child(2):last-child .office-company-link)
+    td:is(:first-child, :nth-child(2):last-child) {
+    min-inline-size: 8rem;
+    inline-size: 50%;
+  }
+  .office-crm-list-table
+    .desk-table
+    td:nth-child(2):last-child
+    .office-company-link
+    .office-company-name:not([data-compact]) {
+    display: block;
+  }
+  .office-crm-list-table
+    .desk-table
+    td:nth-child(2):last-child
+    .office-company-link
+    .office-company-name:not([data-compact])
+    .office-company-icon {
+    display: none;
+  }
+}

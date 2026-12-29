@@ -1,0 +1,366 @@
+.office-progress {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+  padding: 8px 14px;
+  color: var(--desk-soft);
+  font-size: 12px;
+  font-weight: 550;
+  line-height: 1.35;
+}
+.office-progress-steps {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  min-width: 0;
+  gap: 5px 7px;
+}
+.office-progress-steps > li {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.office-progress-steps > li + li {
+  flex: 1 0 auto;
+}
+.office-progress-steps > li + li::before {
+  content: '';
+  flex: 1;
+  min-width: 4px;
+  border-top: 1px dashed var(--desk-line);
+}
+.office-progress-steps > li:is([data-complete='true'], [aria-current])::before {
+  border-top: 1px solid
+    color-mix(in srgb, var(--desk-violet) 45%, var(--desk-field));
+}
+.office-progress i {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  font-size: 11px;
+  font-style: normal;
+  border-radius: 50%;
+  background: var(--desk-field);
+  border: 1px solid var(--desk-line);
+}
+.office-progress svg {
+  width: 13px;
+  height: 13px;
+}
+.office-progress [aria-current],
+.office-progress [data-complete='true'],
+.office-progress small {
+  color: var(--desk-violet);
+  font-weight: 680;
+}
+.office-progress [data-complete='true'] i {
+  background: var(--desk-lilac);
+  border-color: transparent;
+}
+.office-progress [aria-current] i {
+  color: var(--desk-field);
+  background: linear-gradient(
+    120deg,
+    var(--desk-violet),
+    color-mix(in srgb, var(--desk-violet) 83%, var(--desk-rust))
+  );
+  border: 0;
+  box-shadow: 0 0 0 2px var(--desk-lilac);
+}
+.office-progress [data-blocked='true'] {
+  color: var(--desk-rust);
+}
+.office-progress [data-blocked='true'] i {
+  color: var(--desk-rust);
+  background: var(--desk-choice);
+  box-shadow: 0 0 0 2px var(--desk-choice);
+}
+.office-progress small {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.guide-conversation .office-progress + .guide-body {
+  padding-top: 2px;
+}
+.profile-desk .guide-timeline .desk-row:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .guide-timeline .desk-row:is(:hover, :focus-visible) {
+    background:
+      radial-gradient(
+        ellipse 180px 100px at var(--mx, 30%) var(--my, 50%),
+        color-mix(in srgb, var(--desk-rust) 10%, transparent),
+        transparent
+      ),
+      linear-gradient(115deg, var(--desk-choice), var(--desk-field));
+    box-shadow: inset 0 0 0 1px var(--desk-line);
+  }
+  .guide-timeline .desk-row[aria-current='step']:hover {
+    color: var(--desk-rust);
+    border-color: var(--desk-rust);
+  }
+}
+@media (max-width: 480px) {
+  .office-progress {
+    padding: 9px 6px;
+    font-size: 11px;
+    gap: 3px;
+  }
+  .office-progress-steps > li {
+    gap: 3px;
+  }
+  .office-progress i {
+    width: 16px;
+    height: 16px;
+  }
+}
+.office-dialog-notes {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  margin-block: 8px;
+  overflow-wrap: anywhere;
+}
+.office-dialog-notes .office-decision-actions button {
+  color: var(--desk-violet);
+  font-weight: 620;
+  padding: 6px;
+}
+.office-dialog-notes
+  .office-decision-actions
+  button:is([aria-expanded='true'], :hover) {
+  background: linear-gradient(115deg, var(--desk-lilac), var(--desk-field));
+}
+.office-path {
+  margin: 4px 4px 5px 48px;
+  display: grid;
+  gap: 4px;
+  position: relative;
+}
+.office-path-step {
+  border: 1px solid var(--desk-line);
+  border-radius: 11px;
+  background: var(--desk-field);
+  overflow: hidden;
+}
+.office-path-step:has([aria-expanded='true']) {
+  border-color: color-mix(in srgb, var(--desk-rust) 55%, var(--desk-line));
+}
+.office-path button.office-path-open,
+.office-path-detail button {
+  padding: 6px 9px;
+  width: 100%;
+  height: auto;
+  min-height: 44px;
+  text-align: start;
+  font-size: 13px;
+  font-weight: 580;
+  white-space: normal;
+}
+.office-path button.office-path-open {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) 14px;
+  gap: 7px;
+}
+.office-path button.office-path-open span {
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}
+.office-path svg,
+.office-path-detail button {
+  color: var(--desk-rust);
+}
+.office-path .office-path-open:is([aria-expanded='true'], :focus-visible) {
+  background: linear-gradient(115deg, var(--desk-choice), var(--desk-field));
+  color: var(--desk-rust);
+}
+
+.office-path
+  :is(.office-path-open, .office-path-detail > button):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .office-path .office-path-open:hover {
+    background:
+      radial-gradient(
+        ellipse 160px 80px at var(--mx, 25%) var(--my, 50%),
+        color-mix(in srgb, var(--desk-rust) 12%, transparent),
+        transparent
+      ),
+      linear-gradient(115deg, var(--desk-choice), var(--desk-field));
+    color: var(--desk-rust);
+  }
+}
+.office-path-detail {
+  display: grid;
+  gap: 3px;
+  padding: 7px 10px 4px;
+  color: var(--desk-soft);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.office-path-detail[hidden] {
+  display: none;
+}
+.office-path-detail button {
+  justify-content: start;
+  padding-inline: 0;
+  color: var(--desk-rust);
+}
+.guide-timeline li:has(.office-path):not(:last-child)::before {
+  top: 30px;
+}
+.guided-office button.office-jump {
+  display: none;
+}
+@media (max-width: 850px) {
+  .guided-office button.office-jump {
+    display: flex;
+    min-height: 44px;
+    justify-content: space-between;
+    background: var(--desk-paper);
+    color: var(--desk-rust);
+    border: 1px solid var(--desk-line);
+    border-radius: 13px;
+    margin-block: -7px;
+  }
+  .office-path {
+    margin-inline: 28px 0;
+  }
+}
+
+/* Keep the conversation in place when opening a workflow step. */
+@media (min-width: 851px) {
+  #f7 .guide-modes {
+    margin-block: 5px;
+  }
+  .guided-office {
+    grid-template-rows: minmax(0, 1fr);
+    overflow: hidden;
+    padding-bottom: 10px;
+    flex: 1 1 auto;
+  }
+  .guided-office > .guide-main,
+  .guided-office > .guide-timeline {
+    max-height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    overscroll-behavior: contain;
+  }
+  .guided-office > .guide-timeline {
+    display: flex;
+    flex-direction: column;
+    padding: 14px;
+  }
+  .guided-office .guide-timeline > ol {
+    min-height: 70px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    padding: 3px;
+  }
+  .guided-office .guide-timeline button.desk-row {
+    min-height: 51px;
+    padding-block: 5px;
+  }
+  .guide-timeline li:has(.office-path):not(:last-child)::before {
+    top: 26px;
+  }
+  .guided-office .guide-audit {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 8px;
+    padding: 10px;
+  }
+  .guided-office .guide-audit button {
+    flex-shrink: 0;
+  }
+  .guided-office .guide-audit p {
+    font-size: 12px;
+  }
+  .guided-office .guide-conversation .guide-body {
+    gap: 9px;
+  }
+  .guided-office .office-dialog-notes {
+    margin-block: 0;
+  }
+  .guided-office .guide-conversation textarea {
+    min-height: 82px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profile-desk .guide-timeline .desk-row,
+  .office-path .office-path-open,
+  .office-path .office-path-detail button,
+  .office-path .office-path-open svg {
+    transition: none;
+    transform: none;
+  }
+
+  .office-progress .office-progress-spin {
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .office-progress [aria-current] i,
+  .office-path .office-path-open[aria-expanded='true'],
+  .guide-timeline .desk-row[aria-current='step'] {
+    border: 1px solid Highlight;
+  }
+
+  .office-path
+    :is(.office-path-open, .office-path-detail > button):focus-visible,
+  .profile-desk .guide-timeline .desk-row:focus-visible {
+    outline-color: Highlight;
+  }
+}
+
+.office-path-open small {
+  display: block;
+  font-size: 12px;
+  color: var(--desk-soft);
+  font-weight: 500;
+  margin-bottom: 2px;
+}
+.office-path-open .office-path-skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 5px;
+}
+.office-path-skills > span {
+  color: var(--desk-rust);
+  background: var(--desk-choice);
+  font-size: 12px;
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+.guide-conversation .guide-command[data-prompt] small {
+  display: block;
+  overflow: visible;
+  -webkit-line-clamp: unset;
+}
+.office-goal-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr));
+  gap: 8px;
+}
+.guide-conversation .office-goal-choices .guide-command {
+  padding: 8px 10px;
+  gap: 8px;
+  line-height: 1.35;
+}
+.guide-conversation .office-goal-choices .guide-command small {
+  font-size: 12px;
+  font-weight: 450;
+  color: var(--desk-soft);
+}

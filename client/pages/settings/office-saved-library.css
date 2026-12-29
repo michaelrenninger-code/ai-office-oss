@@ -1,0 +1,47 @@
+.saved-workspace .task-name .task-setup {
+  color: var(--task-tone);
+  font-weight: 600;
+}
+.office-surface .saved-workspace button[data-library-ai] {
+  color: var(--desk-violet);
+  border-color: color-mix(in srgb, var(--desk-violet) 26%, var(--desk-line));
+  background: linear-gradient(
+    110deg,
+    color-mix(in srgb, var(--desk-violet) 13%, var(--desk-field)),
+    var(--desk-field)
+  );
+}
+.office-surface
+  .saved-workspace
+  button[data-library-ai]:is(:focus-visible, :hover) {
+  color: var(--primary-foreground);
+  background: radial-gradient(
+    ellipse at var(--mx, 50%) var(--my, 50%),
+    var(--ai-office-surface-assistant-action),
+    var(--ai-office-surface-assistant-hover)
+  );
+}
+.office-surface .saved-workspace .task-tabs.library-status {
+  gap: clamp(4px, 1cqw, 12px);
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 6px;
+  border: 1px solid var(--desk-line);
+  border-radius: 16px;
+  background: linear-gradient(110deg, var(--desk-field), var(--task-soft));
+}
+.office-surface .saved-workspace .library-status button {
+  margin-bottom: 0;
+}
+.office-surface .saved-workspace .library-status [aria-pressed] {
+  height: auto;
+  min-height: 36px;
+  padding: 3px clamp(4px, 1cqw, 12px);
+  border-radius: 11px;
+  border: 1px solid transparent;
+}
+.office-surface .saved-workspace .library-status [aria-pressed='true'] {
+  background: var(--desk-field);
+  border-color: color-mix(in srgb, var(--task-tone) 30%, var(--desk-line));
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--task-tone) 10%, transparent);
+}

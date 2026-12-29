@@ -1,0 +1,26 @@
+import type { ComponentProps, ReactElement } from 'react';
+
+import { cn } from 'cn';
+
+export type PageContainerProps = ComponentProps<'section'>;
+
+/**
+ * The frame of a page: the full width, the responsive padding, and the spacing between its sections.
+ *
+ * A page renders one. Content that renders inside another page — an inline child route, a tab panel — already sits in
+ * that page's container and adds none of its own, while a covering `RouteChildPage` is a surface of its own and
+ * places one inside it.
+ */
+export function PageContainer({
+  className,
+  ...props
+}: PageContainerProps): ReactElement {
+  return (
+    <section
+      data-office-region='page'
+      // Tighter on phones, so the first screen reaches the page's content (mobile.md M1.1).
+      className={cn('w-full min-w-0 space-y-3 p-3 sm:p-4 lg:px-5', className)}
+      {...props}
+    />
+  );
+}

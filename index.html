@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="de-DE">
+  <head>
+    <meta charset="utf-8" />
+    <!-- AI OFFICE vector initials follow the browser's colour mode. -->
+    <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Application change: images load only from this origin and inline
+         data/blob URLs, so text a model writes cannot make the browser send
+         CRM data to another host in an image URL. Report previews in an
+         iframe inherit it; see client/components/safe-image.tsx. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="img-src 'self' data: blob:"
+    />
+    <meta
+      name="theme-color"
+      content="#E8E3DA"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta
+      name="theme-color"
+      content="#241C17"
+      media="(prefers-color-scheme: dark)"
+    />
+    <meta name="description" content="AI OFFICE" />
+    <style>
+      .app-bootstrap-loading {
+        display: flex;
+        min-height: 100svh;
+        width: 100%;
+        align-items: center;
+        justify-content: center;
+        background: #e8e3da;
+        color: #93482f;
+        flex-direction: column;
+        gap: 0.75rem;
+        font:
+          14px system-ui,
+          sans-serif;
+      }
+
+      .app-bootstrap-loading [data-slot='loading-indicator'] {
+        width: 3rem;
+        height: 3rem;
+      }
+      .app-bootstrap-loading .nocobase-loading-orbit {
+        transform-origin: 32px 32px;
+        animation: app-bootstrap-spin 1.1s linear infinite;
+      }
+
+      html,
+      body {
+        margin: 0;
+      }
+
+      @keyframes app-bootstrap-spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      @keyframes app-bootstrap-reveal {
+        to {
+          opacity: 1;
+        }
+      }
+
+      /* Light is the product default; a saved dark choice is applied by the
+         existing native theme initializer. */
+      .dark .app-bootstrap-loading {
+        background: #241c17;
+        color: #e8ac83;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .app-bootstrap-loading .nocobase-loading-orbit {
+          animation: none;
+        }
+      }
+    </style>
+    <title>AI OFFICE</title>
+  </head>
+  <body>
+    <noscript
+      >Bitte aktivieren Sie JavaScript, um AI OFFICE zu öffnen.</noscript
+    >
+    <div id="root">
+      <!--
+        The language is unknown until the client starts, so this placeholder shows no text. A screen reader still
+        perceives it as an indeterminate progress bar, a role it announces in its own language, named after the
+        brand in <title>, which reads the same in every language. The client's localized loading, a polite status,
+        replaces it once the language is ready, so nothing is announced twice.
+      -->
+      <div
+        class="app-bootstrap-loading"
+        role="progressbar"
+        aria-label="AI OFFICE"
+      >
+        <svg
+          data-slot="loading-indicator"
+          viewBox="0 0 64 64"
+          fill="none"
+          aria-hidden="true"
+        >
+          <circle
+            cx="32"
+            cy="32"
+            r="28"
+            stroke="currentColor"
+            stroke-width="2"
+            opacity=".12"
+          />
+          <g class="nocobase-loading-orbit">
+            <path
+              d="M32 4a28 28 0 0 1 28 28"
+              stroke="currentColor"
+              stroke-width="3"
+              stroke-linecap="round"
+            />
+          </g>
+          <g
+            transform="translate(15 17.176475219726562) scale(.34)"
+            fill="currentColor"
+          >
+            <g transform="translate(0 0)">
+              <path
+                d="M4 78 28 10H40L17 78ZM28 10H40L65 78H51ZM17 51H51L56 64H13ZM74 10H89V78H74Z"
+              />
+            </g>
+          </g>
+        </svg>
+      </div>
+    </div>
+    <script type="module" src="/client/index.tsx"></script>
+    <!--
+      This HTML file is a template.
+      If you open it directly in the browser, you will see an empty page.
+
+      You can add webfonts, meta tags, or analytics to this file.
+      The build step will place the bundled scripts into the <body> tag.
+
+      To begin development, run `pnpm dev`.
+      To create a production bundle, run `pnpm build`.
+    -->
+  </body>
+</html>

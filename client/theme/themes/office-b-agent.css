@@ -1,0 +1,534 @@
+.office-agent-workspace {
+  min-width: 0;
+  overflow: clip;
+  border: 1px solid var(--desk-line);
+  border-radius: 22px;
+  background: var(--desk-paper);
+  box-shadow: var(--desk-shadow);
+  overflow-wrap: anywhere;
+}
+
+.office-agent-workspace .office-agent-hero {
+  --scene-deep: color-mix(in srgb, var(--desk-violet) 72%, var(--desk-field));
+  --scene-red: var(--desk-accent);
+  --scene-mid: color-mix(in srgb, var(--desk-violet) 42%, var(--desk-field));
+  --scene-mist: var(--desk-lilac);
+  --scene-gold: color-mix(in srgb, var(--desk-accent) 45%, var(--desk-choice));
+  --scene-pale: var(--desk-field);
+  background: linear-gradient(112deg, var(--desk-lilac), var(--desk-field));
+  color: var(--desk-violet);
+  min-height: 84px;
+  padding-block: 10px;
+  gap: 4px;
+}
+
+.office-agent-workspace .office-agent-hero h3 {
+  margin: 0;
+  font-size: clamp(19px, 2vw, 26px);
+  font-weight: 720;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+}
+
+.office-agent-content {
+  display: grid;
+  gap: 10px;
+  padding: 2px clamp(8px, 1.3vw, 15px) 8px;
+}
+
+.office-agent-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  align-items: start;
+  gap: 12px;
+}
+
+.office-agent-conversation,
+.office-agent-builder {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  justify-items: start;
+  gap: 8px;
+  border: 1px solid var(--desk-line);
+  border-radius: 15px;
+  padding: clamp(8px, 1.15vw, 13px);
+}
+
+.office-agent-conversation {
+  background: linear-gradient(115deg, var(--desk-lilac), var(--desk-field));
+  color: var(--desk-violet);
+}
+
+.office-agent-builder {
+  background: linear-gradient(115deg, var(--desk-choice), var(--desk-field));
+  color: var(--desk-ink);
+}
+
+.office-agent-workspace h4 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 680;
+}
+
+.office-agent-workspace h4 svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+
+.office-agent-builder-heading {
+  display: flex;
+  width: 100%;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 8px;
+}
+
+.office-agent-builder-heading > span {
+  color: var(--desk-rust);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.office-agent-fields {
+  display: grid;
+  width: 100%;
+  gap: 6px;
+}
+
+.office-agent-workspace .office-agent-field {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) 13px;
+  align-items: center;
+  min-width: 0;
+  min-height: 48px;
+  height: auto;
+  gap: 5px;
+  padding: 5px 7px;
+  border: 1px solid var(--desk-line);
+  background: var(--desk-field);
+  color: var(--desk-ink);
+  text-align: start;
+  white-space: normal;
+}
+
+.office-agent-workspace .office-agent-field-copy {
+  display: grid;
+  min-width: 0;
+}
+
+.office-agent-field-copy small {
+  overflow: hidden;
+  color: var(--desk-soft);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.office-agent-workspace .office-agent-field > .office-agent-field-icon {
+  width: 24px;
+  height: 24px;
+  padding: 4px;
+  border-radius: 7px;
+  background: var(--desk-choice);
+  color: var(--desk-rust);
+}
+
+.office-agent-workspace .office-agent-field > .office-agent-field-marker {
+  width: 13px;
+  height: 13px;
+  color: var(--desk-rust);
+}
+
+.office-agent-workspace
+  .office-agent-field:is(:focus-visible, [data-picked='true']) {
+  background: var(--desk-choice);
+  border-color: var(--desk-rust);
+}
+
+@media (hover: hover) {
+  .office-agent-workspace .office-agent-field:hover {
+    background: linear-gradient(110deg, var(--desk-choice), var(--desk-field));
+    border-color: color-mix(in srgb, var(--desk-rust) 55%, var(--desk-line));
+  }
+}
+
+.office-agent-hint {
+  color: var(--desk-soft);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.office-agent-workspace .office-agent-conversation textarea {
+  width: 100%;
+  min-height: 64px;
+  padding: 8px 10px;
+  background: var(--desk-field);
+  color: var(--desk-ink);
+  border: 1px solid color-mix(in srgb, var(--desk-violet) 45%, var(--desk-line));
+  border-radius: 12px;
+}
+.office-agent-workspace .office-agent-builder h4 {
+  color: var(--desk-rust);
+}
+.office-agent-fields {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+}
+@media (min-height: 550px) and (min-width: 760px) {
+  .office-agent-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    padding-block: 6px 3px;
+    background: var(--desk-paper);
+    border-top: 1px solid var(--desk-line);
+  }
+}
+.office-agent-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.office-agent-workspace .office-agent-actions > button,
+.office-agent-workspace .office-agent-builder > .office-agent-open {
+  min-height: 44px;
+  height: auto;
+  padding: 7px 12px;
+}
+
+.office-agent-workspace .office-agent-actions > .office-agent-primary,
+.office-agent-picker .office-agent-primary {
+  background: linear-gradient(
+    115deg,
+    var(--ai-office-surface-assistant-hover),
+    var(--ai-office-surface-assistant-action)
+  );
+  border-color: transparent;
+  border-radius: 12px;
+  color: var(--primary-foreground);
+  min-height: 44px;
+  padding-inline: 16px;
+  font-weight: 680;
+}
+
+.office-agent-workspace .office-agent-actions > .office-agent-primary:hover,
+.office-agent-picker .office-agent-primary:hover {
+  background: linear-gradient(
+    115deg,
+    var(--ai-office-surface-assistant-action),
+    var(--ai-office-surface-assistant-hover)
+  );
+}
+
+.office-agent-workspace button,
+.office-agent-picker button {
+  white-space: normal;
+}
+
+.office-agent-picker {
+  --office-agent-selection: color-mix(
+    in srgb,
+    var(--ai-office-surface-assistant-action) 12%,
+    var(--background)
+  );
+  z-index: 81;
+}
+
+[data-slot='dialog-overlay']:has(+ .office-agent-picker) {
+  z-index: 80;
+}
+
+.office-agent-picker-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.office-agent-picker-title svg {
+  width: 22px;
+  height: 22px;
+  color: var(--ai-office-ai-accent);
+}
+
+.office-agent-picker-body {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+}
+
+.office-agent-option {
+  display: flex;
+  min-height: 44px;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--card);
+  overflow-wrap: anywhere;
+}
+
+.office-agent-option:has([data-checked]),
+.office-agent-option:focus-within,
+.office-agent-option:hover {
+  border-color: color-mix(
+    in srgb,
+    var(--ai-office-surface-assistant-action) 55%,
+    var(--border)
+  );
+  background: var(--office-agent-selection);
+}
+
+@media (max-width: 560px) {
+  .office-agent-picker {
+    max-height: calc(100dvh - 1rem);
+    max-width: calc(100% - 1rem);
+  }
+
+  .office-agent-picker [data-slot='dialog-footer'] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    padding: 8px 12px;
+  }
+
+  .office-agent-picker [data-slot='dialog-footer'] > .office-agent-primary {
+    grid-column: 1 / -1;
+  }
+
+  .office-agent-workspace .office-agent-hero {
+    min-height: 80px;
+    padding: 10px 24% 10px 10px;
+  }
+
+  .office-agent-actions > button {
+    justify-content: center;
+    min-height: 44px;
+    flex: 1 1 44%;
+  }
+
+  .office-agent-actions > .office-agent-primary {
+    flex-basis: 100%;
+  }
+}
+
+.office-agent-picker [data-slot='dialog-header'] {
+  margin: -4px 24px 0 -4px;
+  padding: 12px 14px;
+  border: 1px solid
+    color-mix(in srgb, var(--ai-office-ai-accent) 25%, var(--border));
+  border-radius: 16px 16px 16px 5px;
+  background: linear-gradient(
+    112deg,
+    var(--office-agent-selection),
+    var(--card)
+  );
+}
+.office-agent-picker-title {
+  color: var(--ai-office-ai-accent);
+  letter-spacing: -0.025em;
+  font-weight: 700;
+}
+.office-agent-picker [data-slot='dialog-footer'] > button {
+  min-height: 44px;
+}
+.office-agent-option {
+  cursor: pointer;
+  background: linear-gradient(
+    112deg,
+    var(--card),
+    color-mix(in srgb, var(--background) 44%, var(--card))
+  );
+}
+.office-agent-option:has([data-checked]) {
+  background: linear-gradient(
+    112deg,
+    var(--office-agent-selection),
+    var(--card)
+  );
+  font-weight: 600;
+}
+.office-agent-option:has(:focus-visible) {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .office-agent-option:hover {
+    background: linear-gradient(
+      105deg,
+      var(--office-agent-selection),
+      var(--card) 90%
+    );
+    box-shadow: 0 3px 10px
+      color-mix(in srgb, var(--ai-office-ai-accent) 10%, transparent);
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .office-agent-option {
+    transition:
+      box-shadow 0.16s ease,
+      border-color 0.16s ease;
+  }
+  .office-agent-option > span:last-child {
+    transition: transform 0.16s ease;
+  }
+  .office-agent-option:hover > span:last-child {
+    transform: translateX(2px);
+  }
+}
+@media (max-width: 560px) {
+  .office-agent-picker
+    [data-slot='dialog-footer']:has(> button:nth-child(2):last-child)
+    > .office-agent-primary {
+    grid-column: auto;
+  }
+}
+
+.office-surface #main[data-library] [data-control-id='guide'] {
+  align-self: flex-start;
+  min-height: 40px;
+  padding-inline: 16px;
+  border-radius: 12px;
+  font-weight: 650;
+  color: var(--primary-foreground);
+  background: linear-gradient(
+    112deg,
+    var(--ai-office-surface-assistant-hover),
+    var(--ai-office-surface-assistant-action)
+  );
+}
+.office-surface #main[data-library] [data-control-id='guide']:hover {
+  background: linear-gradient(
+    112deg,
+    var(--ai-office-surface-assistant-action),
+    var(--ai-office-surface-assistant-hover)
+  );
+}
+.office-surface #main[data-library] [data-recipe-progress] {
+  color: var(--ai-office-ai-accent);
+  font-weight: 700;
+}
+.office-surface #main[data-library] .recipe-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.office-surface #main[data-library] .recipe-tools button {
+  min-height: 44px;
+  gap: 7px;
+  padding-inline: 12px;
+}
+.office-surface
+  #main[data-library]
+  [data-guided='true']
+  .recipe-fields
+  [data-slot='collapsible'] {
+  background: transparent;
+  padding: 0;
+}
+.office-surface #main[data-library] .recipe-prompt {
+  padding: 0;
+  margin: 4px 0 10px;
+  height: auto;
+  display: block;
+  min-height: 0;
+  background: transparent;
+}
+.office-surface #main[data-library] .recipe-prompt .guide-hero {
+  min-height: 96px;
+  padding: 14px 31% 14px 16px;
+  border-radius: 17px 17px 17px 5px;
+  border: 1px solid color-mix(in srgb, var(--desk-violet) 22%, var(--desk-line));
+  gap: 6px;
+  overflow-wrap: anywhere;
+  font-size: clamp(17px, 1.5vw, 22px);
+  line-height: 1.2;
+}
+.office-surface #main[data-library] .recipe-prompt .guide-kicker {
+  font-size: 11px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+.office-surface
+  #main[data-library]
+  [data-guided='true']
+  .recipe-fields
+  .recipe-picks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr));
+  gap: 8px;
+}
+.office-surface
+  #main[data-library]
+  [data-guided='true']
+  .recipe-fields
+  .recipe-picks
+  button {
+  display: flex;
+  gap: 8px;
+  padding: 10px 13px;
+  justify-content: space-between;
+  min-height: 48px;
+  text-align: left;
+  height: auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+}
+.office-surface
+  #main[data-library]
+  [data-guided='true']
+  .recipe-fields
+  .recipe-picks
+  button:is(:hover, :focus-visible, [aria-pressed='true']) {
+  background: linear-gradient(
+    112deg,
+    color-mix(in srgb, var(--primary) 14%, var(--paper)),
+    var(--paper)
+  );
+  border-color: var(--primary);
+  color: var(--primary);
+}
+.office-surface
+  #main[data-library]
+  [data-guided='true']
+  [data-control-id='next'] {
+  background: linear-gradient(
+    112deg,
+    var(--ai-office-surface-assistant-hover),
+    var(--ai-office-surface-assistant-action)
+  );
+  color: var(--primary-foreground);
+  gap: 5px;
+}
+@media (max-width: 720px) {
+  .office-surface #main[data-library] [data-guided='true'] .recipe-check {
+    gap: 5px;
+    padding: 9px;
+  }
+  .office-surface
+    #main[data-library]
+    [data-guided='true']
+    .recipe-check
+    > .line {
+    order: -1;
+  }
+  .office-surface
+    #main[data-library]
+    [data-guided='true']
+    .recipe-check
+    [data-recipe-progress] {
+    order: -2;
+  }
+}
+.office-surface #main[data-library] .recipe-prompt .guide-hero .desk-art {
+  width: min(36%, 190px);
+}

@@ -1,0 +1,191 @@
+.guided-office .guide-main.guide-conversation > .guide-hero {
+  min-height: 60px;
+  padding: 8px 22% 8px 12px;
+  margin-block-start: 4px;
+  background: linear-gradient(110deg, var(--desk-lilac), var(--desk-field) 86%);
+}
+.guided-office .guide-main.guide-conversation .guide-hero h2 {
+  margin-block-start: 2px;
+  color: var(--desk-violet);
+  font-size: clamp(17px, 1.65vw, 22px);
+}
+.guided-office .guide-conversation .guide-hero .desk-art {
+  width: 23%;
+  height: 100%;
+}
+.guided-office .guide-conversation .guide-body {
+  gap: 8px;
+}
+.guided-office .guide-conversation .office-progress {
+  padding-block: 4px;
+}
+.guide-conversation .conversation-draft-status {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  padding-block: 6px;
+  color: var(--desk-soft);
+}
+.guide-conversation .conversation-draft-status [role='alert'],
+.guide-conversation .conversation-draft-status ul {
+  flex-basis: 100%;
+}
+.guide-conversation :is(.conversation-message, .guide-name) > label {
+  color: var(--desk-violet);
+  font-size: 13px;
+  font-weight: 650;
+}
+.office-surface[data-workspace] .guide-body form.guide-name,
+.guide-conversation form.conversation-message {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.guide-conversation .conversation-entry {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.guide-conversation .conversation-entry input {
+  flex: 1;
+  min-width: 0;
+  background: var(--desk-field);
+}
+.guide-conversation .conversation-entry button {
+  flex: none;
+  background: linear-gradient(
+    115deg,
+    var(--ai-office-surface-assistant-hover),
+    var(--ai-office-surface-assistant-action)
+  );
+  color: var(--primary-foreground);
+}
+.guide-conversation .guide-body .conversation-replies {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+  background: transparent;
+  border: none;
+  padding: 0;
+  border-radius: 0;
+}
+.guide-conversation .guide-body .conversation-replies > button {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  align-items: center;
+  text-align: start;
+  justify-content: stretch;
+  min-width: 0;
+  height: auto;
+  min-height: 36px;
+  gap: 8px;
+  padding: 6px 10px;
+  color: var(--desk-rust);
+  border: 1px solid var(--desk-line);
+  border-radius: 12px;
+  background: linear-gradient(
+    110deg,
+    var(--desk-choice),
+    var(--desk-field) 78%
+  );
+  white-space: normal;
+}
+.guide-conversation .conversation-replies > button > i {
+  display: grid;
+  place-items: center;
+  height: 22px;
+  width: 22px;
+  border-radius: 50%;
+  font-size: 12px;
+  font-style: normal;
+  background: var(--desk-field);
+  border: 1px solid var(--desk-line);
+}
+.guide-conversation .conversation-replies .guide-command small {
+  display: none;
+}
+.guide-conversation .conversation-replies :is(em, .conversation-reply small) {
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 550;
+  margin-inline-start: 5px;
+  color: var(--desk-rust);
+}
+.guide-conversation
+  .guide-body
+  .conversation-replies
+  > button:is(:hover, :focus-visible) {
+  background: radial-gradient(
+    ellipse at var(--mx, 30%) 45%,
+    var(--desk-choice),
+    var(--desk-field)
+  );
+  border-color: var(--desk-rust);
+}
+.guided-office .conversation-entry textarea#guide-search {
+  flex: 1;
+  min-width: 0;
+  min-height: 42px;
+  max-height: 100px;
+  padding: 10px 12px;
+  line-height: 20px;
+  field-sizing: content;
+  resize: none;
+  border-color: color-mix(in srgb, var(--desk-violet) 45%, var(--desk-line));
+  background: var(--desk-field);
+}
+.guided-office .conversation-replies > button.guide-command,
+.guided-office .conversation-replies > button.conversation-reply {
+  color: var(--desk-violet);
+  background: linear-gradient(
+    112deg,
+    color-mix(in srgb, var(--desk-violet) 9%, var(--desk-field)),
+    var(--desk-field) 86%
+  );
+  border-color: color-mix(in srgb, var(--desk-violet) 21%, var(--desk-line));
+}
+.guided-office .conversation-replies > button:is(:hover, :focus-visible) {
+  color: var(--desk-violet);
+  border-color: var(--desk-violet);
+  background: radial-gradient(
+    ellipse at var(--mx, 30%) var(--my, 50%),
+    color-mix(in srgb, var(--desk-violet) 18%, var(--desk-field)),
+    var(--desk-field)
+  );
+}
+.guided-office
+  .conversation-replies
+  > button:is(.guide-command, .conversation-reply)
+  :is(em, small) {
+  color: var(--desk-violet);
+}
+.guided-office .conversation-replies > button:first-child i,
+.office-surface #f7 .guide-conversation .guide-library .build-chain {
+  color: var(--primary-foreground);
+  background: linear-gradient(
+    115deg,
+    var(--ai-office-surface-assistant-hover),
+    var(--ai-office-surface-assistant-action)
+  );
+}
+.guided-office .conversation-replies em {
+  padding: 2px 6px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--desk-violet) 11%, var(--desk-field));
+}
+@media (min-width: 851px) {
+  .guided-office .guide-conversation .guide-library textarea {
+    min-height: 52px;
+    max-height: 120px;
+    field-sizing: content;
+  }
+  .guided-office .guide-main.guide-conversation .conversation-message {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--desk-field);
+    padding-block: 4px;
+  }
+}

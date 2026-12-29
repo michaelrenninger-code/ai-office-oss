@@ -1,0 +1,170 @@
+/* Style the native composer only. The direct upload input distinguishes it
+   from other portaled mail dialogs and the embedded message body. */
+:is([data-slot='dialog-popup'], section[aria-label]):has(> header):has(
+    > footer
+  ):has(> div > div > input[type='file'][multiple]) {
+  --mail-compose-inset: var(--office-region-inset, 1rem);
+  --mail-compose-action: var(--office-touch-target, 2.75rem);
+  min-inline-size: 0;
+
+  & > header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    flex: none;
+    gap: var(--office-region-gap, 0.75rem);
+    align-items: center;
+    padding-inline: var(--mail-compose-inset);
+    overflow-wrap: anywhere;
+
+    & > button {
+      inline-size: var(--mail-compose-action);
+      block-size: var(--mail-compose-action);
+      margin-inline: 0;
+    }
+  }
+
+  & > div:has(> div > input[type='file'][multiple]) {
+    display: flex;
+    min-inline-size: 0;
+    flex-direction: column;
+    gap: var(--office-region-gap, 0.75rem);
+    padding: var(--office-region-space, 1rem) var(--mail-compose-inset);
+    scroll-padding-block: var(--office-region-space, 1rem);
+    overscroll-behavior: contain;
+
+    & > * {
+      flex-shrink: 0;
+      min-inline-size: 0;
+      margin-block: 0;
+    }
+
+    & > section.rounded-lg.border {
+      order: 0;
+      max-block-size: 15rem;
+      overflow: auto;
+      scroll-padding-block: var(--office-region-gap, 0.75rem);
+    }
+
+    & [role='toolbar'] {
+      padding-inline-end: var(--office-region-gap, 0.75rem);
+    }
+
+    & > div:has(> input[type='file'][multiple]) {
+      display: grid;
+      min-inline-size: 0;
+      gap: var(--office-region-gap, 0.75rem);
+      justify-items: start;
+      border-block-start: 1px solid var(--border);
+      padding-block-start: var(--office-region-gap, 0.75rem);
+
+      & > button {
+        position: static;
+        min-block-size: var(--mail-compose-action);
+        block-size: auto;
+        max-inline-size: 100%;
+        margin: 0;
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+
+      & > ul {
+        display: grid;
+        min-inline-size: 0;
+        inline-size: 100%;
+        gap: 0.5rem;
+
+        & > li {
+          display: grid;
+          min-inline-size: 0;
+          grid-template-columns: minmax(0, 1fr) auto;
+          column-gap: var(--office-region-gap, 0.75rem);
+          row-gap: 0.25rem;
+
+          & > span:first-child {
+            grid-column: 1;
+            grid-row: 1;
+            white-space: normal;
+            overflow-wrap: anywhere;
+          }
+
+          & > span:nth-child(2) {
+            grid-column: 1;
+            grid-row: 2;
+          }
+
+          & > button {
+            grid-column: 2;
+            grid-row: 1 / span 2;
+            inline-size: var(--mail-compose-action);
+            block-size: var(--mail-compose-action);
+          }
+        }
+      }
+    }
+  }
+
+  & > footer {
+    min-inline-size: 0;
+    max-block-size: 35dvh;
+    gap: 0.5rem;
+    overflow: auto;
+    padding-inline: var(--mail-compose-inset);
+    padding-block-end: max(
+      var(--office-region-gap, 0.75rem),
+      env(safe-area-inset-bottom)
+    );
+
+    & > [role='status'] {
+      min-inline-size: 0;
+      flex: 1 1 10rem;
+      overflow-wrap: anywhere;
+    }
+
+    & > button {
+      min-block-size: var(--mail-compose-action);
+      block-size: auto;
+      max-inline-size: 100%;
+      white-space: normal;
+    }
+  }
+}
+
+/* Assignment queue and its portaled dialogs share the neutral control edge.
+   Selected rows, focus, errors and profile suggestions keep their own colors. */
+:is(.mail-desk, .desk-dialog) {
+  --input: color-mix(in oklab, var(--desk-grey), var(--desk-ink) 44%);
+  --desk-line: color-mix(in oklab, var(--desk-grey), var(--desk-ink) 13%);
+}
+
+.mail-desk .desk-queue {
+  & [data-office-assignment-search] {
+    & input,
+    & button {
+      min-block-size: var(--office-touch-target, 2.75rem);
+    }
+  }
+
+  & .desk-grip {
+    min-inline-size: var(--office-touch-target, 2.75rem);
+    margin-inline: 0.25rem;
+  }
+}
+
+@media (max-width: 39.999rem) {
+  .mail-desk > [data-office-region='heading'] > [data-office-region='actions'] {
+    display: grid;
+    inline-size: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+
+    & > div:first-child {
+      grid-column: 1 / -1;
+    }
+
+    & > button {
+      min-inline-size: 0;
+      overflow-wrap: anywhere;
+      line-height: 1.25;
+    }
+  }
+}

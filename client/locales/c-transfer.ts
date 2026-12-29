@@ -1,0 +1,243 @@
+const lines = {
+  title: ['Profil übernehmen', 'Transfer profile', '迁移工作档案'],
+  target: ['Ziel und Name', 'Target and name', '目标与名称'],
+  contents: ['Inhalte', 'Contents', '内容'],
+  dependencies: ['Offene Abhängigkeiten', 'Open dependencies', '未解决的依赖'],
+  review: ['Vergleich und Abschluss', 'Compare and finish', '比较并完成'],
+  name: [
+    'Wie soll das Profil heißen?',
+    'What should the profile be called?',
+    '档案应叫什么名称？',
+  ],
+  scope: ['Arbeitsbereich', 'Workspace', '工作区'],
+  priorSources: ['Vorige Profile', 'Previous profiles', '上一页档案'],
+  moreSources: ['Weitere Profile', 'More profiles', '下一页档案'],
+  noSources: [
+    'Keine passenden Profile. Ändere die Suche.',
+    'No profiles match. Change your search.',
+    '没有匹配的档案。请修改搜索条件。',
+  ],
+  lockedSource: [
+    'Die Quelle gehört zum gespeicherten Entwurf. Starte für eine andere Quelle eine neue Übernahme.',
+    'The source belongs to the saved draft. Start a new transfer for a different source.',
+    '来源已绑定到保存的草稿。如需其他来源，请重新发起迁移。',
+  ],
+  sourceLockedLost: [
+    'Die gespeicherte Quelle ist nicht verfügbar. Der Entwurf bleibt erhalten.',
+    'The saved source is unavailable. The draft is preserved.',
+    '保存的来源不可用。草稿已保留。',
+  ],
+  source: [
+    'Vorlage oder Quellprofil',
+    'Template or source profile',
+    '模板或源档案',
+  ],
+  search: [
+    'Freigegebene Profile suchen',
+    'Search available profiles',
+    '搜索可用档案',
+  ],
+  blank: ['Leer beginnen', 'Start from scratch', '从空白开始'],
+  existing: [
+    'Bestehendes Profil verwenden',
+    'Use an existing profile',
+    '使用现有档案',
+  ],
+  example: ['Beispiel ausprobieren', 'Try an example', '试用示例'],
+  fictional: [
+    'Fiktives Beispiel · Verbindungen inaktiv',
+    'Fictional example · Connections inactive',
+    '虚构示例 · 连接未激活',
+  ],
+  copy: ['Als neues Profil speichern', 'Save as a new profile', '另存为新档案'],
+  update: [
+    'Vorlagenfassung übernehmen',
+    'Apply template revision',
+    '采用模板修订版',
+  ],
+  subscribe: [
+    'Vorlage für spätere Versionsvergleiche abonnieren',
+    'Subscribe for future template comparisons',
+    '订阅模板以比较后续版本',
+  ],
+  design: [
+    'Symbol und Farbe übernehmen',
+    'Copy icon and colour',
+    '复制图标和颜色',
+  ],
+  labels: [
+    'Arten, Rollen und Bezeichnungen',
+    'Types, roles and labels',
+    '类型、角色与标签',
+  ],
+  companies: ['Firmen', 'Companies', '公司'],
+  contacts: ['Kontakte', 'Contacts', '联系人'],
+  structure: [
+    'Unabhängige Strukturkopie',
+    'Independent structure copy',
+    '独立结构副本',
+  ],
+  shared: [
+    'Bestehende Referenzen gemeinsam lesen',
+    'Read existing references in common',
+    '共享读取现有引用',
+  ],
+  readOnly: [
+    'Ausgewählte Referenzen folgen aktuellen Leserechten und können entzogen werden.',
+    'Selected references follow current read permissions and can be withdrawn.',
+    '选定的引用遵循当前读取权限，并可撤销。',
+  ],
+  omitted: ['Ausgelassen', 'Omitted', '已省略'],
+  unsupported: [
+    'Korrespondenz, Anlagen, Kalender, Aufgaben, Abläufe, Verbindungen und Freigaben bleiben deaktiviert.',
+    'Correspondence, attachments, calendars, tasks, workflows, connections and grants stay disabled.',
+    '邮件、附件、日历、任务、流程、连接和授权均保持停用。',
+  ],
+  noSource: [
+    'Bitte eine verfügbare Quelle wählen.',
+    'Select an available source.',
+    '请选择可用来源。',
+  ],
+  noTargets: [
+    'In diesem Arbeitsbereich stehen keine passenden Referenzen zur Verfügung.',
+    'This workspace has no eligible references.',
+    '此工作区没有符合条件的引用。',
+  ],
+  privateSource: [
+    'Dieses Privatprofil steht für die Profilübernahme nicht zur Verfügung.',
+    'This private profile is unavailable for profile transfer.',
+    '此私人档案不可用于档案转移。',
+  ],
+  sourceLost: [
+    'Die Quelle ist nicht mehr verfügbar. Wähle eine freigegebene Quelle.',
+    'The source is unavailable. Select an available source.',
+    '来源已不可用。请选择获准的来源。',
+  ],
+  targetChanged: [
+    'Das Zielprofil wurde inzwischen geändert. Öffne es erneut.',
+    'The target profile has changed. Open it again.',
+    '目标档案已变更。请重新打开。',
+  ],
+  changed: [
+    'Die verfügbare Auswahl hat sich geändert. Prüfe den Vergleich erneut.',
+    'The available selection changed. Review the comparison again.',
+    '可用选项已变更。请重新比较。',
+  ],
+  failure: [
+    'Die Änderung konnte nicht bestätigt werden. Prüfe die Auswahl oder versuche es erneut.',
+    'The change could not be confirmed. Check the selection or retry.',
+    '无法确认更改。请检查选择或重试。',
+  ],
+  loadError: [
+    'Verfügbare Profile konnten nicht geladen werden.',
+    'Available profiles could not be loaded.',
+    '无法加载可用档案。',
+  ],
+  loading: [
+    'Berechtigte Quellen werden geladen',
+    'Loading available sources',
+    '正在加载获准的来源',
+  ],
+  retry: ['Erneut versuchen', 'Try again', '重试'],
+  draft: ['Entwurf speichern', 'Save draft', '保存草稿'],
+  draftSaved: [
+    'Profilentwurf gespeichert. Du kannst hier weiterarbeiten.',
+    'Profile draft saved. You can continue here.',
+    '档案草稿已保存。可在此继续。',
+  ],
+  finish: ['Übernahme bestätigen', 'Confirm transfer', '确认迁移'],
+  next: ['Weiter', 'Next', '下一步'],
+  back: ['Zurück', 'Back', '返回'],
+  cancel: ['Abbrechen', 'Cancel', '取消'],
+  available: ['Bereit', 'Ready', '已就绪'],
+  open: ['Ersatz nötig', 'Replacement needed', '需要替代项'],
+  disabled: ['Deaktiviert', 'Disabled', '已停用'],
+  openOnly: ['Nur offene Punkte', 'Open items only', '仅显示未解决项'],
+  undo: ['Auswahl rückgängig', 'Undo selection', '撤销选择'],
+  required: [
+    'Diese Bezeichnung wird noch verwendet.',
+    'This label is still referenced.',
+    '该标签仍被引用。',
+  ],
+  replace: [
+    'Was soll stattdessen verwendet werden?',
+    'What should be used instead?',
+    '应改用什么？',
+  ],
+  choose: ['Bitte wählen', 'Select', '请选择'],
+  local: ['Bestehendes behalten', 'Keep existing', '保留现有值'],
+  offered: ['Vorlagenwert übernehmen', 'Use template value', '采用模板值'],
+  base: ['Ausgangsfassung', 'Base revision', '基准版本'],
+  current: ['Lokaler Wert', 'Local value', '本地值'],
+  incoming: ['Neue Fassung', 'Offered revision', '新版本'],
+  added: ['Hinzugefügt', 'Added', '已添加'],
+  removed: ['Entfernt', 'Removed', '已移除'],
+  modified: ['Geändert', 'Changed', '已更改'],
+  localOnly: ['Lokal geändert', 'Locally changed', '本地更改'],
+  noChanges: [
+    'Die Vorlagenfassung enthält keine neuen Änderungen.',
+    'There are no new template changes.',
+    '模板版本无新更改。',
+  ],
+  rollback: [
+    'Vor der Bestätigung kannst du zurückgehen oder abbrechen.',
+    'You can go back or cancel before confirming.',
+    '确认前可返回或取消。',
+  ],
+  absence: ['Kein Wert', 'No value', '无值'],
+  yes: ['Ja', 'Yes', '是'],
+  no: ['Nein', 'No', '否'],
+  all: ['Alle wählen', 'Select all', '全选'],
+  none: ['Auswahl entfernen', 'Clear selection', '清除选择'],
+  representative: ['Handelsvertretung', 'Sales representation', '销售代表'],
+  private: [
+    'Privates mit geschützter Akte',
+    'Personal work with a protected case',
+    '含受保护档案的个人工作',
+  ],
+  customers: ['Kundenbetreuung', 'Customer service', '客户服务'],
+  representativeHint: [
+    'Zwei Hersteller · gleichnamige Kunden · getrennte Bestellnummern',
+    'Two manufacturers · customers with the same name · separate order records',
+    '两家制造商 · 同名客户 · 独立订单记录',
+  ],
+  privateHint: [
+    'Hobby und geschützte Akte · getrennte Adressen und Fristen',
+    'Hobby and protected case · separate addresses and deadlines',
+    '爱好与受保护档案 · 独立地址和期限',
+  ],
+  customersHint: [
+    'Gemeinsame Struktur · getrennte Angebote, Produkte und Einheiten',
+    'Shared structure · separate quotes, products and units',
+    '共享结构 · 独立报价、产品和计量单位',
+  ],
+  manufacturerA: ['Hersteller Nord', 'North manufacturer', '北方制造商'],
+  manufacturerB: ['Hersteller Süd', 'South manufacturer', '南方制造商'],
+  orderNumber: ['Bestellnummer', 'Order number', '订单号'],
+  hobby: ['Hobby', 'Hobby', '爱好'],
+  protectedCase: ['Geschützte Akte', 'Protected case', '受保护档案'],
+  deadline: ['Frist', 'Deadline', '期限'],
+  address: ['Adresse', 'Address', '地址'],
+  offer: ['Angebot', 'Quote', '报价'],
+  product: ['Produkt', 'Product', '产品'],
+  salutation: ['Anrede', 'Salutation', '称呼'],
+  unit: ['Einheit', 'Unit', '计量单位'],
+  fieldName: ['Bezeichnung', 'Label', '标签'],
+  fieldIcon: ['Symbol', 'Icon', '图标'],
+  fieldColor: ['Farbe', 'Colour', '颜色'],
+  fieldKind: ['Art', 'Type', '类型'],
+  fieldActive: ['Aktiv', 'Active', '已启用'],
+  fieldRelated: ['Verweise', 'References', '引用'],
+  fieldPresence: ['Vorhanden', 'Presence', '存在'],
+} as const;
+
+export function transferText(language?: string) {
+  const languageIndex = language?.startsWith('en')
+    ? 1
+    : language?.startsWith('zh')
+      ? 2
+      : 0;
+  return (key: keyof typeof lines) => lines[key][languageIndex];
+}
+
+export type TransferText = ReturnType<typeof transferText>;

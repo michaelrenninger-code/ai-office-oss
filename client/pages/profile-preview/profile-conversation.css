@@ -1,0 +1,241 @@
+.desk-sheet .profile-station > button {
+  width: 100%;
+}
+.desk-sheet[data-guided='false'] .profile-native-fields {
+  display: contents;
+}
+.profile-conversation {
+  display: grid;
+  min-width: 0;
+  gap: 0.45rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--desk-violet) 28%, var(--desk-line));
+  border-radius: 1rem;
+  background: linear-gradient(113deg, var(--desk-lilac), var(--desk-field) 94%);
+}
+.profile-question {
+  color: var(--desk-violet);
+  font-weight: 650;
+}
+.profile-compose {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.4rem;
+}
+.profile-compose > button {
+  background: linear-gradient(
+    110deg,
+    var(--ai-office-surface-assistant-action),
+    var(--ai-office-surface-assistant-hover)
+  );
+  color: var(--primary-foreground);
+}
+.profile-answer-type,
+.profile-receipt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+  min-width: 0;
+}
+.profile-answer-type > * {
+  max-width: 100%;
+}
+.profile-options {
+  display: grid;
+  gap: 0.25rem;
+  max-height: 7rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.profile-options button {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  height: auto;
+  min-height: 2rem;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  white-space: normal;
+  text-align: start;
+  color: var(--desk-rust);
+  background: linear-gradient(110deg, var(--desk-choice), var(--desk-field));
+}
+.profile-options button strong {
+  overflow-wrap: anywhere;
+  min-width: 0;
+  font-weight: 600;
+}
+.profile-options button span {
+  font-variant-numeric: tabular-nums;
+  color: var(--desk-soft);
+}
+.profile-options button em {
+  margin-inline-start: auto;
+  font-size: 0.73rem;
+  font-style: normal;
+}
+.profile-options button:enabled:is(:hover, :focus-visible) {
+  background: radial-gradient(
+    circle at var(--mx, 50%) var(--my, 50%),
+    var(--desk-choice),
+    var(--desk-sand)
+  );
+}
+.profile-receipt {
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
+}
+.desk-sheet .profile-station .profile-decisions button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  width: 100%;
+  min-height: 2rem;
+  height: auto;
+  gap: 0.1rem;
+  padding: 0.3rem 0.6rem;
+  font-size: 0.75rem;
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.profile-decisions small {
+  color: var(--desk-soft);
+  font-weight: 400;
+}
+.profile-decisions [aria-current='true'] {
+  border-inline-start: 3px solid var(--desk-violet);
+}
+.profile-desk .desk-sheet[data-guided='true'] {
+  grid-template-columns: minmax(0, 1fr) minmax(13rem, 30%);
+  align-items: stretch;
+  height: max(20rem, calc(100dvh - 12rem));
+}
+.profile-desk .desk-sheet[data-guided='true'] > aside {
+  order: 2;
+  overflow-y: auto;
+  position: static;
+  align-self: stretch;
+  min-height: 0;
+}
+.desk-sheet[data-guided='true'] > aside nav {
+  display: grid;
+  grid-template-columns: 1fr;
+}
+.profile-desk .desk-sheet[data-guided='true'] > [data-slot='card'] {
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 0.4rem;
+  padding: 0.5rem;
+}
+.profile-desk .desk-sheet[data-guided='true'] [data-slot='card-header'] {
+  padding: 0;
+}
+.profile-desk .desk-sheet[data-guided='true'] .profile-dialog-head > div {
+  background: transparent;
+  border: 0;
+  padding: 0.25rem 0.5rem;
+}
+.profile-dialog-head p {
+  margin-bottom: 0.15rem;
+}
+.profile-desk .desk-sheet[data-guided='true'] [data-slot='card-content'] {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  gap: 0.4rem;
+  padding: 0;
+  overflow-y: auto;
+}
+.desk-sheet[data-guided='true'] .profile-native-fields {
+  min-height: 3rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  flex: 1 1 0;
+  padding: 0.5rem;
+}
+.desk-sheet[data-guided='true'] [data-slot='card-content'] > :last-child {
+  flex: 0 0 auto;
+}
+@media (max-width: 760px) {
+  .profile-desk .desk-sheet[data-guided='true'] {
+    height: auto;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .profile-desk .desk-sheet[data-guided='true'] > aside {
+    max-height: 19rem;
+  }
+  .desk-sheet[data-guided='true'] .profile-native-fields {
+    flex: none;
+    max-height: 36dvh;
+  }
+  .desk-sheet[data-guided='true'] nav .profile-decisions button small {
+    display: inline;
+  }
+}
+.desk-sheet[data-guided='true'] .profile-native-fields[hidden] {
+  display: none;
+}
+.profile-desk .desk-sheet[data-guided='true'] .profile-show-fields {
+  align-self: flex-start;
+  white-space: normal;
+  height: auto;
+  min-height: 38px;
+}
+.profile-show-fields[aria-expanded='true'] svg {
+  transform: rotate(90deg);
+}
+.desk-sheet[data-guided='true']
+  .profile-conversation:has(~ .profile-native-fields[hidden]) {
+  padding: clamp(14px, 2vw, 30px);
+  gap: 14px;
+}
+.desk-sheet[data-guided='true'] .profile-options button {
+  min-height: 39px;
+  padding-inline: 10px;
+  gap: 9px;
+  color: var(--desk-violet);
+  background: linear-gradient(
+    112deg,
+    color-mix(in srgb, var(--desk-violet) 9%, var(--desk-field)),
+    var(--desk-field)
+  );
+}
+.desk-sheet[data-guided='true']
+  .profile-options
+  button:is(:hover, :focus-visible) {
+  border-color: var(--desk-violet);
+  background: radial-gradient(
+    ellipse at var(--mx, 50%) var(--my, 50%),
+    color-mix(in srgb, var(--desk-violet) 17%, var(--desk-field)),
+    var(--desk-field)
+  );
+}
+.profile-options button > span {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 22px;
+  height: 22px;
+  color: var(--desk-violet);
+  background: var(--desk-field);
+}
+.profile-options button:has(em) > span {
+  color: var(--primary-foreground);
+  background: var(--desk-violet);
+}
+.profile-decisions button small {
+  font-size: 0.72rem;
+}
+
+/* Preserve the native stations in the live plan. Keep the current decision
+   ahead of its summary on narrow screens and allow ordinary page scrolling. */
+@media (max-width: 760px) {
+  .profile-desk .desk-sheet[data-plan='true'] > aside,
+  .profile-desk .desk-sheet[data-plan='true'] .profile-native-fields {
+    max-height: none;
+    overflow: visible;
+  }
+}

@@ -1,0 +1,9 @@
+/* L08 Black changes only the six ground surfaces of the selected dark world. */
+:root.dark[data-ai-office-color][data-ai-office-color-mode='black'] {
+  --ai-office-surface-navigation: #000000;
+  --ai-office-surface-page: #101010;
+  --ai-office-surface-card: #181818;
+  --ai-office-surface-field: #222222;
+  --ai-office-surface-hover: #292929;
+  --ai-office-surface-selected: #303030;
+}

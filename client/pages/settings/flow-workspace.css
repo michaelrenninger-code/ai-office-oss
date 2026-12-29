@@ -1,0 +1,1607 @@
+.office-surface[data-workspace] {
+  background: var(--ai-office-surface-page);
+  min-height: 100%;
+  min-width: 0;
+  width: 100%;
+  contain: inline-size;
+}
+.office-surface #main[data-workspace] {
+  min-width: 0;
+  max-width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-height: 100dvh;
+  overflow: auto;
+  scroll-padding-bottom: 84px;
+  padding: clamp(12px, 3vw, 40px) clamp(12px, 3vw, 40px) 100px;
+}
+.office-surface #main[data-workspace] #identity {
+  height: auto;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 auto 18px;
+  width: min(100%, 1170px);
+}
+.office-surface #main[data-workspace] #identity > h1.grow {
+  position: static;
+  clip-path: none;
+  display: block;
+  visibility: visible;
+  width: auto;
+  height: auto;
+  font-size: clamp(21px, 2.4vw, 32px);
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+  flex: 1 1 310px;
+}
+.office-surface #main[data-workspace] #identity button#fBadge {
+  color: var(--office-brown);
+  background: var(--active);
+  max-width: min(100%, 330px);
+  width: auto;
+  gap: 9px;
+  height: auto;
+  min-height: 40px;
+  padding: 8px 14px;
+  white-space: normal;
+}
+.office-surface #main[data-workspace] #identity #fBadge span {
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.office-surface #main[data-workspace] #identity #fBadge svg {
+  flex: none;
+}
+.office-surface #main[data-workspace] #content {
+  width: min(100%, 1170px);
+  margin: 0 auto;
+  overflow: visible;
+  padding: 0;
+  flex: none;
+  height: auto;
+}
+.office-surface #main[data-workspace] #content .launches {
+  height: auto;
+  align-items: stretch;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 302px), 1fr));
+}
+.office-surface #main[data-workspace] #content .launches .launch {
+  height: auto;
+  min-height: 0;
+  border: 1px solid transparent;
+  border-radius: 22px;
+  padding: 14px;
+  transition:
+    box-shadow 0.22s ease,
+    background-color 0.22s ease;
+}
+.office-surface #main[data-workspace] #content .launches .launch .launch8 {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 0 6px;
+  gap: 6px;
+  flex: auto;
+}
+.office-surface #main[data-workspace] #content .launch8 .hero {
+  width: 106px;
+  margin: 2px auto;
+}
+.office-surface #main[data-workspace] #content .launch8 .switch8 {
+  min-height: 118px;
+  height: auto;
+  flex: auto;
+  margin: 4px 0;
+}
+.office-surface #main[data-workspace] #content .launch8 :is(.intro8, .guide8) {
+  position: static;
+  font-size: 15px;
+  line-height: 1.45;
+  opacity: 1;
+  gap: 8px;
+}
+.office-surface
+  #main[data-workspace]
+  #content
+  .launch8[aria-expanded='false']
+  .guide8,
+.office-surface
+  #main[data-workspace]
+  #content
+  .launch8[aria-expanded='true']
+  .intro8 {
+  display: none;
+}
+.office-surface #main[data-workspace] #content .launch > .line {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 4px;
+}
+.office-surface #main[data-workspace] #content .launch > .line button {
+  width: 100%;
+  height: 42px;
+  display: flex;
+  gap: 8px;
+  background: transparent;
+}
+.office-surface #main[data-workspace] #content .launch > .line button svg {
+  display: block;
+}
+.office-surface #main[data-workspace] #content .launch > .line button.tint {
+  color: var(--primary-foreground);
+  background: linear-gradient(
+    112deg,
+    var(--ai-office-surface-assistant-hover),
+    var(--ai-office-surface-assistant-action)
+  );
+}
+.office-surface #main[data-workspace] #content .launch > .line button.tint svg {
+  color: inherit;
+  stroke: currentColor;
+  flex: none;
+}
+.office-surface #main[data-workspace] #content .launch8 .hero {
+  align-self: center;
+  aspect-ratio: 1;
+  height: auto;
+}
+.office-surface #main[data-workspace] #content .launch8 .intro8 {
+  height: 100%;
+}
+.office-surface #main[data-workspace] #content .launch8 .intro8 strong {
+  margin-top: auto;
+}
+.office-surface
+  #main[data-workspace]
+  #content
+  .launch
+  > .line
+  button:focus-visible,
+.office-surface #main[data-workspace] #content .launch8:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .office-surface #main[data-workspace] #content .launches .launch:hover {
+    border-color: transparent;
+    background: linear-gradient(
+      145deg,
+      var(--paper),
+      color-mix(in srgb, var(--paper) 82%, var(--violet))
+    );
+  }
+  .office-surface
+    #main[data-workspace]
+    #content
+    .launch
+    > .line
+    button.tint:hover {
+    background: radial-gradient(
+      ellipse 180px 70px at var(--mx, 50%) var(--my, 50%),
+      color-mix(
+        in srgb,
+        var(--ai-office-surface-assistant-action) 90%,
+        var(--primary-foreground)
+      ),
+      var(--ai-office-surface-assistant-hover)
+    );
+    background-color: var(--ai-office-surface-assistant-hover);
+  }
+  .office-surface
+    #main[data-workspace]
+    #content
+    .launch
+    > .line
+    button:not(.tint):hover {
+    background: var(--mist);
+  }
+}
+@media (max-width: 720px) {
+  .office-surface #main[data-workspace] #content .launches .launch .launch8 {
+    display: grid;
+    grid-template-columns: 60px 1fr;
+    grid-template-rows: auto auto;
+    gap: 5px 10px;
+  }
+  .office-surface #main[data-workspace] #content .launch8 .hero {
+    width: 60px;
+    grid-row: 1/3;
+  }
+  .office-surface #main[data-workspace] #content .launch8 .switch8 {
+    min-height: 0;
+    margin: 0;
+  }
+  .office-surface #main[data-workspace] #content .launch8 .intro8 {
+    font-size: 14px;
+    gap: 4px;
+  }
+  .office-surface #main[data-workspace] #content .launch8 .intro8 strong {
+    margin-top: 2px;
+  }
+  .office-surface #main[data-workspace] #content .launch > .line {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .office-surface #main[data-workspace] #content .launch > .line button {
+    font-size: 13px;
+    padding: 6px;
+    white-space: normal;
+    min-inline-size: 0;
+  }
+  .office-surface #main[data-workspace] #content .launch8 .guideRow8 {
+    padding-block: 4px;
+  }
+  .office-surface #main[data-workspace] #content .launch8 .guideRow8 small {
+    display: block;
+    font-size: 12px;
+  }
+  .office-surface #main[data-workspace] #identity {
+    justify-content: start;
+  }
+}
+@media (max-width: 360px) {
+  .office-surface #main[data-workspace] #content .launch > .line {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .office-surface #main[data-workspace] #content .launch > .line button {
+    justify-content: flex-start;
+    padding-inline: 12px;
+    text-align: start;
+  }
+}
+
+.office-surface[data-workspace] #f7 .workspace-profile {
+  max-width: 22vw;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+  color: var(--office-brown);
+  font-weight: 600;
+}
+.office-surface[data-workspace] .guide-body .guide-name {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.office-surface[data-workspace] .guide-body .guide-name input {
+  min-width: 0;
+  flex: 1 1 210px;
+  border-color: color-mix(in srgb, var(--desk-violet) 38%, var(--desk-line));
+}
+@media (max-width: 720px) {
+  .office-surface #main[data-workspace] #content .launch8 .hero {
+    height: 60px;
+  }
+  .office-surface #main[data-workspace] #content .launch8 .intro8 {
+    height: auto;
+  }
+  .office-surface[data-workspace] #f7 .workspace-profile {
+    display: none;
+  }
+}
+@media (max-width: 850px) {
+  .office-surface[data-workspace] #f7 .guide-modes {
+    flex: none;
+    margin-block: 7px;
+  }
+  .office-surface[data-workspace] #f7 .guided-office {
+    flex: 1 1 auto;
+  }
+}
+/* Both entry points share this toolbar. The page-level height on
+   .office-settings otherwise leaves the manual form no room to scroll. */
+.office-surface #f7[data-page8='flow'] > .office-island:has(> .guide-modes) {
+  flex: none;
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+}
+.office-surface[data-workspace] #f7[data-page8='flow'] {
+  height: 100%;
+  min-height: 0;
+  padding-bottom: 68px;
+  justify-content: flex-start;
+}
+
+.office-surface[data-workspace] .saved-workspace {
+  container: saved / inline-size;
+  height: 100%;
+  min-height: 0;
+  max-height: 100dvh;
+  width: 100%;
+  overflow: auto;
+  scroll-padding: 20px;
+  --task-tone: var(--desk-violet);
+  --task-soft: color-mix(in srgb, var(--task-tone) 9%, var(--desk-field));
+  --task-rule: color-mix(in srgb, var(--desk-line) 75%, transparent);
+  background: radial-gradient(
+    ellipse at 12% 0%,
+    color-mix(in srgb, var(--task-tone) 5%, transparent),
+    transparent 55%
+  );
+}
+.office-surface .saved-workspace[data-kind='automation'] {
+  --task-tone: var(--office-brown);
+}
+.saved-workspace .task-wrap {
+  margin: auto;
+  max-width: 1180px;
+  padding: clamp(16px, 3cqw, 38px) clamp(14px, 3.8cqw, 48px) 60px;
+}
+.saved-workspace
+  :is(.task-head, .task-tabs, .task-line, .task-filters, .task-search) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.saved-workspace .task-head {
+  gap: 10px;
+}
+.saved-workspace .task-art {
+  background: url('./office-ways.png') no-repeat;
+  background-size: 300% 100%;
+  width: 60px;
+  aspect-ratio: 1;
+  flex: none;
+}
+.saved-workspace .task-head h1 {
+  flex: 1;
+  min-width: 0;
+}
+.saved-workspace .task-head h1 button {
+  font-size: clamp(21px, 3.15cqw, 34px);
+  line-height: 1.13;
+  font-weight: 720;
+  letter-spacing: -0.043em;
+  height: auto;
+  white-space: normal;
+  text-align: start;
+  padding: 5px 0;
+  max-width: 100%;
+  background: transparent;
+}
+.saved-workspace .task-head h1 button svg {
+  color: var(--task-tone);
+  width: 20px;
+  height: 20px;
+}
+.saved-workspace .task-head #fBadge {
+  max-width: 32%;
+  color: var(--desk-accent);
+  background: var(--desk-choice);
+  border-radius: 12px;
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+}
+.saved-workspace .task-head #fBadge span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.saved-workspace .task-tabs {
+  flex-wrap: wrap;
+  margin: 18px 0 24px;
+  border-bottom: 1px solid var(--desk-line);
+  gap: 18px;
+}
+.saved-workspace .task-tabs [aria-pressed] {
+  height: 46px;
+  border-radius: 0;
+  padding: 0 3px;
+  box-shadow: none;
+  background: none;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  color: var(--muted-foreground);
+}
+.saved-workspace .task-tabs [aria-pressed='true'] {
+  border-bottom-color: var(--task-tone);
+  color: var(--task-tone);
+  font-weight: 650;
+}
+.saved-workspace .task-tabs small,
+.saved-workspace .task-nav small {
+  border-radius: 8px;
+  font-size: 12px;
+  line-height: 1.65;
+  min-width: 21px;
+  text-align: center;
+  background: color-mix(in srgb, currentColor 8%, transparent);
+  font-variant-numeric: tabular-nums;
+}
+.saved-workspace .task-tabs button:last-child {
+  margin-left: auto;
+  margin-bottom: 6px;
+  border-radius: 12px;
+}
+.saved-workspace .task-layout {
+  display: grid;
+  grid-template-columns: minmax(192px, 23%) minmax(0, 1fr);
+  gap: clamp(18px, 3.2cqw, 44px);
+  align-items: start;
+}
+.saved-workspace .task-nav {
+  display: grid;
+  gap: 5px;
+  position: sticky;
+  top: 15px;
+}
+.saved-workspace .task-nav button {
+  display: flex;
+  justify-content: start;
+  padding: 11px 10px;
+  gap: 9px;
+  min-width: 0;
+  width: 100%;
+  text-align: left;
+  white-space: normal;
+  height: auto;
+  border-radius: 13px;
+  font-size: 13px;
+}
+.saved-workspace .task-nav button span {
+  flex: 1;
+}
+.saved-workspace .task-nav button[aria-pressed='true'] {
+  color: var(--task-tone);
+  background: var(--task-soft);
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--task-tone) 18%, transparent);
+}
+.saved-workspace .task-results {
+  min-width: 0;
+}
+.saved-workspace .task-results:only-child {
+  grid-column: 1/-1;
+}
+.saved-workspace .task-filters {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.saved-workspace .task-search {
+  min-width: min(100%, 14rem);
+  position: relative;
+  flex: 1;
+}
+.saved-workspace .task-search svg {
+  position: absolute;
+  left: 13px;
+  width: 16px;
+  pointer-events: none;
+  color: var(--muted-foreground);
+}
+.saved-workspace .task-filters :is(input, [data-slot='select-trigger']) {
+  height: 39px;
+  border-radius: 12px;
+  background: var(--desk-field);
+  border: 1px solid var(--desk-line);
+  font-size: 14px;
+}
+.saved-workspace .task-search input {
+  padding-left: 38px;
+}
+.saved-workspace .task-filters [data-slot='field'] {
+  max-width: 48%;
+  min-width: 0;
+}
+.saved-workspace .task-mobile {
+  display: none;
+}
+.saved-workspace .task-group {
+  margin: 22px 0;
+}
+.saved-workspace .task-group:first-child {
+  margin-top: 0;
+}
+.saved-workspace .task-group h2 {
+  margin-bottom: 9px;
+  font-size: 16px;
+  letter-spacing: -0.02em;
+  font-weight: 650;
+}
+.saved-workspace .task-stack {
+  border: 1px solid var(--task-rule);
+  border-radius: 19px;
+  overflow: hidden;
+  background: var(--desk-field);
+  box-shadow: 0 5px 16px color-mix(in srgb, var(--foreground) 3%, transparent);
+}
+.saved-workspace .task-stack article + article {
+  border-top: 1px solid var(--task-rule);
+}
+.saved-workspace .task-line {
+  padding: 16px 18px;
+  gap: 14px;
+  flex-wrap: wrap;
+  transition: background 0.16s;
+}
+.saved-workspace .task-line:has([aria-expanded='true']) {
+  background: linear-gradient(108deg, var(--task-soft), transparent);
+}
+.saved-workspace .task-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  background: linear-gradient(
+    145deg,
+    var(--desk-choice),
+    color-mix(in srgb, var(--desk-accent) 15%, var(--desk-field))
+  );
+  color: var(--desk-accent);
+}
+.saved-workspace .task-icon svg {
+  width: 21px;
+  height: 21px;
+  stroke-width: 1.7;
+}
+.saved-workspace .task-name {
+  flex: 1 1 190px;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.saved-workspace .task-name h3 button {
+  min-height: 44px;
+  height: auto;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  justify-content: start;
+  text-align: start;
+  border: 0;
+  border-radius: 4px;
+  padding: 0;
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: -0.018em;
+  background: transparent;
+}
+.saved-workspace .task-name h3 svg {
+  color: var(--muted-foreground);
+  transition: transform 0.2s;
+}
+.saved-workspace .task-name [aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+.saved-workspace .task-name p {
+  color: var(--muted-foreground);
+  font-size: 13px;
+  margin-top: 3px;
+}
+.saved-workspace .task-name .task-active {
+  color: var(--desk-accent);
+  font-weight: 650;
+}
+.saved-workspace button[data-design] {
+  color: var(--desk-violet);
+  background: color-mix(in srgb, var(--desk-violet) 9%, var(--desk-field));
+  border-radius: 12px;
+  min-height: 44px;
+  height: auto;
+  white-space: normal;
+  font-size: 14px;
+}
+.saved-workspace button[data-design]:is(:hover, :focus-visible) {
+  color: var(--primary-foreground);
+  background: linear-gradient(
+    115deg,
+    var(--ai-office-surface-assistant-hover),
+    var(--ai-office-surface-assistant-action)
+  );
+}
+.saved-workspace .task-detail {
+  padding: 16px 20px 20px;
+  border-top: 1px solid var(--task-rule);
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.saved-workspace .task-detail h4 {
+  font-weight: 650;
+  margin-top: 12px;
+}
+.saved-workspace .task-detail ol {
+  list-style: decimal;
+  padding-left: 22px;
+  margin: 12px 0;
+}
+.saved-workspace .task-detail li {
+  padding-left: 4px;
+  margin: 6px 0;
+}
+.saved-workspace .task-detail li::marker {
+  font-weight: 650;
+  color: var(--desk-accent);
+}
+.saved-workspace .task-detail small {
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+.saved-workspace .task-detail > p + div {
+  margin-top: 12px;
+}
+.saved-workspace .task-line [data-flow-state]:has(.r-advice) {
+  order: 4;
+  flex: 1 0 100%;
+}
+.saved-workspace .task-line [data-flow-state] {
+  font-size: 13px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.saved-workspace .task-line [data-flow-state] p {
+  max-width: 54ch;
+}
+.saved-workspace .task-line .r-advice button {
+  height: auto;
+  white-space: normal;
+}
+@container saved (max-width: 800px) {
+  .saved-workspace .task-layout {
+    display: block;
+  }
+  .saved-workspace .task-nav {
+    display: none;
+  }
+  .saved-workspace .task-mobile {
+    display: block;
+  }
+  .saved-workspace .task-filters {
+    flex-wrap: wrap;
+  }
+  .saved-workspace .task-search {
+    flex-basis: 100%;
+  }
+  .saved-workspace .task-filters [data-slot='field'] {
+    flex: 1 1 242px;
+    max-width: 100%;
+  }
+  .saved-workspace .task-line {
+    padding: 14px;
+    gap: 10px;
+  }
+}
+@container saved (max-width: 550px) {
+  .saved-workspace .task-head {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .saved-workspace .task-head h1 {
+    flex: 1 1 calc(100% - 100px);
+  }
+  .saved-workspace .task-head #fBadge {
+    max-width: 78%;
+    margin-left: auto;
+  }
+  .saved-workspace .task-art {
+    width: 40px;
+  }
+  .saved-workspace .task-tabs {
+    margin: 8px 0 15px;
+    gap: 9px;
+    flex-wrap: wrap;
+  }
+  .saved-workspace .task-tabs button[aria-pressed] {
+    font-size: 13px;
+    gap: 4px;
+    padding: 0;
+  }
+  .saved-workspace .task-name {
+    flex: 1 1 120px;
+  }
+  .saved-workspace .task-name h3 button {
+    font-size: 15px;
+  }
+  .saved-workspace .task-icon {
+    width: 33px;
+    height: 33px;
+    border-radius: 11px;
+  }
+  .saved-workspace .task-icon svg {
+    width: 18px;
+    height: 18px;
+  }
+  .saved-workspace .task-line [data-flow-state] {
+    order: 4;
+    flex-basis: 100%;
+  }
+  .saved-workspace button[data-design] span,
+  .saved-workspace .task-tabs button:last-child span {
+    display: none;
+  }
+  .saved-workspace button[data-design] {
+    width: 36px;
+    padding: 0;
+  }
+  .saved-workspace .task-line:has(.task-setup) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .saved-workspace .task-line:has(.task-setup) button[data-design] {
+    grid-column: 1 / -1;
+    width: 100%;
+    padding: 8px;
+  }
+  .saved-workspace .task-line:has(.task-setup) button[data-design] span {
+    display: inline;
+  }
+  .saved-workspace .task-detail {
+    padding: 14px;
+  }
+}
+
+/* Shared pointer coordinates come from officeHover, as on the launch cards. */
+.office-surface[data-workspace] .saved-workspace .task-head #fBadge {
+  min-height: 36px;
+  color: var(--office-brown);
+  padding: 6px 12px;
+}
+.office-surface .saved-workspace .task-head h1 button,
+.office-surface .saved-workspace .task-name h3 button {
+  background: transparent;
+  box-shadow: none;
+}
+.office-surface .saved-workspace .task-tabs [aria-pressed='true'] {
+  color: var(--task-tone);
+  background: transparent;
+  border-bottom-color: var(--task-tone);
+}
+.saved-workspace .task-art,
+.saved-workspace .task-icon,
+.saved-workspace .task-stack {
+  transition:
+    transform 0.23s ease,
+    box-shadow 0.22s ease,
+    border-color 0.22s ease;
+}
+.saved-workspace .task-stack {
+  background: linear-gradient(
+    114deg,
+    var(--desk-field) 45%,
+    color-mix(in srgb, var(--task-tone) 3%, var(--desk-field))
+  );
+}
+.office-surface .saved-workspace .task-nav button[aria-pressed='true'] {
+  background: linear-gradient(
+    110deg,
+    color-mix(in srgb, var(--task-tone) 14%, var(--desk-field)),
+    var(--desk-field)
+  );
+  color: var(--task-tone);
+  border-color: color-mix(in srgb, var(--task-tone) 32%, var(--desk-line));
+  box-shadow: 0 3px 8px color-mix(in srgb, var(--task-tone) 6%, transparent);
+}
+.office-surface .saved-workspace .task-line [data-design] {
+  color: var(--desk-violet);
+  background: linear-gradient(
+    108deg,
+    color-mix(in srgb, var(--desk-violet) 12%, var(--desk-field)),
+    color-mix(in srgb, var(--desk-violet) 5%, var(--desk-field))
+  );
+  border: 1px solid color-mix(in srgb, var(--desk-violet) 14%, transparent);
+}
+.saved-workspace .task-line [data-compact] label {
+  gap: 10px;
+  font-size: 13px;
+}
+.saved-workspace .task-line [role='switch'] {
+  width: 34px;
+  height: 20px;
+  display: inline-flex;
+  justify-content: flex-start;
+  padding: 0 2px;
+}
+.saved-workspace .task-line [role='switch'] [data-slot='switch-thumb'] {
+  width: 14px;
+  height: 14px;
+  translate: 0;
+}
+.saved-workspace
+  .task-line
+  [role='switch'][aria-checked='true']
+  [data-slot='switch-thumb'] {
+  translate: 14px;
+}
+.office-surface .saved-workspace :is(button, input, select):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.office-surface .saved-workspace [data-design]:focus-visible {
+  color: var(--primary-foreground);
+  background: linear-gradient(
+    112deg,
+    var(--ai-office-surface-assistant-hover),
+    var(--ai-office-surface-assistant-action)
+  );
+  outline-color: var(--ring);
+}
+@media (hover: hover) and (pointer: fine) {
+  .saved-workspace .task-head:has(h1 button:hover) .task-art {
+    transform: translateY(-2px) rotate(-5deg);
+  }
+  .saved-workspace .task-stack:has(.task-line:hover),
+  .saved-workspace .task-stack:focus-within {
+    border-color: var(--task-rule);
+    box-shadow: 0 8px 26px color-mix(in srgb, var(--task-tone) 9%, transparent);
+  }
+  .saved-workspace .task-line:hover {
+    background:
+      radial-gradient(
+        ellipse 280px 115px at var(--mx, 50%) var(--my, 50%),
+        color-mix(in srgb, var(--task-tone) 14%, transparent),
+        transparent
+      ),
+      linear-gradient(125deg, var(--desk-field), var(--task-soft));
+  }
+  .saved-workspace .task-line:hover .task-icon {
+    transform: translateY(-2px) scale(1.05);
+  }
+  .office-surface .saved-workspace .task-line button[data-design]:hover {
+    color: var(--primary-foreground);
+    background: radial-gradient(
+      ellipse 180px 70px at var(--mx, 50%) var(--my, 50%),
+      color-mix(
+        in srgb,
+        var(--ai-office-surface-assistant-action) 90%,
+        var(--primary-foreground)
+      ),
+      var(--ai-office-surface-assistant-hover)
+    );
+    box-shadow: 0 4px 14px
+      color-mix(in srgb, var(--desk-violet) 18%, transparent);
+  }
+  .office-surface
+    .saved-workspace
+    :is(.task-nav, .task-tabs, .task-head)
+    button:hover {
+    background: radial-gradient(
+      ellipse 180px 70px at var(--mx, 50%) var(--my, 50%),
+      var(--task-soft),
+      transparent
+    );
+    color: var(--task-tone);
+  }
+}
+@media (pointer: coarse) {
+  .saved-workspace
+    :is(
+      button,
+      .task-line button[data-design],
+      .task-line .task-name button,
+      .task-filters [data-slot='select-trigger']
+    ) {
+    min-height: 44px;
+  }
+  .saved-workspace .task-line button[data-design] {
+    min-width: 44px;
+  }
+  .saved-workspace .task-line button[role='switch'] {
+    min-height: 20px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .saved-workspace
+    :is(button, .task-icon, .task-art, .task-stack, .task-line, svg) {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+/* The proposal stays distinct from committed steps until the comparison is accepted. */
+.guided-office .plan-tracker {
+  padding: 12px;
+  margin: 4px 0 10px 24px;
+  border-radius: 16px;
+  background: linear-gradient(124deg, var(--desk-lilac), var(--desk-field));
+  border: 1px solid color-mix(in srgb, var(--desk-violet) 18%, var(--desk-line));
+}
+.guided-office .plan-tracker [role='status'] {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--desk-violet);
+  font-size: 12px;
+  margin: 0 2px 6px;
+  gap: 4px;
+}
+.guided-office .plan-tracker .plan-line {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) 14px;
+  align-items: center;
+  gap: 8px;
+  height: auto;
+  min-height: 44px;
+  width: 100%;
+  padding: 7px;
+  border-radius: 10px;
+  color: var(--foreground);
+  text-align: left;
+  white-space: normal;
+}
+.guided-office .plan-tracker .plan-line b {
+  font-size: 13px;
+  font-weight: 650;
+}
+.guided-office .plan-tracker .plan-line small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+}
+.guided-office .plan-line svg {
+  width: 16px;
+  height: 16px;
+  color: var(--desk-rust);
+}
+.guided-office .plan-line[data-ready='true'] svg:first-child {
+  color: var(--desk-violet);
+}
+.guided-office .plan-tracker button.plan-line:is(:hover, :focus-visible) {
+  background: radial-gradient(
+    circle at var(--mx, 50%) var(--my, 50%),
+    var(--desk-field),
+    var(--desk-lilac)
+  );
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--desk-violet) 12%, transparent);
+}
+.guided-office .guide-timeline li:has(.plan-tracker)::before {
+  top: 26px;
+  height: 100%;
+}
+.guided-office
+  .guide-timeline
+  li[data-ready='true']
+  .desk-node[data-current='false'] {
+  background: var(--desk-choice);
+  color: var(--desk-rust);
+}
+.guided-office .guide-timeline li:has(.plan-tracker) .guide-detail {
+  display: none;
+}
+.guided-office .guide-timeline li:has(.plan-tracker) .office-path {
+  display: none;
+}
+.guided-office .guide-answer fieldset:focus-within {
+  border-radius: 14px;
+  box-shadow: 0 0 0 4px var(--desk-lilac);
+}
+.office-surface [data-flow-state] .state-review {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 14px 0 0;
+  padding: clamp(14px, 2vw, 22px);
+  border: 1px solid color-mix(in srgb, var(--desk-violet) 21%, var(--desk-line));
+  border-radius: 18px;
+  background: linear-gradient(120deg, var(--desk-lilac), var(--desk-field) 80%);
+  color: var(--foreground);
+  text-align: left;
+  white-space: normal;
+  line-height: 1.45;
+}
+.office-surface .state-review .state-review-head,
+.office-surface .state-route,
+.office-surface .state-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.office-surface .state-review .state-review-head {
+  flex-wrap: nowrap;
+  gap: 14px;
+}
+.office-surface .state-review-head > span {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+  background: var(--desk-field);
+  color: var(--desk-violet);
+}
+.office-surface .state-review-head strong {
+  font-size: 17px;
+  font-weight: 680;
+  letter-spacing: -0.02em;
+}
+.office-surface .state-review-head p {
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+.office-surface .state-route {
+  color: var(--muted-foreground);
+  font-size: 13px;
+  font-weight: 600;
+}
+.office-surface .state-route span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.office-surface .state-route svg {
+  width: 16px;
+  height: 16px;
+}
+.office-surface .state-route [data-current='true'] {
+  color: var(--desk-violet);
+}
+.office-surface .state-proof {
+  background: var(--desk-field);
+  border-radius: 12px;
+  padding: 12px 15px;
+  display: grid;
+  gap: 4px;
+}
+.office-surface .state-proof strong {
+  color: var(--desk-rust);
+}
+.office-surface .state-proof[data-passed='true'] strong {
+  color: var(--desk-violet);
+}
+.office-surface .state-actions {
+  border-top: 1px solid var(--desk-line);
+  padding-top: 12px;
+  justify-content: flex-end;
+}
+.office-surface .state-review .state-actions button {
+  height: auto;
+  min-height: 44px;
+  white-space: normal;
+  line-height: 1.3;
+  border-radius: 12px;
+  padding: 9px 14px;
+  font-size: 14px;
+}
+.office-surface .state-review .state-actions button[hidden] {
+  display: none;
+}
+.office-surface .state-review .state-actions [data-review-revision] {
+  order: 1;
+}
+.office-surface :is(#f7 #sheet7, .state-review)
+  .state-actions
+  :is([data-review-revision], [data-confirm-state]):enabled {
+  background: linear-gradient(
+    112deg,
+    var(--ai-office-surface-assistant-action, var(--primary)),
+    var(--desk-violet, var(--ai-office-surface-assistant-action, var(--primary)))
+  );
+  color: var(--primary-foreground);
+  border: 1px solid transparent;
+  box-shadow: 0 3px 8px color-mix(in srgb, var(--desk-violet, var(--ai-office-surface-assistant-action, var(--primary))) 14%, transparent);
+}
+.office-surface :is(#f7 #sheet7, .state-review)
+  .state-actions
+  :is([data-review-revision], [data-confirm-state]):enabled:is(
+    :hover,
+    :focus-visible
+  ) {
+  background: radial-gradient(
+    circle at var(--mx, 50%) var(--my, 50%),
+    var(--ai-office-surface-assistant-hover, var(--primary)),
+    var(--desk-violet, var(--ai-office-surface-assistant-action, var(--primary)))
+  );
+}
+.saved-workspace .task-detail .saved-path {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 14px;
+  display: grid;
+  gap: 0;
+}
+.saved-workspace .task-detail .saved-path li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 0;
+  position: relative;
+  padding: 6px 0 12px;
+  min-width: 0;
+}
+.saved-workspace .saved-path li:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 16px;
+  inset-block: 32px -8px;
+  border-left: 1px solid var(--desk-line);
+}
+.saved-workspace .saved-path li > span {
+  display: grid;
+  place-items: center;
+  flex: none;
+  position: relative;
+  background: var(--desk-choice);
+  color: var(--desk-rust);
+  width: 32px;
+  height: 32px;
+  border-radius: 11px;
+}
+.saved-workspace .saved-path li[data-agent='true'] > span {
+  background: var(--desk-lilac);
+  color: var(--desk-violet);
+}
+.saved-workspace .saved-path li svg {
+  width: 17px;
+  height: 17px;
+}
+.saved-workspace .saved-path p,
+.saved-workspace .saved-brief p {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+  margin: 3px 0;
+  color: var(--desk-soft);
+}
+.saved-workspace .saved-brief {
+  margin: 0 0 16px;
+}
+.saved-workspace .saved-brief .brief-toggle {
+  color: var(--desk-rust);
+  cursor: pointer;
+  font-weight: 600;
+}
+.saved-workspace .task-detail > div.flex {
+  padding-top: 12px;
+  border-top: 1px solid var(--task-rule);
+}
+.saved-workspace .task-detail > div.flex > button {
+  height: auto;
+  min-height: 38px;
+  white-space: normal;
+  font-size: 13px;
+  border-radius: 11px;
+}
+@container saved (max-width:510px) {
+  .saved-workspace .state-actions button {
+    width: 100%;
+  }
+  .saved-workspace
+    .state-actions
+    button:not([data-review-revision]):not([data-confirm-state]) {
+    order: 2;
+  }
+  .saved-workspace .task-detail > div.flex > button {
+    flex: 1 1 144px;
+    justify-content: start;
+  }
+}
+.guided-office .guide-composer > .guided-shortcuts {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  gap: 7px;
+  box-shadow: none;
+}
+.guided-office .guide-composer > .guided-shortcuts button {
+  height: auto;
+  min-height: 36px;
+  white-space: normal;
+  border-radius: 12px;
+  padding: 8px 12px;
+  color: var(--desk-rust);
+  border: 1px solid var(--desk-line);
+  background: linear-gradient(115deg, var(--desk-choice), var(--desk-field));
+}
+.guided-office
+  .guide-composer
+  > .guided-shortcuts
+  button:is(:hover, :focus-visible, [aria-pressed='true']) {
+  background: radial-gradient(
+    circle at var(--mx, 50%) var(--my, 50%),
+    var(--desk-field),
+    var(--desk-choice)
+  );
+  border-color: var(--desk-rust);
+  color: var(--desk-rust);
+}
+.guided-office .plan-help {
+  font-size: 13px;
+  color: var(--desk-soft);
+}
+.guided-office .plan-help .brief-toggle {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--desk-violet);
+}
+.guided-office .plan-help p {
+  margin-block: 8px;
+}
+.guided-office .plan-next {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-top: 8px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--desk-lilac);
+  color: var(--desk-violet);
+  font-size: 13px;
+}
+.guided-office .plan-next svg {
+  flex: none;
+  width: 18px;
+}
+.guided-office .guide-timeline:has(.plan-tracker) .desk-row:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.guided-office .guide-answer fieldset[data-agent] {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--desk-line);
+  border-radius: 16px;
+  margin-block: 14px;
+  background: linear-gradient(
+    123deg,
+    var(--desk-choice),
+    var(--desk-field) 60%
+  );
+}
+.guided-office .guide-answer fieldset[data-agent='true'] {
+  background: linear-gradient(123deg, var(--desk-lilac), var(--desk-field) 60%);
+}
+.guided-office .guide-answer fieldset[data-agent] legend {
+  font-weight: 680;
+  background: var(--desk-field);
+  border: 1px solid var(--desk-line);
+  border-radius: 12px;
+  padding: 4px 10px;
+  color: var(--desk-rust);
+}
+.guided-office .guide-answer fieldset[data-agent='true'] legend {
+  color: var(--desk-violet);
+}
+.guided-office .guide-answer fieldset[data-agent] label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+.guided-office .guide-answer fieldset[data-agent] [data-slot='field'] {
+  max-width: 100%;
+  width: 100%;
+  min-width: 0;
+}
+.guided-office
+  .guide-answer
+  fieldset[data-agent]
+  :is(input, textarea, [data-slot='select-trigger']) {
+  background: var(--desk-field);
+  font-weight: 400;
+}
+.office-surface .saved-workspace .trial-section h5 svg {
+  width: 30px;
+  height: 30px;
+}
+.saved-workspace .task-line [data-flow-state] .state-review > p {
+  max-width: 100%;
+}
+
+.office-surface :is(.plan-help, .saved-brief) button.brief-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  border-radius: 10px;
+  padding: 5px 8px;
+  font-size: 13px;
+  background: transparent;
+  white-space: normal;
+}
+.office-surface
+  :is(.plan-help, .saved-brief)
+  button.brief-toggle:is(:focus-visible, :hover) {
+  background: var(--desk-field);
+  box-shadow: inset 0 0 0 1px var(--desk-line);
+}
+.office-surface button.brief-toggle svg {
+  width: 16px;
+  height: 16px;
+}
+.office-surface button.brief-toggle[aria-expanded='true'] svg {
+  transform: rotate(90deg);
+}
+
+/* Keep the question and the decision history in view on short laptops. */
+.office-surface[data-workspace]
+  #f7[data-page8='flow']:has(.guided-office:not([style*='display: none'])) {
+  padding-bottom: 4px;
+}
+.office-surface[data-workspace] #f7 .crumb8 {
+  gap: 7px;
+}
+.office-surface[data-workspace] #f7 .return8 {
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.guided-office .developer-log {
+  flex: none;
+  max-height: clamp(68px, 13dvh, 132px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  border-radius: 12px;
+  margin-block: 6px;
+  background: linear-gradient(
+    115deg,
+    color-mix(in srgb, var(--desk-violet) 9%, var(--desk-field)),
+    var(--desk-field)
+  );
+  padding: 6px 10px;
+  font-size: 13px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.guided-office .developer-log > div {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding-block: 3px;
+}
+.guided-office .developer-log svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+.guided-office .developer-log svg,
+.guided-office .current-action,
+.guided-office .assignment-question b {
+  color: var(--desk-violet);
+}
+.guided-office .assignment-question {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+}
+.guided-office .assignment-question button {
+  display: flex;
+  justify-content: flex-start;
+  gap: 10px;
+  height: auto;
+  min-height: 44px;
+  white-space: normal;
+  text-align: left;
+  color: var(--desk-violet);
+  background: linear-gradient(
+    115deg,
+    color-mix(in srgb, var(--desk-violet) 6%, var(--desk-field)),
+    var(--desk-field)
+  );
+}
+.guided-office .assignment-question button:is(:hover, :focus-visible) {
+  border-color: var(--desk-violet);
+  background: radial-gradient(
+    circle at var(--mx, 50%) var(--my, 50%),
+    color-mix(in srgb, var(--desk-violet) 15%, var(--desk-field)),
+    var(--desk-field)
+  );
+}
+.guided-office .assignment-question button span {
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  background: var(--desk-violet);
+  color: var(--desk-field);
+}
+.guided-office .assignment-question button svg {
+  margin-inline-start: auto;
+}
+.guided-office .plan-controls {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.guided-office .plan-controls button[type='submit'] {
+  background: var(--desk-violet);
+  color: var(--desk-field);
+}
+@media (min-width: 851px) {
+  .office-surface[data-workspace] #f7 .guided-office {
+    display: grid;
+    width: min(1200px, calc(100% - 32px));
+    gap: 14px;
+    grid-template-columns: minmax(0, 1.52fr) minmax(316px, 1fr);
+  }
+  .guided-office .guide-timeline > ol {
+    flex: 1 1 auto;
+  }
+}
+
+/* The launch title, profile and history can wrap independently of the cards. */
+.flow-launch-tools {
+  display: contents;
+}
+
+.office-surface #main[data-workspace] .flow-launch-tools {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.office-surface #main[data-workspace] #identity .flow-launch-tools :is(#fBadge, .plain),
+.office-surface #main[data-workspace] #content .launch > .line button {
+  min-block-size: 44px;
+  block-size: auto;
+  white-space: normal;
+}
+
+.office-surface #main[data-workspace] #content .launch .launch8 :is(.switch8, .grow) {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.office-surface #f7[data-page8='flow'] > .flow-mode-toolbar {
+  flex: none;
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.office-surface #f7[data-flow-editor] :is(.workspace7 > *, .cap7 nav.crumb8) {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.office-surface #f7[data-flow-editor] .cap7 :is(.return8, .close8) {
+  min-inline-size: 44px;
+  min-block-size: 44px;
+}
+
+.office-surface #f7[data-flow-editor] .cap7 .crumb8 > span[aria-current='page'] {
+  min-inline-size: 0;
+}
+
+.office-surface #f7[data-flow-editor] .workspace7 :is(#sheet7, .rail7) {
+  padding: clamp(16px, 2vw, 28px);
+  scroll-padding: 16px;
+  scrollbar-gutter: auto;
+}
+
+.office-surface #f7[data-flow-editor] #sheet7 > .explain9 {
+  margin-block: 0 16px;
+}
+
+.office-surface #f7[data-flow-editor] :is(.tabs7, .bottom7) button,
+.office-surface #f7[data-flow-editor] #sheet7 button[data-f7='restore'] {
+  min-block-size: 44px;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.office-surface #f7[data-flow-editor] .bottom7 .bar7 {
+  flex-wrap: wrap;
+  padding: 4px 4px 6px;
+}
+
+.office-surface #f7[data-flow-editor] :is(#flow-reading-title, #flow-preview-title):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+  border-radius: var(--radius-sm);
+}
+
+@media (max-width: 680px) {
+  .office-surface #main[data-workspace] .flow-launch-tools {
+    inline-size: 100%;
+  }
+
+  .office-surface #f7[data-flow-editor] .cap7 .crumb8 > span[aria-current='page'] {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    white-space: normal;
+  }
+
+  .office-surface #f7[data-flow-editor] .cap7 .workspace-profile {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: 12px;
+    line-height: 1.3;
+    max-inline-size: 31%;
+    flex-shrink: 0;
+  }
+
+  .office-surface #f7[data-flow-editor] .tabs7 {
+    flex-wrap: wrap;
+  }
+}
+
+/* The surrounding timeline owns the connecting line. */
+.guide-timeline .office-review-progress li::before {
+  content: none;
+}
+
+/* The document probe shares the editor's spacing without a fieldset outline. */
+.office-surface #f7 [data-document] fieldset {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--office-region-gap);
+  padding: var(--office-region-space);
+  border: 0;
+}
+.office-surface #f7 [data-document] fieldset > label {
+  display: grid;
+  min-inline-size: 0;
+  gap: 0.25rem;
+  margin: 0;
+}
+.office-surface #f7 [data-document] fieldset :is(input, button) {
+  max-inline-size: 100%;
+}
+.office-surface #f7 [data-document] fieldset button {
+  min-block-size: var(--office-touch-target, 44px);
+  white-space: normal;
+}
+
+.office-surface #ak9 .aGrid .aWork button[data-case-evidence-row] {
+  flex: none;
+  block-size: auto;
+  min-block-size: var(--office-touch-target, 44px);
+  justify-content: flex-start;
+  padding: 8px 12px;
+  line-height: 1.4;
+  text-align: start;
+  white-space: normal;
+}
+
+/* Keep earlier draft names readable before restoring one. */
+.office-surface #f7[data-flow-editor] #sheet7 button[data-f7='restore'] {
+  inline-size: 100%;
+  block-size: auto;
+  white-space: normal;
+  justify-content: flex-start;
+  text-align: start;
+  padding: 12px;
+}
+
+.saved-workspace .task-running {
+  display: grid;
+  gap: 4px;
+  margin-top: 10px;
+  justify-items: start;
+}
+.saved-workspace .task-identity {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  max-width: 100%;
+  border-radius: 10px;
+  padding: 6px 10px;
+  color: var(--foreground);
+  background: var(--task-soft);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.saved-workspace .task-identity strong {
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--task-tone);
+}
+.saved-workspace .task-identity span:last-child {
+  padding-inline-start: 8px;
+  border-inline-start: 1px solid var(--desk-line);
+}

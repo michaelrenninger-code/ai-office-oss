@@ -1,0 +1,45 @@
+.demometal-info,
+.demometal-reach {
+  display: grid;
+  min-width: 0;
+  max-width: 100%;
+  gap: 0.16rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+  font-size: 0.84rem;
+  text-align: left;
+}
+.demometal-info small,
+.demometal-reach small {
+  color: var(--muted-foreground);
+  font-size: 0.76rem;
+  line-height: 1.4;
+}
+.demometal-info > span:first-child {
+  font-weight: 500;
+}
+.demometal-preview {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.demometal-info .demometal-reach {
+  font-size: 0.8rem;
+}
+.ai-office-contacts-table .ai-office-contact-email:has(.demometal-reach) {
+  min-width: 15rem;
+  width: 18rem;
+  max-width: 22rem;
+  white-space: normal;
+}
+.demometal-company-cell {
+  min-width: 13rem;
+  max-width: 18rem;
+  white-space: normal;
+}
+.demometal-company-cell:has(.demometal-reach) {
+  min-width: 16rem;
+  max-width: 21rem;
+}

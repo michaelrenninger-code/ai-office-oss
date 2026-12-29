@@ -1,0 +1,820 @@
+import {
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { ApiClientError } from '@nocobase/app-client';
+import { I18nRuntime } from '@nocobase/i18n';
+import { I18nProvider } from '@nocobase/i18n/client';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import type { ReactElement, ReactNode } from 'react';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { useAnnounceRecord } from '../../client/components/crm/current-record.js';
+import locales from '../../client/locales/index.js';
+import { chatFake } from '../setup/agent-chat-fake.js';
+import { crmZh } from '../../client/locales/crm/index.js';
+import {
+  definitions,
+  defaultSettings,
+} from '../../server/providers/crm/schema.js';
+
+// The conversations with the assistant (the Agents plugin's native chat with
+// the CRM's scope): the list beside the one open, a new one, the composer's
+// keys, and the plans the assistant proposed placed among its messages.
+
+const state = vi.hoisted(() => ({
+  api: vi.fn(),
+  root: false,
+  send: vi.fn(),
+  archive: vi.fn(),
+  agents: [] as unknown[],
+  open: [] as unknown[],
+  archived: [] as unknown[],
+  messages: [] as unknown[],
+  plans: [] as unknown[],
+  // Conversations the plugin answers 404 for.
+  missing: [] as string[],
+  // The models an administrator offers the assistant (the workspace's).
+  assistantModels: undefined as string[] | undefined,
+  // Whether the CRM finds a model to ask (the metadata's `assistant`).
+  assistant: true,
+}));
+
+vi.mock('@nocobase/app-plugin-agents/client/chat', async (importOriginal) => {
+  const actual =
+    await importOriginal<
+      typeof import('@nocobase/app-plugin-agents/client/chat')
+    >();
+  const list = (items: unknown[]) => ({
+    data: { pages: [{ items, nextCursor: null }], pageParams: [null] },
+    isLoading: false,
+    error: null,
+    hasNextPage: false,
+    isFetchingNextPage: false,
+    fetchNextPage: vi.fn(),
+    refetch: vi.fn(),
+  });
+  const fake = (await import('../setup/agent-chat-fake.js')).fakeChatModule(
+    actual,
+  );
+  return {
+    ...actual,
+    // The panel's pieces the composer uses: pins, sources, uploads.
+    useChatPanel: fake.useChatPanel,
+    useChatSources: fake.useChatSources,
+    useChatAttachments: fake.useChatAttachments,
+    useChatApi: fake.useChatApi,
+    useChatController: fake.useChatController,
+    useChatModels: fake.useChatModels,
+    useChatStream: fake.useChatStream,
+    ChatProvider: ({ children }: { children: ReactNode }) => children,
+    useChatAgents: () => ({
+      data: state.agents,
+      isLoading: false,
+      error: null,
+    }),
+    useConversationList: (query: { archived?: boolean }) =>
+      list(query.archived ? state.archived : state.open),
+    useConversation: (id: string | null) =>
+      id && state.missing.includes(id)
+        ? {
+            data: undefined,
+            isLoading: false,
+            error: new ApiClientError('gone', {
+              status: 404,
+              method: 'GET',
+              url: `/api/agents/conversations/${id}`,
+              payload: {
+                error: {
+                  status: 'NOT_FOUND',
+                  reason: 'NOT_FOUND',
+                  domain: 'agents',
+                },
+              },
+            }),
+            refetch: vi.fn(),
+          }
+        : {
+            data: id
+              ? {
+                  ...(state.open.find(
+                    (item) => (item as { id: string }).id === id,
+                  ) as object),
+                  availability: {
+                    online: true,
+                    reason: null,
+                    onlineRunners: 1,
+                  },
+                }
+              : undefined,
+            isLoading: false,
+            error: null,
+            refetch: vi.fn(),
+          },
+    useConversationMessages: () => ({
+      items: state.messages,
+      pending: [],
+      hasMore: false,
+      olderToken: null,
+      lastSeq: state.messages.length,
+      loaded: true,
+      loadingOlder: false,
+      error: null,
+      loadOlder: vi.fn(),
+      fetchNewer: vi.fn(),
+      dispatch: vi.fn(),
+    }),
+    useSendMessage: () => state.send,
+    useConversationActions: () => ({
+      archive: { mutate: state.archive, isPending: false },
+      markRead: vi.fn(),
+    }),
+    AgentAvatar: () => <span />,
+  };
+});
+
+vi.mock(
+  '@nocobase/app-plugin-authorization/client',
+  async (importOriginal) => ({
+    ...(await importOriginal<
+      typeof import('@nocobase/app-plugin-authorization/client')
+    >()),
+    useCan: () => ({ can: state.root }),
+    useAuthorizationRevision: () => 1,
+  }),
+);
+vi.mock('@nocobase/app-client', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@nocobase/app-client')>()),
+  useToaster: () => ({ show: vi.fn(), close: vi.fn() }),
+}));
+vi.mock('../../client/components/crm/api.js', async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import('../../client/components/crm/api.js')>();
+  const metadata = {
+    userId: 'root',
+    settings: { ...defaultSettings, timeZone: 'Asia/Shanghai' },
+    definitions,
+    users: [{ id: 'root', name: 'Root', roles: [], disabled: false }],
+    permissions: {},
+  };
+  const lookup = (key: string): unknown =>
+    key
+      .split('.')
+      .reduce<unknown>(
+        (node, part) => (node as Record<string, unknown>)?.[part],
+        crmZh,
+      );
+  const text = (key: string, options: Record<string, unknown> = {}): string => {
+    const value =
+      'count' in options
+        ? (lookup(`${key}_other`) ?? lookup(key))
+        : lookup(key);
+    if (typeof value !== 'string') return key;
+    return value.replace(/\{\{(\w+)\}\}/gu, (_, name: string) =>
+      String(options[name] ?? ''),
+    );
+  };
+  return {
+    ...actual,
+    useCrmApi: () => state.api,
+    useLiveSessionUserId: () => 'root',
+    useCrmAccessRevision: () => Number(state.root),
+    useCrmScopeKey: () => ['crm', 'root', 'zh-CN'],
+    useMetadata: () => ({
+      data: {
+        ...metadata,
+        permissions: state.root ? { contacts: { read: true }, companies: { read: true } } : {},
+        settingsAccess: state.root,
+        assistant: state.assistant,
+        assistantModels: state.assistantModels,
+      },
+      isLoading: false,
+    }),
+    useCrmText: () => ({ text, language: 'zh-CN' }),
+  };
+});
+
+const { default: AgentChatPage } =
+  await import('../../client/pages/crm-agent-chat/index.js');
+const { Conversation } =
+  await import('../../client/components/crm/agent-chat/conversation.js');
+
+const agent = {
+  id: 'online',
+  name: 'Online agent',
+  description: null,
+  nameText: null,
+  descriptionText: null,
+  avatar: null,
+  runnerNames: [],
+  personalOnly: false,
+  isSystemDefault: true,
+  isMyDefault: false,
+  availability: { online: true, reason: null, onlineRunners: 0 },
+};
+const conversation = (id: string, title: string) => ({
+  id,
+  title,
+  titleSource: 'agent',
+  category: 'chat',
+  source: 'crm',
+  mode: 'online',
+  agent: {
+    id: 'online',
+    name: 'Online agent',
+    nameText: null,
+    avatar: null,
+    archived: false,
+  },
+  fallbackFrom: null,
+  model: null,
+  read: true,
+  lastMessageAt: '2026-10-10T08:00:00.000Z',
+  archivedAt: null,
+  createdAt: '2026-10-10T07:00:00.000Z',
+  updatedAt: '2026-10-10T08:00:00.000Z',
+  run: null,
+  execution: { status: 'idle' },
+});
+// A saved message as the plugin's chat answers it: an SDK UI message.
+const message = (
+  seq: number,
+  role: 'user' | 'assistant',
+  content: string,
+  at: string,
+) => ({
+  id: `m${seq}`,
+  role,
+  metadata: { conversationId: 'c1', createdAt: at, revision: 1, seq },
+  parts: [
+    role === 'assistant'
+      ? { type: 'text', text: content, state: 'done' }
+      : { type: 'text', text: content },
+  ],
+});
+
+function Where(): ReactElement {
+  const location = useLocation();
+  return (
+    <output data-testid='where'>{location.pathname + location.search}</output>
+  );
+}
+
+let runtime: I18nRuntime;
+beforeEach(async () => {
+  state.root = false;
+  state.agents = [agent];
+  state.assistantModels = undefined;
+  state.assistant = true;
+  state.open = [];
+  state.missing = [];
+  state.archived = [];
+  state.messages = [];
+  state.plans = [];
+  state.send.mockReset();
+  state.archive.mockReset();
+  state.api.mockReset();
+  state.api.mockImplementation(async (path: string) =>
+    path.startsWith('plans')
+      ? { data: state.plans, meta: { total: state.plans.length } }
+      : { data: {} },
+  );
+  window.matchMedia = ((query: string) => ({
+    matches: false,
+    media: query,
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+  })) as unknown as typeof window.matchMedia;
+  runtime = new I18nRuntime({
+    defaultLocale: 'en-US',
+    locales: ['en-US', 'zh-CN'],
+    applicationNamespace: 'test-app',
+  });
+  runtime.registerApplicationNamespace('test-app', locales);
+  await runtime.init('en-US');
+});
+
+// Rendered again with the same router and cache, as the page is when the
+// chat's hooks answer anew.
+function renderAt(path: string): { rerender: () => void } {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  const tree = () => (
+    <QueryClientProvider client={client}>
+      <MemoryRouter initialEntries={[path]}>
+        <I18nProvider runtime={runtime}>
+          <Routes>
+            <Route
+              path='/agent-chat'
+              element={
+                <>
+                  <AgentChatPage />
+                  <Where />
+                </>
+              }
+            >
+              <Route path=':conversationId' element={null} />
+            </Route>
+            <Route path='/' element={<p>Overview page</p>} />
+          </Routes>
+        </I18nProvider>
+      </MemoryRouter>
+    </QueryClientProvider>
+  );
+  const result = render(tree());
+  return { rerender: () => result.rerender(tree()) };
+}
+
+describe('the agent conversations', () => {
+  it('opens the manual recipient review without a model or conversation', async () => {
+    state.assistant = false;
+    state.agents = [];
+    state.root = true;
+    state.api.mockResolvedValueOnce({
+      data: { type: 'options', industries: [], senders: [] },
+    });
+    const view = renderAt('/agent-chat');
+    fireEvent.click(screen.getByRole('button', { name: '准备草稿' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(await within(dialog).findByText('没有可用的个人邮箱。')).toBeTruthy();
+    state.root = false;
+    view.rerender();
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(screen.queryByRole('button', { name: '准备草稿' })).toBeNull();
+    expect(state.api).toHaveBeenCalledTimes(1);
+    expect(state.api.mock.calls[0].slice(0, 3)).toEqual([
+      'officeRecipients/workspace',
+      'POST',
+      { type: 'options' },
+    ]);
+    expect(state.send).not.toHaveBeenCalled();
+  });
+
+  it('collapses into the side panel, back to the overview when it was opened first', async () => {
+    renderAt('/agent-chat');
+    expect(screen.getByRole('heading', { name: '全部对话' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: '收起' }));
+    expect(await screen.findByText('Overview page')).toBeTruthy();
+    expect(chatFake.opened.at(-1)).toEqual({});
+  });
+
+  it('starts with an empty state holding the only way to a new one', () => {
+    renderAt('/agent-chat');
+    expect(screen.getByText('还没有对话')).toBeTruthy();
+    // A link drawn as a button: the only one, in the empty state.
+    const start = screen.getAllByRole('button', { name: '新建对话' });
+    expect(start).toHaveLength(1);
+    expect(start[0]).toHaveAttribute('href', '/agent-chat/new');
+  });
+
+  it('offers the archived ones from the empty state once every conversation is archived', async () => {
+    state.archived = [conversation('c9', '旧对话')];
+    renderAt('/agent-chat');
+    expect(screen.getByText('还没有对话')).toBeTruthy();
+    await userEvent.click(screen.getByRole('button', { name: '显示已归档' }));
+    expect(screen.getByTestId('where').textContent).toBe(
+      '/agent-chat?archived=1',
+    );
+    expect(screen.getByRole('link', { name: /旧对话/u })).toBeTruthy();
+  });
+
+  it('lists the conversations, none open until one is picked', () => {
+    state.open = [conversation('c1', '展会线索'), conversation('c2', '月报')];
+    renderAt('/agent-chat');
+    const list = screen.getByRole('navigation', { name: '对话' });
+    expect(within(list).getAllByRole('link')).toHaveLength(2);
+    expect(screen.getByText('选择一个对话，或新建一个')).toBeTruthy();
+  });
+
+  it('says when nothing is archived and hides the archived list again', async () => {
+    state.open = [conversation('c1', '展会线索')];
+    renderAt('/agent-chat?archived=1');
+    expect(screen.getByText('没有已归档的对话')).toBeTruthy();
+    await userEvent.click(screen.getByRole('button', { name: '隐藏已归档' }));
+    expect(screen.getByTestId('where').textContent).toBe('/agent-chat');
+  });
+
+  it('places the plans of a conversation among its messages, by time', async () => {
+    state.open = [conversation('c1', '展会线索')];
+    state.messages = [
+      message(1, 'user', '把周晓加成线索', '2026-10-10T07:00:00.000Z'),
+      message(
+        2,
+        'assistant',
+        '计划已提出，等你确认。',
+        '2026-10-10T07:02:00.000Z',
+      ),
+    ];
+    state.plans = [
+      {
+        id: 'p1',
+        title: '新增线索周晓',
+        summary: null,
+        status: 'pending',
+        revision: 1,
+        proposerUserId: 'root',
+        agentId: 'crm-assistant',
+        agentName: 'Sales Expert',
+        runId: 'r1',
+        conversationId: 'c1',
+        deciderUserId: null,
+        decidedAt: null,
+        failure: null,
+        expiresAt: '2099-01-01T00:00:00.000Z',
+        createdAt: '2026-10-10T07:01:00.000Z',
+        steps: [],
+        titles: {},
+      },
+    ];
+    renderAt('/agent-chat/c1');
+    const card = await screen.findByRole('region', { name: '新增线索周晓' });
+    const asked = screen.getByText('把周晓加成线索');
+    const answered = screen.getByText('计划已提出，等你确认。');
+    expect(
+      asked.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(
+      card.compareDocumentPosition(answered) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    // Inside its conversation the card does not link back to it.
+    expect(within(card).queryByRole('link', { name: '来自对话' })).toBeNull();
+  });
+
+  it('shows a plan as soon as the tool call in the reply that proposed it answers', async () => {
+    state.open = [conversation('c1', '展会线索')];
+    const asked = message(
+      1,
+      'user',
+      '把周晓加成线索',
+      '2026-10-10T07:00:00.000Z',
+    );
+    // The reply has its place (and its seq) from the moment it begins.
+    const reply = message(2, 'assistant', '', '2026-10-10T07:00:01.000Z');
+    state.messages = [asked, { ...reply, parts: [] }];
+    const view = renderAt('/agent-chat/c1');
+    await waitFor(() =>
+      expect(
+        state.api.mock.calls.some(([path]) => String(path).startsWith('plans')),
+      ).toBe(true),
+    );
+    state.plans = [
+      {
+        id: 'p1',
+        title: '新增线索周晓',
+        summary: null,
+        status: 'pending',
+        revision: 1,
+        proposerUserId: 'root',
+        agentId: 'crm-assistant',
+        agentName: 'Sales Expert',
+        runId: 'r1',
+        conversationId: 'c1',
+        deciderUserId: null,
+        decidedAt: null,
+        failure: null,
+        expiresAt: '2099-01-01T00:00:00.000Z',
+        createdAt: '2026-10-10T07:00:05.000Z',
+        steps: [],
+        titles: {},
+      },
+    ];
+    state.messages = [
+      asked,
+      {
+        ...reply,
+        parts: [
+          {
+            type: 'tool-crm',
+            toolCallId: 't1',
+            state: 'output-available',
+            input: {},
+            output: {},
+          },
+        ],
+      },
+    ];
+    view.rerender();
+    expect(
+      await screen.findByRole('region', { name: '新增线索周晓' }),
+    ).toBeTruthy();
+  });
+
+  it('sends on Enter, never on Shift+Enter or while composing', async () => {
+    state.open = [conversation('c1', '展会线索')];
+    renderAt('/agent-chat/c1');
+    const box = screen.getByRole('textbox', { name: '问任何问题…' });
+    await userEvent.type(box, '本周新线索有几条');
+    fireEvent.keyDown(box, { key: 'Enter', isComposing: true, keyCode: 229 });
+    fireEvent.keyDown(box, { key: 'Enter', shiftKey: true });
+    expect(state.send).not.toHaveBeenCalled();
+    fireEvent.keyDown(box, { key: 'Enter' });
+    // The page it was written on goes with it; nothing was pinned.
+    expect(state.send).toHaveBeenCalledWith({
+      content: '本周新线索有几条',
+      context: { route: window.location.pathname, items: [] },
+      attachments: [],
+    });
+    expect((box as HTMLTextAreaElement).value).toBe('');
+  });
+
+  it('archives the open conversation and goes back to the list', async () => {
+    state.open = [conversation('c1', '展会线索')];
+    state.archive.mockImplementation(
+      (_input: unknown, options?: { onSuccess?: () => void }) =>
+        options?.onSuccess?.(),
+    );
+    renderAt('/agent-chat/c1');
+    // Behind the conversation's "…" menu.
+    await userEvent.click(screen.getByRole('button', { name: '对话操作' }));
+    await userEvent.click(
+      await screen.findByRole('menuitem', { name: '归档' }),
+    );
+    expect(state.archive).toHaveBeenCalledWith(
+      { id: 'c1', archived: true },
+      expect.anything(),
+    );
+    expect(screen.getByTestId('where').textContent).toBe('/agent-chat');
+  });
+
+  it('starts a first conversation without the empty list or a second way to start one', () => {
+    renderAt('/agent-chat/new');
+    expect(screen.queryByRole('navigation')).toBeNull();
+    expect(screen.queryByText('没有已归档的对话')).toBeNull();
+    expect(screen.queryByRole('button', { name: '新建对话' })).toBeNull();
+    expect(screen.getByRole('textbox', { name: '问任何问题…' })).toBeTruthy();
+  });
+
+  it("shows none of the reader's plans in a conversation not yet started", async () => {
+    state.open = [conversation('c1', '展会线索')];
+    state.plans = [
+      {
+        id: 'p1',
+        title: '别处的计划',
+        summary: null,
+        status: 'pending',
+        revision: 1,
+        proposerUserId: 'root',
+        agentId: 'crm-assistant',
+        agentName: 'Sales Expert',
+        runId: 'r1',
+        conversationId: 'c9',
+        deciderUserId: null,
+        decidedAt: null,
+        failure: null,
+        expiresAt: '2099-01-01T00:00:00.000Z',
+        createdAt: '2026-10-10T07:01:00.000Z',
+        steps: [],
+        titles: {},
+      },
+    ];
+    // The inbox's unfiltered query, already in the cache.
+    const client = new QueryClient();
+    client.setQueryData(
+      ['crm', 'root', 'zh-CN', 'plans?pageSize=100'],
+      state.plans,
+    );
+    render(
+      <QueryClientProvider client={client}>
+        <MemoryRouter initialEntries={['/agent-chat/new']}>
+          <I18nProvider runtime={runtime}>
+            <Routes>
+              <Route path='/agent-chat' element={<AgentChatPage />}>
+                <Route path=':conversationId' element={null} />
+              </Route>
+            </Routes>
+          </I18nProvider>
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    expect(screen.getByRole('textbox', { name: '问任何问题…' })).toBeTruthy();
+    expect(screen.queryByText('别处的计划')).toBeNull();
+  });
+
+  it('says a conversation that is gone does not exist on its page', async () => {
+    state.missing = ['gone'];
+    state.open = [conversation('c1', '展会线索')];
+    renderAt('/agent-chat/gone');
+    expect(await screen.findByText('这个对话不存在。')).toBeTruthy();
+  });
+
+  it('starts afresh in the panel when its remembered conversation is gone', async () => {
+    state.missing = ['gone'];
+    const missing = vi.fn();
+    render(
+      <QueryClientProvider
+        client={
+          new QueryClient({ defaultOptions: { queries: { retry: false } } })
+        }
+      >
+        <MemoryRouter>
+          <I18nProvider runtime={runtime}>
+            <Conversation
+              conversationId='gone'
+              agents={[agent] as never}
+              onCreated={vi.fn()}
+              onArchived={vi.fn()}
+              onRestored={vi.fn()}
+              onMissing={missing}
+              inPanel
+            />
+          </I18nProvider>
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    await waitFor(() => expect(missing).toHaveBeenCalled());
+    expect(screen.queryByText('这个对话不存在。')).toBeNull();
+  });
+
+  it('points to the models when the assistant is not there', () => {
+    state.assistant = false;
+    state.open = [conversation('c1', '展会线索')];
+    renderAt('/agent-chat/new');
+    expect(screen.getByText('还没有 Agent')).toBeTruthy();
+    expect(screen.getByRole('button', { name: '配置模型' })).toHaveAttribute(
+      'href',
+      '/settings/models',
+    );
+  });
+
+  it('names the assistant as the CRM does while no model is set up', async () => {
+    // The assistant is listed only while a chat model is set up; an
+    // imported conversation still reads as the assistant's, not as "Agent".
+    state.assistant = false;
+    state.open = [conversation('c1', '顺丰这条线索怎么跟')];
+    renderAt('/agent-chat/c1');
+    // Named over what it does, under the conversation's title.
+    expect(
+      await screen.findByText(/^销售专家 · 懂销售的 AI 助手/u),
+    ).toBeTruthy();
+    expect(screen.queryByText('Agent')).toBeNull();
+  });
+
+  it.each([{ offered: undefined }, { offered: [] as string[] }])(
+    'never infers permission from the model catalog when workspace choices are %j',
+    async ({ offered }) => {
+      chatFake.reset();
+      state.assistantModels = offered;
+      state.open = [conversation('c1', '顺丰这条线索怎么跟')];
+      renderAt('/agent-chat/c1');
+      await screen.findByRole('textbox', { name: '问任何问题…' });
+      expect(screen.queryByRole('combobox', { name: '模型' })).toBeNull();
+      expect(chatFake.configured).toEqual([]);
+    },
+  );
+
+  it('moves a conversation whose model is gone to the first model on offer', async () => {
+    state.assistantModels = ['qwen/qwen-max', 'openai/gpt-5'];
+    // Created with Qwen and a model whose service was removed since, and
+    // answering with the removed one: every reply on it would fail.
+    chatFake.reset();
+    chatFake.config = {
+      scope: ['crm'],
+      model: ['qwen/qwen-max', 'ollama/deepseek-r1:8b'],
+      selectedModel: { modelService: 'ollama', model: 'deepseek-r1:8b' },
+    };
+    state.open = [conversation('c1', '华住评审会的折扣怎么谈')];
+    renderAt('/agent-chat/c1');
+    await waitFor(() =>
+      expect(chatFake.configured).toEqual([
+        {
+          conversationId: 'c1',
+          config: {},
+          model: { modelService: 'qwen', model: 'qwen-max' },
+        },
+      ]),
+    );
+    // Moved once; every model on offer to pick from.
+    expect(
+      await screen.findByRole('combobox', { name: '模型' }),
+    ).toHaveTextContent('Qwen Max');
+    expect(chatFake.configured).toHaveLength(1);
+    chatFake.reset();
+  });
+
+  it('offers every model on offer, one added since through its scopes', async () => {
+    state.assistantModels = ['qwen/qwen-max', 'openai/gpt-5'];
+    // Created while only Qwen was set up; OpenAI was added since.
+    const user = userEvent.setup();
+    chatFake.reset();
+    chatFake.config = {
+      scope: ['crm'],
+      model: ['qwen/qwen-max'],
+      selectedModel: { modelService: 'qwen', model: 'qwen-max' },
+    };
+    state.open = [conversation('c1', '顺丰这条线索怎么跟')];
+    renderAt('/agent-chat/c1');
+    const picker = await screen.findByRole('combobox', { name: '模型' });
+    expect(picker).toHaveTextContent('Qwen Max');
+    expect(chatFake.configured).toEqual([]);
+    await user.click(picker);
+    await user.click(await screen.findByRole('option', { name: /GPT 5/ }));
+    // Not among the conversation's models: its scopes resolved again.
+    await waitFor(() =>
+      expect(chatFake.configured).toEqual([
+        {
+          conversationId: 'c1',
+          config: { scope: ['crm'] },
+          model: { modelService: 'openai', model: 'gpt-5' },
+        },
+      ]),
+    );
+    await waitFor(() => expect(picker).toHaveTextContent('GPT 5'));
+    // Back to one it had: no scopes resolved.
+    await user.click(picker);
+    await user.click(await screen.findByRole('option', { name: /Qwen Max/ }));
+    await waitFor(() =>
+      expect(chatFake.configured.at(-1)).toEqual({
+        conversationId: 'c1',
+        config: {},
+        model: { modelService: 'qwen', model: 'qwen-max' },
+      }),
+    );
+    chatFake.reset();
+  });
+
+  it('offers only the models an administrator offers the assistant', async () => {
+    // GPT 5 alone offered; the conversation answers with Qwen.
+    chatFake.reset();
+    state.assistantModels = ['openai/gpt-5'];
+    chatFake.config = {
+      scope: ['crm'],
+      model: ['qwen/qwen-max', 'openai/gpt-5'],
+      selectedModel: { modelService: 'qwen', model: 'qwen-max' },
+    };
+    state.open = [conversation('c1', '顺丰这条线索怎么跟')];
+    renderAt('/agent-chat/c1');
+    // Moved to the one offered, which the conversation already allows.
+    await waitFor(() =>
+      expect(chatFake.configured).toEqual([
+        {
+          conversationId: 'c1',
+          config: {},
+          model: { modelService: 'openai', model: 'gpt-5' },
+        },
+      ]),
+    );
+    // One model: no picker once moved.
+    await waitFor(() =>
+      expect(screen.queryByRole('combobox', { name: '模型' })).toBeNull(),
+    );
+    chatFake.reset();
+  });
+
+  it('keeps Send off in a conversation under way while the assistant has no model', async () => {
+    // The conversation reads as online; the assistant is not listed.
+    state.assistant = false;
+    state.open = [conversation('c1', '顺丰这条线索怎么跟')];
+    renderAt('/agent-chat/c1');
+    await userEvent.type(
+      await screen.findByRole('textbox', { name: '问任何问题…' }),
+      'hi',
+    );
+    expect(screen.getByRole('button', { name: '发送' })).toBeDisabled();
+    expect(screen.getByText(/^助手暂时不可用/u)).toBeTruthy();
+  });
+});
+
+it('keeps company tasks opt-in, closes stale context and never sends the ordinary draft', async () => {
+  state.root = true;
+  try {
+    const record = renderHook(
+      (id: string) =>
+        useAnnounceRecord({ entity: 'companies', recordId: id, name: id }),
+      { initialProps: 'North' },
+    );
+    state.open = [conversation('c1', 'Draft')];
+    renderAt('/agent-chat/c1');
+    const open = await screen.findByRole('button', {
+      name: /Company request.*North/,
+    });
+    fireEvent.click(open);
+    await screen.findByText(/Only the task entered here/);
+    expect(state.send).not.toHaveBeenCalled();
+    expect(
+      state.api.mock.calls.some(([path]) =>
+        String(path).includes('officeFlows'),
+      ),
+    ).toBe(false);
+    const original = screen.getByText(/Only the task entered here/);
+    fireEvent.click(open);
+    expect(original).not.toBeVisible();
+    fireEvent.click(open);
+    expect(original).toBeVisible();
+    record.rerender('South');
+    await screen.findByRole('button', { name: /Company request.*South/ });
+    expect(screen.queryByText(/Only the task entered here/)).toBeNull();
+    record.unmount();
+    expect(
+      screen.queryByRole('button', { name: /Company request/ }),
+    ).toBeNull();
+  } finally {
+    state.root = false;
+  }
+});

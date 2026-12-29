@@ -1,0 +1,307 @@
+.guide-start .office-single-card {
+  min-width: 0;
+  border: 1px solid var(--desk-line);
+  background: var(--desk-paper);
+}
+
+.guide-start .office-single-select {
+  color: var(--desk-rust);
+  border-color: var(--desk-line);
+  background: var(--desk-choice);
+}
+
+.guide-start .office-single-select:hover {
+  border-color: var(--desk-rust);
+}
+
+body .office-single.office-popup {
+  display: grid;
+  --office-inset: var(--office-region-inset);
+  --office-section-gap: var(--office-region-space);
+  --office-control-gap: var(--office-region-gap);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  width: min(42rem, calc(100vw - 1.5rem));
+  max-height: min(92dvh, 52rem);
+  overflow: hidden;
+  padding: 0;
+  background: var(--desk-paper);
+}
+
+.office-single-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--office-control-gap);
+  padding: 0.75rem var(--office-inset);
+  border-bottom: 1px solid var(--desk-line);
+  overflow-wrap: anywhere;
+  max-block-size: 24dvh;
+  overflow: auto;
+}
+.office-single-body {
+  overflow: auto;
+  min-width: 0;
+  min-block-size: 0;
+  align-content: start;
+  gap: var(--office-section-gap);
+  padding: var(--office-section-gap) var(--office-inset)
+    calc(var(--office-section-gap) + 0.25rem);
+  scroll-padding-block: var(--office-section-gap);
+  overscroll-behavior: contain;
+}
+
+.office-single-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  max-block-size: 34dvh;
+  overflow: auto;
+  padding: 0.75rem var(--office-inset) max(0.75rem, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--desk-line);
+  background: var(--desk-paper);
+}
+
+.office-single-preview {
+  min-width: 0;
+  padding: 0.75rem;
+  border: 1px solid var(--desk-line);
+  border-radius: 0.75rem;
+  background: var(--desk-field);
+  overflow-wrap: anywhere;
+}
+
+.office-single-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.office-single-fields dt,
+.office-single-preview h4 {
+  font-weight: 600;
+}
+
+@media (max-width: 480px) {
+  .office-single-actions > button {
+    flex-grow: 1;
+    min-height: 2.75rem;
+    white-space: normal;
+  }
+
+  .office-single .desk-art {
+    opacity: 0.24;
+  }
+}
+
+/* The catalog shares the inbox viewport. Keep the trial dialog independent. */
+.guide-start > .office-catalog-heading {
+  min-height: auto;
+  padding: 0.5rem min(26%, 5.5rem) 0.5rem 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+}
+
+.office-catalog-heading .desk-art {
+  width: min(25%, 4.5rem);
+  max-height: 100%;
+}
+
+.office-catalog-heading h2 {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+/* The available width of a review also changes inside a history drawer. */
+.office-result-detail,
+.office-outcome-group {
+  container-type: inline-size;
+}
+.office-result-detail {
+  container-name: office-detail;
+}
+.office-outcome-group {
+  container-name: office-rows;
+}
+
+@container office-detail (min-width: 52rem) {
+  .office-outcome-layout:where(:has(> div:last-child:not(:empty))):not(
+      :has([data-comparison])
+    ) {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 1.5rem;
+  }
+  .office-outcome-context {
+    padding: 1rem;
+    background: var(--desk-field);
+    border-radius: 0.875rem;
+    align-self: start;
+  }
+}
+
+/* Keep the result actions at the same viewport edge as its content expands. */
+body .office-single.office-popup.office-result {
+  inset-block: auto max(0.75rem, 4dvh);
+  margin-block: 0;
+}
+
+@media (min-width: 62rem) {
+  body .office-single.office-popup.office-result {
+    width: min(58rem, calc(100vw - 4rem));
+  }
+}
+
+@container office-detail (min-width: 52rem) {
+  @media (min-height: 48rem) {
+    .office-outcome-context:not(:has(> dl:nth-of-type(2) > div:nth-child(5))) {
+      position: sticky;
+      top: 0;
+    }
+  }
+}
+
+.office-result-detail .office-outcome-layout {
+  line-height: 1.48;
+}
+.office-review-facts {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.25rem), 1fr));
+}
+.office-outcome-context .office-review-facts:has(> :nth-child(3):last-child) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--border);
+  padding-top: 0.875rem;
+}
+.office-outcome-context
+  .office-review-facts:has(> :nth-child(3):last-child)
+  > [data-identity] {
+  display: block;
+  grid-column: auto;
+  border: 0;
+  padding: 0;
+}
+.office-outcome-context
+  .office-review-facts:has(> :nth-child(3):last-child)
+  dd {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+.office-outcome-group .office-review-facts > [data-identity] {
+  justify-content: flex-start;
+  align-items: center;
+  gap: 0.625rem;
+}
+.office-outcome-group .office-review-facts > [data-identity] dd {
+  border-radius: 0.375rem;
+  background: var(--desk-choice, var(--muted));
+  padding: 0.125rem 0.5rem;
+}
+.office-outcome-group .office-review-facts > [data-secondary] {
+  grid-row: auto;
+  border-top: 1px solid var(--border);
+  padding-top: 0.5rem;
+}
+@container office-rows (min-width: 32rem) {
+  .office-outcome-group .office-review-facts {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .office-outcome-group .office-review-facts > [data-secondary] {
+    grid-column: span 2;
+  }
+}
+
+/* Comparison mode is selected from the data shape, independent of case id. */
+@container office-detail (min-width: 52rem) {
+  .office-result-detail .office-outcome-layout:has([data-comparison]) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+  .office-outcome-layout:has([data-comparison]) .office-outcome-context {
+    position: static;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    align-items: center;
+  }
+  .office-outcome-layout:has([data-comparison])
+    .office-outcome-context
+    > dl:first-child {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .office-outcome-layout:has([data-comparison])
+    .office-outcome-context
+    > dl:first-child
+    > :first-child {
+    grid-column: 1/-1;
+  }
+  .office-outcome-layout:has([data-comparison])
+    .office-outcome-context
+    > dl:only-child {
+    grid-column: 1/-1;
+  }
+  .office-outcome-layout:has([data-comparison])
+    .office-outcome-context
+    > dl
+    + dl {
+    border-top: 0;
+    border-inline-start: 1px solid var(--border);
+    padding: 1rem;
+  }
+}
+@container office-rows (min-width: 48rem) {
+  [data-comparison] .office-review-facts {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    align-items: baseline;
+  }
+  [data-comparison]
+    .office-review-facts
+    > :is([data-secondary], [data-identity]) {
+    grid-column: span 1;
+    display: block;
+    border: 0;
+    padding: 0;
+  }
+  [data-comparison] .office-review-facts > [data-identity] dd {
+    width: fit-content;
+    max-width: 100%;
+  }
+  [data-comparison] .office-review-facts > :nth-child(n + 8) {
+    grid-column: span 2;
+  }
+}
+
+.office-single .office-review-switch[aria-expanded='true'] {
+  margin-block-end: 0.25rem;
+  padding-inline: 0.5rem;
+  max-inline-size: 100%;
+  outline-offset: 2px;
+}
+.office-single .office-single-actions > button {
+  min-block-size: 2.75rem;
+  block-size: auto;
+  max-inline-size: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.office-single-body .office-result-detail {
+  padding-block-start: var(--office-control-gap);
+  row-gap: var(--office-section-gap);
+}
+.office-single-body .office-result-detail > section {
+  display: grid;
+  gap: var(--office-control-gap);
+}
+.office-single-body .office-result-detail > section > * {
+  margin-block: 0;
+}
+
+/* The gutter remains outside the scrollport even halfway through a long
+   review. A focused row can scroll clear of both the divider and the footer. */
+.office-single-body:has([data-review-open]) {
+  margin-block-end: var(--office-inset);
+  padding-block-end: var(--office-section-gap);
+}

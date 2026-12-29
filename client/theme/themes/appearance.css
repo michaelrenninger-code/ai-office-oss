@@ -1,0 +1,379 @@
+/* L05 and L07 field values. World and mode have independent selectors. */
+:root[data-ai-office-color-mode='light'][data-ai-office-color='sand'] {
+  --ai-office-surface-navigation: #e2dcd3;
+  --ai-office-surface-page: #eeeae3;
+  --ai-office-surface-card: #faf8f3;
+  --ai-office-surface-field: #fffdf9;
+  --ai-office-surface-hover: #e8e3db;
+  --ai-office-surface-selected: #f0e3d0;
+  --foreground: #342a24;
+  --muted-foreground: #5c5046;
+  --primary: #93482f;
+  --ai-office-action-pressed: #77351f;
+  --primary-foreground: #fffdfa;
+  --ai-office-control-line: #77695c;
+  --ai-office-surface-border: #cec6bb;
+}
+
+:root[data-ai-office-color-mode='light'][data-ai-office-color='slate'] {
+  --ai-office-surface-navigation: #d6e0e9;
+  --ai-office-surface-page: #e6edf3;
+  --ai-office-surface-card: #f5f8fb;
+  --ai-office-surface-field: #fcfdff;
+  --ai-office-surface-hover: #dae7f3;
+  --ai-office-surface-selected: #d9e8f7;
+  --foreground: #202e3a;
+  --muted-foreground: #43576b;
+  --primary: #26527d;
+  --ai-office-action-pressed: #183e66;
+  --primary-foreground: #ffffff;
+  --ai-office-control-line: #5b7084;
+  --ai-office-surface-border: #b7c6d3;
+}
+
+:root[data-ai-office-color-mode='light'][data-ai-office-color='graphite'] {
+  --ai-office-surface-navigation: #dddedf;
+  --ai-office-surface-page: #eaebec;
+  --ai-office-surface-card: #f8f8f7;
+  --ai-office-surface-field: #fdfdfc;
+  --ai-office-surface-hover: #dedfe0;
+  --ai-office-surface-selected: #e0e2e4;
+  --foreground: #25282b;
+  --muted-foreground: #505458;
+  --primary: #444c54;
+  --ai-office-action-pressed: #2d3339;
+  --primary-foreground: #ffffff;
+  --ai-office-control-line: #686e73;
+  --ai-office-surface-border: #c2c3c4;
+}
+
+:root.dark[data-ai-office-color='sand'] {
+  --ai-office-surface-navigation: #1d1714;
+  --ai-office-surface-page: #241c17;
+  --ai-office-surface-card: #30261f;
+  --ai-office-surface-field: #392f29;
+  --ai-office-surface-hover: #40332b;
+  --ai-office-surface-selected: #50382b;
+  --foreground: #f7efe4;
+  --muted-foreground: #d7c4af;
+  --primary: #e8ac83;
+  --ai-office-action-pressed: #f5c7a8;
+  --primary-foreground: #241c17;
+  --ai-office-control-line: #b7a18b;
+  --ai-office-surface-border: #605046;
+}
+
+:root.dark[data-ai-office-color='slate'] {
+  --ai-office-surface-navigation: #101923;
+  --ai-office-surface-page: #16212d;
+  --ai-office-surface-card: #1d2b39;
+  --ai-office-surface-field: #243443;
+  --ai-office-surface-hover: #2a3a49;
+  --ai-office-surface-selected: #2c4055;
+  --foreground: #edf4fb;
+  --muted-foreground: #becede;
+  --primary: #9ccbfa;
+  --ai-office-action-pressed: #c0dfff;
+  --primary-foreground: #102235;
+  --ai-office-control-line: #94afc5;
+  --ai-office-surface-border: #475c70;
+}
+
+:root.dark[data-ai-office-color='graphite'] {
+  --ai-office-surface-navigation: #151618;
+  --ai-office-surface-page: #1b1d20;
+  --ai-office-surface-card: #24272a;
+  --ai-office-surface-field: #2a2d31;
+  --ai-office-surface-hover: #323538;
+  --ai-office-surface-selected: #3c4044;
+  --foreground: #f3f4f5;
+  --muted-foreground: #c9cdd1;
+  --primary: #bdcbda;
+  --ai-office-action-pressed: #dce6ef;
+  --primary-foreground: #191b1d;
+  --ai-office-control-line: #a3acb4;
+  --ai-office-surface-border: #53575a;
+}
+
+/* Preserve non-workspace identities while switching world. */
+:root[data-ai-office-color='slate'] {
+  --auth-brand-background: #2e465d;
+  --auth-brand-highlight: #e0edf9;
+  --auth-brand-muted: #c4d6e7;
+  --auth-brand-glow: #4784b5;
+  --ai-office-surface-assistant: #e9ebf7;
+  --ai-office-surface-assistant-action: #414a84;
+  --ai-office-surface-assistant-hover: #333b72;
+}
+
+:root[data-ai-office-color='graphite'] {
+  --auth-brand-background: #3a3f44;
+  --auth-brand-highlight: #f0f0ef;
+  --auth-brand-muted: #d2d3d5;
+  --auth-brand-glow: #818a94;
+  --ai-office-surface-assistant: #eeebf0;
+  --ai-office-surface-assistant-action: #574968;
+  --ai-office-surface-assistant-hover: #443651;
+}
+
+/* L09 semantic pairs and L03 bindings to the existing framework roles. */
+:root[data-ai-office-color-mode='light'][data-ai-office-color] {
+  --status-success: #65421d;
+  --status-info: #354960;
+  --status-warning: #654000;
+  --destructive: #8a291d;
+  --ai-office-surface-success: #f0e7d7;
+  --ai-office-surface-info: #e5ecf5;
+  --ai-office-surface-warning: #fff0c5;
+  --ai-office-surface-error: #fce2db;
+}
+
+:root.dark[data-ai-office-color][data-ai-office-color-mode] {
+  --status-success: #f2cc92;
+  --status-info: #bcd9fc;
+  --status-warning: #ffdb82;
+  --destructive: #ffb5a4;
+  --ai-office-surface-success: #3c2e20;
+  --ai-office-surface-info: #1e3042;
+  --ai-office-surface-warning: #413414;
+  --ai-office-surface-error: #48241f;
+  --auth-brand-background: var(--sidebar);
+  --auth-brand-highlight: var(--foreground);
+  --auth-brand-muted: var(--muted-foreground);
+  --auth-brand-glow: var(--primary);
+  --ai-office-surface-assistant: color-mix(
+    in srgb,
+    var(--status-info) 12%,
+    var(--card)
+  );
+  --ai-office-surface-scrim: rgb(0 0 0 / 48%);
+}
+
+:root[data-ai-office-color][data-ai-office-color-mode] {
+  --background: var(--ai-office-surface-page);
+  --card: var(--ai-office-surface-card);
+  --card-foreground: var(--foreground);
+  --ai-office-surface-popover: var(--ai-office-surface-field);
+  --ai-office-surface-dialog: var(--ai-office-surface-field);
+  --ai-office-surface-drawer: var(--ai-office-surface-field);
+  --ai-office-surface-control: var(--ai-office-surface-field);
+  --popover: var(--ai-office-surface-popover);
+  --popover-foreground: var(--foreground);
+  --ai-office-field: var(--ai-office-surface-field);
+  --ai-office-dialog: var(--ai-office-surface-dialog);
+  --ai-office-drawer: var(--ai-office-surface-drawer);
+  --ai-office-dialog-border: var(--border);
+  --ai-office-header: var(--card);
+  --sidebar: var(--ai-office-surface-navigation);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--accent);
+  --sidebar-primary-foreground: var(--primary);
+  --sidebar-accent: var(--card);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+  --ai-office-surface-muted: var(--background);
+  --ai-office-surface-secondary: var(--background);
+  --ai-office-surface-stripe: color-mix(
+    in srgb,
+    var(--card) 50%,
+    var(--background)
+  );
+  --ai-office-surface-unread: var(--ai-office-surface-selected);
+  --secondary: var(--background);
+  --secondary-foreground: var(--foreground);
+  --muted: var(--background);
+  --accent: var(--ai-office-surface-selected);
+  --accent-foreground: var(--foreground);
+  --hover: var(--ai-office-surface-hover);
+  --ring: var(--status-info);
+  --border: var(--ai-office-surface-border);
+  --input: var(--ai-office-control-line);
+  --status-success-background: var(--ai-office-surface-success);
+  --status-warning-background: var(--ai-office-surface-warning);
+  --ai-office-action-fill: var(--primary);
+  --ai-office-action-hover: var(--ai-office-action-pressed);
+  --ai-office-action-hover-start: var(--primary);
+  --ai-office-action-hover-end: var(--ai-office-action-pressed);
+  --ai-office-action-text: var(--primary-foreground);
+  --ai-office-contrast-ink: var(--background);
+  --chart-1: var(--primary);
+  --chart-2: var(--status-success);
+  --chart-3: var(--status-info);
+  --chart-4: var(--status-warning);
+  --chart-5: var(--destructive);
+}
+
+/* L10 native action variants. The assistant retains its own dedicated actions. */
+:root[data-ai-office-color][data-ai-office-color-mode]
+  [data-slot='button'][class~='bg-primary'][class~='text-primary-foreground']:not(
+    .text-destructive
+  ) {
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+}
+
+:root[data-ai-office-color][data-ai-office-color-mode]
+  [data-slot='button'][class~='bg-primary'][class~='text-primary-foreground']:not(
+    :disabled,
+    [aria-disabled='true'],
+    .text-destructive
+  ):hover {
+  background-image: linear-gradient(
+    120deg,
+    var(--primary),
+    var(--ai-office-action-pressed)
+  );
+}
+
+:root[data-ai-office-color][data-ai-office-color-mode]
+  [data-slot='button'][class~='bg-primary'][class~='text-primary-foreground']:not(
+    :disabled,
+    [aria-disabled='true'],
+    .text-destructive
+  ):active {
+  background: var(--ai-office-action-pressed);
+}
+
+:root[data-ai-office-color][data-ai-office-color-mode]
+  [data-slot='button'][class~='bg-foreground'][class~='text-background']:not(
+    .text-destructive
+  ) {
+  background: var(--foreground);
+  color: var(--background);
+}
+
+:root[data-ai-office-color][data-ai-office-color-mode]
+  [data-slot='button'][class~='bg-foreground'][class~='text-background']:not(
+    :disabled,
+    [aria-disabled='true'],
+    .text-destructive
+  ):is(:hover, :active) {
+  background: var(--muted-foreground);
+}
+
+:root[data-ai-office-color][data-ai-office-color-mode]
+  [data-slot='button'][class~='border-border'][class~='bg-background'] {
+  border-color: var(--input);
+  background: var(--card);
+  color: var(--foreground);
+}
+
+:root[data-ai-office-color][data-ai-office-color-mode]
+  [data-slot='button'][class~='border-border'][class~='bg-background']:not(
+    :disabled,
+    [aria-disabled='true']
+  ):hover {
+  background: linear-gradient(120deg, var(--card), var(--hover));
+}
+
+:root[data-ai-office-color][data-ai-office-color-mode]
+  [data-slot='button'][class~='border-border'][class~='bg-background']:not(
+    :disabled,
+    [aria-disabled='true']
+  ):active {
+  background: var(--accent);
+}
+
+:root[data-ai-office-color][data-ai-office-color-mode]
+  [data-slot='button'][class~='bg-secondary'][class~='text-secondary-foreground'] {
+  border-color: var(--input);
+  background: var(--background);
+  color: var(--foreground);
+}
+
+:root[data-ai-office-color][data-ai-office-color-mode]
+  [data-slot='button'][class~='bg-secondary'][class~='text-secondary-foreground']:not(
+    :disabled,
+    [aria-disabled='true']
+  ):hover {
+  background: linear-gradient(120deg, var(--card), var(--hover));
+}
+
+:root[data-ai-office-color][data-ai-office-color-mode]
+  [data-slot='button'][class~='bg-secondary'][class~='text-secondary-foreground']:not(
+    :disabled,
+    [aria-disabled='true']
+  ):active {
+  background: var(--accent);
+}
+
+:root[data-ai-office-color-mode]
+  [data-slot='button'][class~='text-primary'][class~='underline-offset-4'] {
+  text-decoration: underline;
+}
+
+:root[data-ai-office-color-mode]
+  [data-slot='button'][class~='text-primary'][class~='underline-offset-4']:hover {
+  text-decoration-thickness: 2px;
+}
+
+:root[data-ai-office-color-mode]
+  [data-slot='button'][class~='text-primary'][class~='underline-offset-4']:active {
+  color: var(--ai-office-action-pressed);
+}
+
+:root[data-ai-office-color-mode]
+  [data-slot='button'][class~='text-destructive'] {
+  background-color: var(--ai-office-surface-error);
+}
+
+:root[data-ai-office-color-mode] [data-status-tone='info'] {
+  background-color: var(--ai-office-surface-info);
+}
+
+:root[data-ai-office-color-mode] [data-status-tone='warning'] {
+  background-color: var(--ai-office-surface-warning);
+}
+
+:root[data-ai-office-color-mode] [data-status-tone='success'] {
+  background-color: var(--ai-office-surface-success);
+}
+
+:root[data-ai-office-color-mode] [data-slot='card'] [data-slot='card'] {
+  box-shadow: none;
+}
+
+:root[data-ai-office-color-mode] [data-slot='table-header'] {
+  background-color: var(--background);
+}
+
+@media (forced-colors: active) {
+  :root[data-ai-office-color-mode]
+    :is(button, input, select, textarea, a):focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+
+  :root[data-ai-office-color-mode]
+    :is([aria-selected='true'], [aria-pressed='true'], [aria-invalid='true']) {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+}
+
+/* Tailwind's existing radius scale covers card, field, dialog, button and
+   tab roles. Geometry with its own meaning, including avatars and switches,
+   uses its existing circular shape. Professional retains the current scale. */
+:root[data-ai-office-form='conservative'],
+:root.dark[data-ai-office-form='conservative'] {
+  --radius: 0.3rem;
+  --shadow-xs: 0 1px 2px color-mix(in srgb, var(--foreground) 10%, transparent);
+  --shadow-sm: 0 2px 6px color-mix(in srgb, var(--foreground) 10%, transparent);
+}
+
+:root[data-ai-office-form='creative'],
+:root.dark[data-ai-office-form='creative'] {
+  --radius: 0.975rem;
+  --shadow-xs: 0 2px 6px -2px
+    color-mix(in srgb, var(--foreground) 17%, transparent);
+  --shadow-sm: 0 4px 12px -4px
+    color-mix(in srgb, var(--foreground) 20%, transparent);
+}
+
+/* Paint the existing loading shell with the selected workspace roles once the
+   client initializer is ready. The inline HTML fallback covers earlier loads. */
+:root[data-ai-office-color-mode] .app-bootstrap-loading {
+  background: var(--background);
+  color: var(--primary);
+}

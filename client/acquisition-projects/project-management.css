@@ -1,0 +1,35 @@
+body .office-popup.office-acquisition-management {
+  width: min(56rem, 94vw);
+  height: min(47rem, 89dvh);
+  scrollbar-gutter: stable;
+}
+
+.office-popup.office-acquisition-management button {
+  width: auto;
+  margin: 0;
+}
+
+/* Popup positioners are portalled to the body, above the owning Office dialog. */
+body :has(> [data-acquisition-project-picker][data-slot='combobox-content']),
+body :has(> [data-acquisition-project-select][data-slot='select-content']) {
+  z-index: calc(var(--office-dialog-layer) + 1);
+}
+
+body:has([data-project-dirty]) [data-slot='alert-dialog-overlay'],
+body:has([data-project-dirty]) [data-slot='alert-dialog-content'] {
+  z-index: calc(var(--office-dialog-layer) + 2);
+}
+
+/* The flow editor retains its draft while project management owns the dialog. */
+.office-popup.office-acquisition-management .office-design-paused[hidden] {
+  display: none !important;
+}
+
+.office-popup.office-acquisition-management [data-slot='input-group'] {
+  overflow: hidden;
+}
+
+.office-popup.office-acquisition-management
+  button[data-project-section-trigger] {
+  width: 100%;
+}

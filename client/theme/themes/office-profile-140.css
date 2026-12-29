@@ -1,0 +1,689 @@
+/* The profile context, section controls and record reading area follow the
+   available workspace width, including when a shell drawer is open. */
+.office-profile-work {
+  container: office-profile / inline-size;
+  padding: clamp(12px, 2.2vw, 28px);
+  scroll-padding-block: 16px;
+}
+.office-profile-work-content {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  max-width: 72rem;
+  margin-inline: auto;
+  gap: 20px;
+  overflow-wrap: anywhere;
+}
+.office-profile-work-content[hidden] {
+  display: none;
+}
+.office-profile-work-heading {
+  display: grid;
+  min-width: 0;
+  align-items: start;
+  gap: 12px 24px;
+  padding-block-end: 14px;
+  border-block-end: 1px solid var(--border);
+}
+.office-profile-work-heading:has(
+  > .office-profile-work-actions > [data-work-action='start']:only-child
+) {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 8px;
+}
+.office-profile-work-actions {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.office-profile-work
+  :is(.office-profile-work-actions, .office-profile-modules)
+  button[data-slot='button'] {
+  max-width: 100%;
+  height: auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.office-profile-work .office-profile-modules .office-profile-controls {
+  gap: 12px;
+  padding: 12px;
+  border-color: transparent;
+}
+.office-profile-recovery {
+  display: grid;
+  min-width: 0;
+  max-width: 72rem;
+  gap: 12px;
+  margin-inline: auto;
+  padding: clamp(12px, 2.2vw, 28px);
+  overflow-wrap: anywhere;
+}
+.office-profile-recovery > p {
+  padding: 12px;
+  border-radius: var(--radius-md);
+  background: var(--card);
+}
+.office-profile-recovery-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.office-profile-recovery-actions [data-slot='button'] {
+  max-width: 100%;
+  min-height: var(--office-touch-target);
+  height: auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.office-profile-work .office-profile-detail-navigation {
+  border-block-end: 1px solid var(--border);
+  padding-block-end: 12px;
+}
+.office-profile-work .office-profile-detail-content {
+  min-width: 0;
+  gap: 12px;
+  padding-block-end: 4px;
+}
+.office-profile-record-context > span {
+  min-width: 0;
+}
+.office-profile-work .office-profile-connections {
+  margin-block-start: 4px;
+  padding-block-start: 16px;
+}
+.office-profile-work
+  :is(
+    .office-profile-connections h3:focus,
+    .office-profile-modules [tabindex='-1']:focus-visible
+  ) {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+@container office-profile (min-width: 48rem) {
+  .office-profile-work-heading {
+    grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+    align-items: center;
+  }
+  .office-profile-work-actions {
+    justify-content: flex-end;
+  }
+  .office-profile-work .office-profile-modules .office-profile-controls {
+    padding-inline: 16px;
+  }
+}
+@container office-profile (min-width: 35rem) {
+  .office-profile-connection-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  }
+}
+
+.office-profile-record-heading {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+  overflow-wrap: anywhere;
+}
+.office-profile-related-pages {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1fr);
+  align-items: center;
+  column-gap: 8px;
+  margin-block-start: 4px;
+}
+.office-profile-related-pages button:first-child {
+  justify-self: start;
+}
+.office-profile-related-pages button:last-child {
+  justify-self: end;
+}
+.office-profile-related-pages [role='status'] {
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+.office-profile-connections h3 {
+  width: fit-content;
+  max-width: 100%;
+  scroll-margin-block: 12px;
+  overflow-wrap: anywhere;
+}
+
+.office-profile-task-due {
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--muted);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+/* Calendar and task settings share spacing and touch sizing with the work desk. */
+.office-surface [data-calendar].office-calendar-picker .office-calendar-month {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
+  align-items: center;
+  gap: 6px;
+  margin-block: 12px;
+}
+.office-calendar-month-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(5rem, 42%);
+  gap: 6px;
+  min-width: 0;
+  align-items: end;
+}
+.office-surface [data-calendar].office-calendar-picker .calendar button,
+.office-surface
+  [data-calendar].office-calendar-picker
+  .office-calendar-month
+  > button,
+.office-surface
+  .office-calendar-picker
+  .office-calendar-month-controls
+  :is(input, [data-slot='select-trigger']),
+.office-surface
+  :is(.office-calendar-picker, .office-clock-picker)
+  :is(
+    .recipe-picks button,
+    .office-times button,
+    .office-date-direct input,
+    [data-slot='collapsible-trigger']
+  ),
+.office-surface
+  [data-calendar].office-calendar-picker
+  [data-control-id='clearCell'] {
+  min-height: var(--office-touch-target);
+}
+.office-surface
+  [data-calendar].office-calendar-picker
+  .office-calendar-month
+  > button {
+  min-width: var(--office-touch-target);
+}
+.office-surface [data-calendar].office-calendar-picker .calendar {
+  align-items: center;
+  padding: 3px;
+}
+.office-surface
+  [data-calendar].office-calendar-picker
+  .calendar
+  button:focus-visible,
+.office-surface [data-clock].office-clock-picker .wheel button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -3px;
+}
+.office-surface [data-clock].office-clock-picker :is(.wheels, .wheel) {
+  min-width: 0;
+}
+.office-surface [data-clock].office-clock-picker .wheel {
+  scroll-padding-block: 4px;
+}
+.saved-workspace .office-task-settings-status button,
+.saved-workspace
+  .office-task-settings-layout
+  :is(
+    .task-nav button,
+    .task-filters button,
+    .task-filters input,
+    .task-name h3 button
+  ) {
+  min-height: var(--office-touch-target);
+}
+.saved-workspace
+  .office-task-settings-layout
+  :is(.task-nav button span, .task-group h2) {
+  overflow-wrap: anywhere;
+}
+
+.office-calendar-results > section {
+  display: grid;
+  gap: 8px;
+  margin-block: 0;
+  padding: clamp(12px, 2cqi, 20px);
+  overflow-wrap: anywhere;
+}
+.office-calendar-window {
+  display: grid;
+  gap: 5px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.saved-workspace .office-task-settings-layout .task-detail {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.saved-workspace
+  .office-task-settings-layout
+  .task-detail
+  :is(.saved-brief, .saved-path li > div) {
+  min-width: 0;
+}
+
+.office-phone-work-content {
+  padding-inline: clamp(12px, 3cqi, 24px);
+}
+.office-phone-work-heading {
+  padding-block-end: 12px;
+  border-block-end: 1px solid var(--border);
+}
+.office-phone-work-heading > div {
+  min-width: 0;
+}
+.office-phone-search {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+}
+.office-phone-search button {
+  justify-self: start;
+}
+.office-phone-work :is(button, [role='group'], h3) {
+  scroll-margin-block: 12px;
+}
+.office-phone-work button[data-slot='button'] {
+  max-width: 100%;
+  min-height: var(--office-touch-target);
+  height: auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.office-phone-work [tabindex='-1']:focus {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+.office-phone-target {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  overflow-wrap: anywhere;
+}
+.office-phone-target > div {
+  min-width: 0;
+}
+:is(
+  .office-phone-confirm[data-slot='alert-dialog-content'],
+  .office-contact-dialog[data-slot='dialog-content']
+) {
+  --phone-dialog-gutter: 16px;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+}
+:is(.office-phone-confirm, .office-contact-dialog)
+  :is(
+    .office-contact-dialog-heading,
+    .office-contact-dialog-reading,
+    .office-contact-dialog-actions
+  ) {
+  min-width: 0;
+  min-height: 0;
+  padding-inline: var(--phone-dialog-gutter);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+:is(.office-phone-confirm, .office-contact-dialog)
+  .office-contact-dialog-heading {
+  place-items: start;
+  max-height: 34dvh;
+  padding-block: 16px 12px;
+  text-align: start;
+  border-block-end: 1px solid var(--border);
+}
+.office-contact-dialog-reading {
+  display: grid;
+  gap: 12px;
+  padding-block: 12px;
+  scroll-padding-block: 12px;
+}
+:is(.office-phone-confirm, .office-contact-dialog)
+  .office-contact-dialog-actions {
+  display: flex;
+  flex-flow: row wrap;
+  max-height: 32dvh;
+  margin: 0;
+  padding-block: 12px max(12px, env(safe-area-inset-bottom));
+}
+.office-contact-dialog-actions button {
+  flex: 1 1 7rem;
+  min-width: 0;
+  min-height: var(--office-touch-target);
+  height: auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 22.5rem) {
+  .office-phone-confirm .office-contact-dialog-actions button {
+    flex-basis: 100%;
+  }
+}
+@media (min-width: 62rem) {
+  :is(
+    .office-phone-confirm[data-slot='alert-dialog-content'],
+    .office-contact-dialog[data-slot='dialog-content']
+  ) {
+    --phone-dialog-gutter: 28px;
+  }
+}
+
+.office-private-contact {
+  overflow-wrap: anywhere;
+}
+.office-private-contact
+  :is(
+    button[data-slot='button'],
+    input:not([type='checkbox'], [type='hidden'], [aria-hidden='true'])
+  ) {
+  min-height: var(--office-touch-target);
+}
+.office-private-contact button[data-slot='button'] {
+  max-width: 100%;
+  height: auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.office-private-contact
+  :is(
+    .office-private-contact-draft,
+    .office-private-contact-single,
+    .office-private-contact-review
+  ) {
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  padding: clamp(12px, 2cqi, 20px);
+}
+.office-private-contact [tabindex='-1']:focus {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+  scroll-margin-block: 12px;
+}
+.office-private-contact-review-rows > li {
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  background: var(--muted);
+}
+.office-private-contact-capacity {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+}
+.office-contact-dialog .office-contact-dialog-heading {
+  padding-inline-end: calc(
+    var(--phone-dialog-gutter) + var(--office-touch-target) + 6px
+  );
+}
+.office-contact-dialog [data-slot='dialog-close'] {
+  min-width: var(--office-touch-target);
+  min-height: var(--office-touch-target);
+}
+.office-contact-dialog-option {
+  min-height: var(--office-touch-target);
+}
+.office-contact-dialog-option:focus-within {
+  background: var(--muted);
+}
+
+.office-profile-import {
+  container: office-profile-import / inline-size;
+  overflow-wrap: anywhere;
+}
+.office-profile-import-heading,
+.office-profile-editor-heading {
+  padding-block-end: 12px;
+  border-block-end: 1px solid var(--border);
+}
+.office-profile-import-mapping {
+  padding: 12px;
+  border-radius: var(--radius-lg);
+}
+.office-profile-import-mapping legend {
+  padding-inline: 5px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.office-profile-import-target,
+.office-profile-import-summary {
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--muted);
+}
+.office-profile-import-review {
+  padding-block-start: 12px;
+  border-block-start: 1px solid var(--border);
+}
+.office-profile-import-row:focus-within {
+  background: var(--muted);
+}
+.office-profile-import :is(legend, p)[tabindex='-1']:focus {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+.office-transfer-choice-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+}
+.office-transfer-check {
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+}
+.office-transfer-check label {
+  min-height: var(--office-touch-target);
+}
+.office-profile-editor-heading,
+.office-profile-type-detail,
+.office-profile-transfer {
+  overflow-wrap: anywhere;
+}
+:is(
+    .office-profile-import,
+    .office-profile-editor-steps,
+    .office-profile-editor-actions,
+    .office-profile-types,
+    .office-transfer-choices
+  )
+  button[data-slot='button'] {
+  max-width: 100%;
+  min-height: var(--office-touch-target);
+  height: auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.office-profile-type-row > :first-child {
+  min-width: 0;
+}
+@container office-profile-import (min-width: 34rem) {
+  .office-profile-import-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.office-contact-list-import {
+  overflow-wrap: anywhere;
+}
+.office-contact-list-map {
+  padding: 12px;
+  border-radius: var(--radius-md);
+}
+.office-contact-list-map legend {
+  max-width: 100%;
+  padding-inline: 5px;
+}
+.office-contact-list-facts {
+  grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+}
+.office-contact-list-row:focus-within {
+  background: var(--muted);
+}
+.office-contact-list-import button[data-slot='button'] {
+  max-width: 100%;
+  min-height: var(--office-touch-target);
+  height: auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.office-crm-drawer-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  flex: none;
+  align-items: center;
+  gap: 6px 12px;
+  max-height: 36dvh;
+  padding: 8px clamp(12px, 2vw, 24px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.office-crm-drawer-toolbar [data-slot='sheet-title'] {
+  flex: 1 1 7rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.office-crm-drawer-toolbar [data-slot='sheet-title']:focus {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+.office-crm-drawer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+  margin-inline-start: auto;
+}
+.office-crm-drawer-actions [data-slot='button'] {
+  min-width: var(--office-touch-target);
+  min-height: var(--office-touch-target);
+  max-width: 100%;
+  height: auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.office-crm-record-title {
+  overflow-wrap: anywhere;
+}
+.office-crm-record-tab {
+  min-height: var(--office-touch-target);
+}
+@media (max-height: 34rem) {
+  .office-crm-record-scroll {
+    overflow-y: auto;
+    scroll-padding-block: 12px;
+  }
+  .office-crm-record-layout {
+    flex: none;
+    grid-template-rows: auto auto;
+  }
+  :is(.office-crm-record-tab-column, .office-crm-record-tab-content) {
+    overflow: visible;
+  }
+}
+
+.office-crm-list-table {
+  position: relative;
+  max-block-size: max(15rem, calc(100dvh - 12rem));
+  overflow: auto;
+  scroll-padding: 6px;
+  scrollbar-gutter: stable;
+}
+.crm-page-main .office-crm-list-table > [data-slot='table-container'] {
+  max-block-size: none;
+  overflow: visible;
+  scrollbar-gutter: auto;
+}
+.office-crm-list-table:focus-visible,
+.acq-workspace .acq-table-scroll:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+.office-crm-list-navigation :is([role='tab'], button),
+.office-crm-list-pagination button,
+.acq-workspace .acq-back-worklist,
+.acq-workspace .acq-table-pagination button,
+.acq-workspace .desk-filterbar .desk-row > button {
+  min-height: var(--office-touch-target);
+}
+.acq-workspace .acq-back-worklist {
+  align-self: start;
+}
+.acq-workspace .desk-filterbar .desk-chip {
+  height: auto;
+  max-width: 100%;
+  white-space: normal;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.acq-workspace .acq-table-scroll {
+  scroll-padding-inline: 8px;
+}
+.acq-workspace .acq-table-scroll .acq-source-label {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.acq-workspace .acq-table-pagination {
+  padding: 8px 12px;
+  border-block-start: 1px solid var(--border);
+}
+
+.office-acquisition-review-row label {
+  min-width: 0;
+  min-height: var(--office-touch-target);
+}
+.office-acquisition-review button[data-slot='button'] {
+  min-height: var(--office-touch-target);
+  max-width: 100%;
+  height: auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.office-profile-switch-menu {
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding: 6px;
+}
+.office-profile-switch-menu [role='menuitem'] {
+  min-height: var(--office-touch-target);
+}
+.office-profile-switch-pending {
+  padding-inline: 16px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.office-profile-switch-dialog[data-slot='alert-dialog-content'] {
+  --switch-dialog-gutter: 16px;
+  gap: 0;
+  padding: 0;
+}
+.office-profile-switch-dialog .office-profile-switch-dialog-heading {
+  place-items: start;
+  padding: 16px var(--switch-dialog-gutter) 12px;
+  text-align: start;
+}
+.office-profile-switch-feedback {
+  min-width: 0;
+  padding-inline: var(--switch-dialog-gutter);
+  overflow-wrap: anywhere;
+}
+.office-profile-switch-feedback:not(:empty) {
+  padding-block-end: 12px;
+}
+.office-profile-switch-dialog .office-profile-switch-dialog-actions {
+  display: flex;
+  flex-flow: row wrap;
+  margin: 0;
+  padding: 12px var(--switch-dialog-gutter)
+    max(12px, env(safe-area-inset-bottom));
+}
+.office-profile-switch-dialog-actions button {
+  flex: 1 1 8rem;
+  min-width: 0;
+  min-height: var(--office-touch-target);
+  height: auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.office-profile-switch-dialog-actions button:nth-child(3) {
+  flex-basis: 100%;
+}
+@media (min-width: 62rem) {
+  .office-profile-switch-dialog[data-slot='alert-dialog-content'] {
+    --switch-dialog-gutter: 28px;
+  }
+}

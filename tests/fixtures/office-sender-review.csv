@@ -1,0 +1,17 @@
+Fall,Absender,Beleg,Betreff,Spamhinweis,Anmerkung
+A,angebote@example.test,A1,Newsletter Rabatt 10,,identische Kopie
+A,angebote@example.test,A2,Newsletter Rabatt 20,,
+B,gemischt@example.test,B1,Newsletter Rabatt 10,,
+B,gemischt@example.test,B2,Newsletter Rabatt 20,,
+B,gemischt@example.test,B3,Rechnung 88,,
+C,sicher@example.test,C1,Sicherheitswarnung,,
+C,sicher@example.test,C2,Rechnung 41,,
+D,ausnahme@example.test,D1,Newsletter Rabatt 10,,
+D,ausnahme@example.test,D2,Newsletter Rabatt 20,,
+D,ausnahme@example.test,D3,,,persönliche Ausnahme
+E,streit@example.test,E1,Newsletter Rabatt 10,,
+E,streit@example.test,E2,Newsletter Rabatt 20,,
+E,streit@example.test,E3,Rechnung 73,,Richtung widersprüchlich
+F,jackpot@example.test,F1,Casino Bonus 10,ja,
+F,jackpot@example.test,F2,Casino Bonus 20,ja,
+G,unbekannt@example.test,,,,ohne Beleg
